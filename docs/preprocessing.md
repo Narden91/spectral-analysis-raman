@@ -74,6 +74,6 @@ materialization change, perform a full rebuild:
 uv run scripts/manage_data_store.py prepare --force
 ```
 
-Staging occurs outside `data/`; only a complete store is atomically promoted.
+Staging occurs outside `data/`, on the store filesystem; only a complete store is atomically promoted.
 The command checks source signatures, generated artifacts, axes, shapes,
 metadata relations, and manifest provenance before it reports success.

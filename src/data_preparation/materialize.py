@@ -585,24 +585,60 @@ def _build_manifest(
     }
 
 
+_MATERIALIZATION_DIRNAME = ".raman_materialization"
+
+
+def _shares_volume(path: Path, reference: Path) -> bool:
+    """Return whether two existing paths can be renamed into each other."""
+    left = path.resolve()
+    right = reference.resolve()
+    if left.drive.casefold() != right.drive.casefold():
+        return False
+    return left.stat().st_dev == right.stat().st_dev
+
+
+def _materialization_work_root(store_dir: Path) -> tuple[Path, bool]:
+    """Return a same-volume parent for staging and backup directories.
+
+    System temp is used when it shares the store volume. Otherwise a private
+    directory above the data directory is used so promotion remains a rename.
+    """
+    store_parent = store_dir.parent.resolve()
+    system_temp = Path(tempfile.gettempdir())
+    if system_temp.exists() and _shares_volume(system_temp, store_parent):
+        return system_temp, False
+    candidate = store_parent.parent
+    if candidate == store_parent or not candidate.exists() or not _shares_volume(candidate, store_parent):
+        raise RuntimeError(
+            "Atomic store replacement requires staging on the same filesystem as "
+            f"{store_parent}. The system temporary directory is on a different filesystem, "
+            "and no ancestor above the data directory shares that filesystem. "
+            "Set TMPDIR to a directory on the store filesystem and retry."
+        )
+    hidden = candidate / _MATERIALIZATION_DIRNAME
+    hidden.mkdir(mode=0o700, parents=True, exist_ok=True)
+    return hidden, True
+
+
 def _atomic_replace(store_dir: Path, writer: Callable[[Path], MaterializedStore]) -> MaterializedStore:
     """Build outside ``data/`` and atomically replace a completed store.
 
-    Temporary materialization directories live in the operating system temp
-    area, never alongside user-visible data stores.  Replacement is allowed
-    only on the same filesystem volume so it remains an atomic rename.
+    Staging stays off the user-visible data directory. It uses the system
+    temporary directory when that directory shares the store filesystem, and a
+    private directory on the store filesystem otherwise. Promotion is a rename
+    and is never a cross-filesystem move.
     """
     store_dir.parent.mkdir(parents=True, exist_ok=True)
-    staging = Path(tempfile.mkdtemp(prefix=f"raman_{store_dir.name}_staging_"))
-    if staging.resolve().drive.casefold() != store_dir.resolve().drive.casefold():
-        shutil.rmtree(staging, ignore_errors=True)
-        raise RuntimeError(
-            "Atomic store replacement requires the system temporary directory and data store to share a volume"
-        )
-    backup_parent = Path(tempfile.mkdtemp(prefix=f"raman_{store_dir.name}_backup_"))
+    work_root, private_root = _materialization_work_root(store_dir)
+    staging = Path(tempfile.mkdtemp(prefix=f"raman_{store_dir.name}_staging_", dir=work_root))
+    backup_parent = Path(tempfile.mkdtemp(prefix=f"raman_{store_dir.name}_backup_", dir=work_root))
     backup = backup_parent / store_dir.name
     previous_store_moved = False
     try:
+        if not _shares_volume(staging, store_dir.parent):
+            raise RuntimeError(
+                "Atomic store replacement requires staging and the data store to share a filesystem"
+            )
         output = writer(staging)
         from src.data_preparation.loaders import clear_loader_caches
 
@@ -628,6 +664,9 @@ def _atomic_replace(store_dir: Path, writer: Callable[[Path], MaterializedStore]
     finally:
         shutil.rmtree(staging, ignore_errors=True)
         shutil.rmtree(backup_parent, ignore_errors=True)
+        if private_root:
+            with contextlib.suppress(OSError):
+                work_root.rmdir()
 
 
 def build_parsed_store(

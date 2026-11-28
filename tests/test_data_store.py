@@ -11,6 +11,7 @@ import pytest
 import src
 from src.analysis.spectral_loader import build_group_matrix
 from src.data_preparation import loaders as loaders_module
+from src.data_preparation import materialize as materialize_module
 from src.data_preparation import validation as validation_module
 from src.data_preparation.loaders import (
     clear_loader_caches,
@@ -198,8 +199,62 @@ def test_atomic_store_build_never_creates_staging_directories_in_data_parent(
     _atomic_replace(target, writer)
 
     assert (target / "new.txt").read_text(encoding="utf-8") == "new"
+    assert not (target / "old.txt").exists()
     assert not list(data_root.glob(".parsed_*"))
     assert not list(system_temp.glob("raman_parsed_*"))
+    assert not (tmp_path / ".raman_materialization").exists()
+
+
+def test_atomic_store_build_uses_private_same_volume_root_when_system_temp_differs(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    data_root = tmp_path / "data"
+    target = data_root / "parsed"
+    target.mkdir(parents=True)
+    (target / "old.txt").write_text("old", encoding="utf-8")
+    system_temp = tmp_path / "system_temp"
+    system_temp.mkdir()
+    monkeypatch.setattr("src.data_preparation.materialize.tempfile.tempdir", str(system_temp))
+    real_shares = materialize_module._shares_volume
+
+    def system_temp_is_other_volume(path: Path, reference: Path) -> bool:
+        if Path(path).resolve() == system_temp.resolve():
+            return False
+        return real_shares(path, reference)
+
+    monkeypatch.setattr(
+        "src.data_preparation.materialize._shares_volume",
+        system_temp_is_other_volume,
+    )
+
+    def writer(staging: Path) -> MaterializedStore:
+        assert staging.parent == tmp_path / ".raman_materialization"
+        assert data_root not in staging.parents
+        (staging / "new.txt").write_text("new", encoding="utf-8")
+        return MaterializedStore("parsed", target, {})
+
+    _atomic_replace(target, writer)
+
+    assert (target / "new.txt").read_text(encoding="utf-8") == "new"
+    assert not list(data_root.glob("raman_parsed_*"))
+    assert not list(system_temp.glob("raman_parsed_*"))
+    assert not (tmp_path / ".raman_materialization").exists()
+
+
+def test_atomic_store_build_refuses_when_no_same_volume_ancestor_exists(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    target = tmp_path / "data" / "parsed"
+    target.mkdir(parents=True)
+    (target / "old.txt").write_text("old", encoding="utf-8")
+    monkeypatch.setattr("src.data_preparation.materialize._shares_volume", lambda _path, _reference: False)
+
+    with pytest.raises(RuntimeError, match="same filesystem"):
+        _atomic_replace(target, lambda staging: MaterializedStore("parsed", target, {}))
+
+    assert (target / "old.txt").read_text(encoding="utf-8") == "old"
 
 
 def test_parsed_store_preserves_measurement_specific_native_axes(configured_store_paths: dict[str, Path]) -> None:

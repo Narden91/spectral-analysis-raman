@@ -70,8 +70,10 @@ uv run scripts/manage_data_store.py prepare
 valid. Use `uv run scripts/manage_data_store.py prepare --force` only for a
 deliberate full rebuild after changing raw data, preprocessing settings, or
 materialization code. It reports success only after strict validation of both
-stores. The materializer uses system-temporary staging and atomically replaces
-only completed stores.
+stores. The materializer stages completed stores outside `data/` and
+atomically replaces the previous store. When the system temporary directory is
+on another filesystem, staging uses a private directory on the store filesystem
+so the replacement stays a rename.
 
 ### Fast development only
 

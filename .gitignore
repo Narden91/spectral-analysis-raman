@@ -71,5 +71,8 @@ manuscript/*.spl
 manuscript/*.toc
 
 
+# Same-filesystem store staging when the system temp directory is another volume.
+.raman_materialization/
+
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
