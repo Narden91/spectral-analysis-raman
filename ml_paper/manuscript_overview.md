@@ -1,10 +1,12 @@
-# Manuscript Overview: Paired Technical-Sample Raman Representations and Circulating Lipids in Ischemic Stroke
+# Manuscript Overview: Paired Raman Representations for Circulating Lipid Prediction in Ischemic Stroke
 
 **Draft manuscript:** [main.tex](main.tex)  
 **Active research design:** [docs/research_design.md](../docs/research_design.md)  
 **Experiment runbook:** [manuscript_ml/runbook.md](../manuscript_ml/runbook.md)  
 **Target venue candidates:** *IEEE Journal of Biomedical and Health Informatics* / *PLOS Computational Biology*  
 **Status (28 November 2026):** Saved simulation validation and cohort evaluation are complete and reported in [main.tex](main.tex). Two primary coverage gates fail; results do not establish a paired-model predictive advantage.
+
+**Revision status (28 November 2026):** The manuscript has a neutral title, revised narrative, a reproducibility appendix, and seven figures generated from aggregate results with PDF/SVG/PNG exports. Citation checking corrected one author name and added three DOIs. Clinical metadata, authorship, competing interests, release/access statements, and venue selection still need author confirmation; the paper is not certified submission-ready. The detailed review and source-verification limits are in [README.md](README.md#manuscript-revision-and-integrity-checks-28-november-2026).
 
 ---
 

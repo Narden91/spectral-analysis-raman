@@ -60,7 +60,7 @@ The saved 28 November 2026 evaluation is complete: 92 participants (88 paired, f
 
 Paired spectral ICCs range from 0.509 to 0.861, versus full-prediction ICCs 0.888 to 0.973. Learned subspaces vary across folds; additional locked partitions reverse the estimated prediction difference twice. Small descriptive HDL-C and triglyceride gains do not replace the primary result. All anchor correlations change sign across folds. No particle-source or clinical-use claim is supported.
 
-[main.pdf](main.pdf) contains the populated manuscript, four diagnostic figures, and complete aggregate reporting tables in the appendix. [manuscript_overview.md](manuscript_overview.md) records the interpretation and remaining measurement decisions. Older protocol and runbook text records the pre-evaluation design; this dated result review supersedes its pending-run status without changing the locked analysis.
+[main.pdf](main.pdf) contains the populated manuscript, seven figures, and complete aggregate reporting tables in the appendix. [manuscript_overview.md](manuscript_overview.md) records the interpretation and remaining measurement decisions. The protocol and runbook describe the pre-evaluation design; this dated result review supersedes their pending-evaluation status without changing the fixed analysis.
 
 Rebuild from the repository root using the existing environment:
 
@@ -71,4 +71,49 @@ Set-Location ml_paper
 latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-The second command audits saved predictions locally, reconstructs the three bootstrap ranges, checks merged simulation reports, and builds the manuscript's aggregate tables and coverage figure. It fits no models. The original artifact builder supplies the three cohort diagnostic figures; its legacy table fragments are retained for traceability but the manuscript inputs the `observed_*.tex` tables, which use page-spanning layouts and readable labels. [results_audit.json](artifacts/results_audit.json) and [artifact_build_manifest.json](artifacts/artifact_build_manifest.json) record input fingerprints. Patient-level predictions and identifiers stay in their original private result directories. Figures, CSVs, and PDFs are ignored by the existing repository rules and remain local artifacts; no publication or Git write was performed.
+The second command checks saved predictions locally, reconstructs the three bootstrap ranges, checks merged simulation reports, and builds the manuscript's aggregate tables. It also calls [build_figures.py](artifacts/build_figures.py) to render all seven figures in PDF, editable SVG, and 300-dpi PNG. It fits no models. The manuscript inputs the `observed_*.tex` tables, which use page-spanning layouts and readable labels. [results_audit.json](artifacts/results_audit.json), [figure_manifest.json](artifacts/figure_manifest.json), and [artifact_build_manifest.json](artifacts/artifact_build_manifest.json) record input fingerprints. Patient-level predictions and identifiers stay in their original private result directories. Figures, CSVs, and PDFs are ignored by the existing repository rules and remain local artifacts; no publication or Git write was performed.
+
+For a reporting-only rebuild, the second command and LaTeX compilation are sufficient. The first command is needed only when rebuilding the legacy fragments. To rebuild figures alone:
+
+```powershell
+.venv/Scripts/python.exe ml_paper/artifacts/build_figures.py
+```
+
+## Manuscript revision and integrity checks, 28 November 2026
+
+The revision uses the existing evaluated results. The title now describes the comparison without implying demonstrated stability. The Introduction states two research questions in connected prose; Methods separate participant weighting, representation fitting, selection, uncertainty, and repeat agreement. Software identifiers and execution provenance are retained in the reproducibility appendix. The Discussion distinguishes known simulated-factor recovery from biological interpretation. The conclusion retains the unsuccessful primary comparison and descriptive uncertainty. No endpoint, cohort criterion, estimator, or analysis setting was changed.
+
+The figure set contains primary model errors and contrast ranges, all-scenario coverage, simulated agreement/factor recovery/target differences, paired-model repeat agreement and scale, both sensitivity contrasts, signal-strength detection, and separate spectral-block coefficient profiles. The latter two figures are in the appendix. All 17 simulation scenarios are retained. Fold identifiers remain 0–4. Segment lengths between metrics do not represent uncertainty; simulation target error bars represent Monte Carlo estimation error; cohort ranges remain descriptive. FigureSpec is intended for structured diagrams and was not used to render these data plots.
+
+The independent numerical review checked aggregate errors, percentages, partition signs, anchor summaries, principal angles, bootstrap endpoints, and computational settings against the saved sources. The current configuration fingerprint matches recorded execution provenance. Existing independent engineering checks provide implementation evidence; this revision does not repeat raw-data evaluation or numerical benchmarks. Reporting checks do not independently reconstruct the modified execution source tree.
+
+All 19 bibliography entries were checked against primary journal, publisher, or author records. One author name was corrected: Zeyi Wang in [Bridgeford et al.](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1009279). Verified DOIs were added for [Friedewald et al.](https://academic.oup.com/clinchem/article-abstract/18/6/499/5676160), [Hurlbert](https://esajournals.onlinelibrary.wiley.com/doi/10.2307/1942661), and [Lazic](https://link.springer.com/article/10.1186/1471-2202-11-5). The MISEV2023 [correction](https://isevjournals.onlinelibrary.wiley.com/doi/10.1002/jev2.12451) adds a consortium member and does not change the cited guidance. IEEE full text was unavailable; the Green et al. metadata were checked against a coauthor's [Stanford record](https://cap.stanford.edu/profiles/frdActionServlet?choiceId=printerprofile&profileId=48173&profileversion=full). This is a reference-identity and targeted claim check, not complete full-text certification. Cross-validation references motivate the uncertainty problem; they do not validate this study's bootstrap procedure.
+
+| Research failure-mode check | Evidence and limit |
+|---|---|
+| Implementation error | No new error identified in the checked settings and aggregate calculations. Independent numerical evidence remains in the dated engineering records; no new raw-data reproduction was performed. |
+| Fabricated citation | No fabricated entry identified among 19 references; restricted publisher access limits complete full-text checking. |
+| Invented result | Checked numerical claims agree with saved summaries and manifests. |
+| Shortcut reliance | Nonlinear proxies and technical-error scenarios are reported; retrospective cohort adaptation remains a limitation. |
+| Error described as discovery | No such claim identified; simulation recovery is explicitly distinguished from measured biological recovery. |
+| Methods mismatch | Computational settings agree with saved provenance; laboratory and clinical metadata remain source-limited. |
+| Fixed framing despite contrary evidence | The unsuccessful LDL-C result and all failed coverage checks remain visible; no favorable endpoint or partition replaces them. |
+
+### Author decisions required before submission
+
+- Choose a journal and apply its current template and submission requirements. The PDF is a general research preprint; it does not claim compliance with either candidate venue.
+- Confirm lipid and platelet units, direct versus calculated LDL-C, fasting status, and collection timing relative to the spectral preparation.
+- Identify which preparation and acquisition stages were repeated independently for samples A and B, and document acquisition sessions if available.
+- Reconcile the four-person byline with the additional named contributors. No authors or contributions were added or removed by the revision.
+- Supply the competing-interests declaration, public software release location, and clinical/spectral data-access conditions. These cannot be inferred from repository contents.
+
+The failed primary coverage requirement is a reported scientific limitation, not a wording defect that can be removed. This draft must not be labeled fully verified or submission-ready until the source and author decisions above are resolved. Final author approval and venue-specific preparation remain separate from this local revision.
+
+### Completed revision checks
+
+- The reporting builder verified seven saved model MSE/MAE summaries, reconstructed three bootstrap ranges, and checked all merged simulation summaries. No models were fitted.
+- A repeated figure build produced 21 byte-identical PDF/SVG/PNG exports from nine unchanged source fingerprints. Export timestamps and SVG element identifiers are fixed for reproducibility with the installed rendering environment.
+- All 19 citation keys and 24 cross-reference targets resolve. Displayed equations match the original source exactly. Caption sign conventions were checked against the baseline-minus-model definition; apply this check whenever a contrast label changes.
+- Repository wording checks and `ruff check` passed for both reporting builders. The section-statistics check reports a 134-word abstract under the assumed 250-word cap. Its conference-list/roadmap and conclusion-length flags were reviewed; these do not require adding repetitive text to this journal-style draft.
+- `latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex` produced the 38-page PDF without overfull boxes, unresolved references, or table-splitting errors. Small underfull spacing notices remain; rendered figures and representative table pages were inspected. Line numbering applies to the main text, and dense appendix tables begin only when enough vertical space remains.
+- The extracted [manuscript text](artifacts/manuscript_text.txt), numerical reconstruction record, and figure manifest reflect the revised sources. Results checks establish internal reporting consistency, not independent raw-data reproduction or confirmed assay metadata.

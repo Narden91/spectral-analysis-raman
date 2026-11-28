@@ -2,13 +2,10 @@
 
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
@@ -45,7 +42,10 @@ def fmt(value):
 
 def longtable(title, label, headers, rows, widths=None):
     spec = widths or ("l" + "r" * (len(headers) - 1))
+    # Keep the caption, header, and first rows together; longtable breaks the rest across pages.
+    required_height = min(160, 95 + 10 * len(rows))
     lines = [
+        rf"\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<{required_height}pt\newpage\fi",
         r"\begingroup\scriptsize\setlength{\tabcolsep}{3pt}",
         r"\begin{longtable}{" + spec + "}",
         r"\caption{" + title + r"}\label{" + label + r"}\\",
@@ -62,6 +62,7 @@ def longtable(title, label, headers, rows, widths=None):
 
 
 def main():
+    from ml_paper.artifacts.build_figures import main as build_figures
     from src.analysis.io_utils import write_json_atomic, write_text_atomic
 
     cal = read_csv(CAL / "simulation_calibration_report.csv")
@@ -154,7 +155,7 @@ def main():
         "Highly correlated anchors",
         "Map dropout",
         "Omit label trend",
-        "High-dimensional nuisance",
+        "High-dimensional technical variation",
         "Shared preparation",
         "Correlated A/B errors",
         "Unequal A/B errors",
@@ -166,7 +167,7 @@ def main():
     tables = []
     tables.append(
         longtable(
-            "Simulation scenario key; identifiers follow the locked configuration.",
+            "Simulation scenario key.",
             "tab:scenario_key",
             ["ID", "Scenario"],
             [(ids[n], labels[n]) for n in cal.scenario],
@@ -175,18 +176,18 @@ def main():
     )
     tables.append(
         longtable(
-            "Validation coverage and gate outcomes. P and C denote primary and comparator contrasts; L is the Wilson lower bound. All dataset failure rates are zero.",
+            "Simulation coverage. P, primary; C, comparator; L, Wilson lower bound; met, L at least 0.925.",
             "tab:simulation_calibration",
-            ["ID", "P cover", "P L", "P gate", "C cover", "C L", "C gate"],
+            ["ID", "P cover", "P L", "P met", "C cover", "C L", "C met"],
             [
                 (
                     ids[r.scenario],
                     r.unconditional_coverage,
                     r.wilson_95_lower,
-                    "Pass" if r.passes_provisional_gate else "Fail",
+                    "Yes" if r.passes_provisional_gate else "No",
                     r.unconditional_coverage_vs_comparator,
                     r.wilson_95_lower_vs_comparator,
-                    "Pass" if r.passes_provisional_gate_vs_comparator else "Fail",
+                    "Yes" if r.passes_provisional_gate_vs_comparator else "No",
                 )
                 for r in cal.itertuples()
             ],
@@ -194,7 +195,7 @@ def main():
     )
     tables.append(
         longtable(
-            "Target uncertainty and interval diagnostics, primary contrast. SE combines training and shared test-cohort uncertainty; sensitivity is minimum coverage across the target uncertainty range.",
+            "Primary-contrast targets and interval diagnostics. Sensitivity is the minimum coverage across the target uncertainty range.",
             "tab:calibration_diagnostics",
             ["ID", "Target", "SE", "Bias", "Width", "Sensitivity", "Detect"],
             [
@@ -213,7 +214,7 @@ def main():
     )
     tables.append(
         longtable(
-            "Comparator target and interval diagnostics; positive targets favor the paired procedure.",
+            "Comparator targets and interval diagnostics; positive targets favor the paired procedure.",
             "tab:comparator_diagnostics",
             ["ID", "Target", "SE", "Bias", "Width", "Sensitivity", "Detect"],
             [
@@ -232,7 +233,7 @@ def main():
     )
     tables.append(
         longtable(
-            "Scenario performance across all planned sample sizes. Recovery is known-factor reconstruction in simulation; it is not a cohort biological estimate.",
+            "Simulated scenario performance at each sample size. Recovery, $R^2$ of the known simulated factor.",
             "tab:synthetic_scenarios",
             ["ID", "$N$", "$\\Delta_P$", "$\\Delta_C$", "Spec. ICC", "Recovery $R^2$"],
             [
@@ -250,7 +251,7 @@ def main():
     )
     tables.append(
         longtable(
-            "Signal-grid detection rates in simulation; no continuous MDE or clinical detection threshold is inferred.",
+            "Detection rates on the simulated signal grid.",
             "tab:mde",
             ["Signal", "Target P", "Detect P", "Cover P", "Target C", "Detect C"],
             [
@@ -272,11 +273,11 @@ def main():
         "pca_ridge": "PCA",
         "pls_regression": "PLS",
         "paired_linear_ridge": "Paired",
-        "strongest_comparator": "Inner-selected",
+        "strongest_comparator": "Selected comparator",
         "band_paired_ridge": "Band-paired",
     }
     primary = longtable(
-        "Held-out LDL-C prediction on the recorded scale. Relative reduction is versus covariates; negative values indicate increased error. Calibration is descriptive.",
+        "Held-out LDL-C prediction. Rel. red., relative MSE reduction versus covariates.",
         "tab:primary_prediction",
         ["Procedure", "MSE", "Rel. red.", "RMSE", "MAE", "Cal. int.", "Slope"],
         [
@@ -302,7 +303,7 @@ def main():
     ]
     tables.append(
         longtable(
-            "Fold-specific single-sample agreement and spectral scale for every comparator. No ICC is pooled across fitted models. Share is the stored spectral variance ratio, not explained outcome variance.",
+            "Single-sample agreement and spectral scale per fold and procedure. Share, spectral-to-prediction variance ratio.",
             "tab:repeatability_plan",
             ["Fold", "Model", "$n_P$", "Full ICC", "Spec. ICC", "SD($s$)", "Share", "RMSD"],
             [
@@ -323,7 +324,7 @@ def main():
     )
     tables.append(
         longtable(
-            "Multivariate discrimination and bidirectional retrieval within each test fold. Global candidates number 18 or 17; local candidate sets use the locked label window.",
+            "Discriminability and bidirectional retrieval per test fold (17 or 18 global candidates; local window of five label ranks).",
             "tab:retrieval",
             ["Fold", "Model", "Discrim.", "Top-1", "Chance", "Local", "Local chance"],
             [
@@ -343,7 +344,7 @@ def main():
     )
     tables.append(
         longtable(
-            "Subspace angles in common spectral coordinates (degrees). Only the first three individual angles are stored; the maximum includes all shared dimensions.",
+            "Principal angles (degrees) between fold subspaces; the maximum covers all shared dimensions.",
             "tab:angles",
             ["Model", "Folds", "Dims", "$\\theta_1$", "$\\theta_2$", "$\\theta_3$", "Maximum"],
             [
@@ -362,7 +363,7 @@ def main():
     )
     tables.append(
         longtable(
-            "Selected paired settings and disagreement diagnostics. No invalid candidates or dropped covariates were recorded.",
+            "Selected paired settings and disagreement diagnostics per fold.",
             "tab:settings",
             ["Fold", "$k$", "$\\lambda$", "$r$", "$\\alpha$", "$\\mathrm{tr}W/\\mathrm{tr}T$", "Shift share"],
             [
@@ -381,7 +382,7 @@ def main():
     )
     tables.append(
         longtable(
-            "Covariate and subset sensitivities. P is covariate-only minus paired MSE; C is selected-comparator minus paired MSE. Ranges are descriptive studentized bootstrap endpoints.",
+            "Covariate and subset sensitivities. P, covariates minus paired; C, selected comparator minus paired; ranges, studentized bootstrap.",
             "tab:sensitivity_plan",
             ["Setting", "$N$", "$\\Delta_P$", "P low", "P high", "$\\Delta_C$"],
             [
@@ -400,9 +401,9 @@ def main():
     )
     tables.append(
         longtable(
-            "All locked partition results; seed 42 is primary. Partitions are dependent.",
+            "Participant-partition results; partition 42 is primary.",
             "tab:seeds",
-            ["Seed", "MSE cov.", "MSE paired", "$\\Delta_P$", "$\\Delta_C$"],
+            ["Partition", "MSE cov.", "MSE paired", "$\\Delta_P$", "$\\Delta_C$"],
             [
                 (r.outer_seed, r.mse_covariate, r.mse_paired, r.delta_mse_paired, r.delta_vs_strongest_comparator)
                 for r in seeds.itertuples()
@@ -411,7 +412,7 @@ def main():
     )
     tables.append(
         longtable(
-            "Secondary endpoint models, each with repeated inner selection; descriptive comparisons only. Platelet errors use the recorded count scale.",
+            "Secondary endpoints, each with its own inner selection.",
             "tab:secondary",
             ["Endpoint", "MSE cov.", "MSE paired", "Rel. red.", "RMSE", "$\\Delta_C$"],
             [
@@ -429,7 +430,7 @@ def main():
     )
     tables.append(
         longtable(
-            "Continuous anchor associations with the LDL-C-trained spectral contribution. LDL-C is supervised; other anchors are descriptive and receive no confirmatory testing.",
+            "Adjusted associations of the LDL-C-trained spectral contribution with clinical measures.",
             "tab:anchors",
             ["Anchor", "$r$", "$\\rho$", "Low", "High", "Sign stability", "Fold min", "Fold max"],
             [
@@ -470,7 +471,7 @@ def main():
         )
     tables.append(
         longtable(
-            "Agreement ANOVA mean squares and signed sample differences, retained separately for full predictions (F) and spectral contributions (S). Values are on each fitted model's recorded prediction scale.",
+            "Agreement ANOVA mean squares and mean $A/B$ differences for full predictions (F) and spectral contributions (S).",
             "tab:agreement_anova",
             ["Fold", "Model", "Part", "Mean diff.", "MS participant", "MS position", "MS error"],
             [
@@ -491,7 +492,7 @@ def main():
     )
     tables.append(
         longtable(
-            "Inner-validation MSEs and selected established procedure in each outer fold. Selection uses inner rather than outer error.",
+            "Inner-validation MSEs and the selected comparator per outer fold.",
             "tab:inner_selection",
             ["Fold", "Selected", "Cov.", "Bands", "PCA", "PLS", "Paired"],
             [
@@ -510,7 +511,7 @@ def main():
     )
     tables.append(
         longtable(
-            "All sensitivity model errors. Differences between subset populations do not estimate paired effects on an unchanged cohort.",
+            "Model errors in all sensitivity settings.",
             "tab:sensitivity_errors",
             ["Setting", "Cov.", "Paired", "Bands", "PCA", "PLS"],
             [
@@ -521,25 +522,11 @@ def main():
         )
     )
     write_text_atomic(OUT / "tables/observed_supplement.tex", "\n".join(tables))
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4.5), constrained_layout=True)
-    for ax, suffix, title in zip(
-        axes, ["", "_vs_comparator"], ["Covariates minus paired", "Selected comparator minus paired"]
-    ):
-        y = np.arange(len(cal))
-        ax.hlines(y, cal["wilson_95_lower" + suffix], cal["wilson_95_upper" + suffix], color="#4477AA")
-        ax.scatter(cal["unconditional_coverage" + suffix], y, color="#4477AA", s=15)
-        ax.axvline(0.925, color="#AA3377", linestyle="--", label="Lower-bound gate 0.925")
-        ax.set(
-            yticks=y,
-            yticklabels=list(ids.values()),
-            xlabel="Coverage and Wilson interval",
-            title=title,
-            xlim=(0.90, 1.002),
-        )
-        ax.invert_yaxis()
-    axes[0].legend(fontsize=7)
-    fig.savefig(OUT / "figures/validation_coverage.png", dpi=220)
-    plt.close(fig)
+    # One file per table so the supplement can group tables under explanatory text.
+    (OUT / "tables" / "supp").mkdir(parents=True, exist_ok=True)
+    for table in tables:
+        label = re.search(r"\\label\{tab:([^}]+)\}", table).group(1)
+        write_text_atomic(OUT / "tables" / "supp" / f"{label}.tex", table)
     audit = {
         "review_date": "2026-11-28",
         "source": "Saved study outputs; no model refitting",
@@ -562,8 +549,9 @@ def main():
         ],
     }
     write_json_atomic(OUT / "results_audit.json", audit)
+    build_figures()
     print(
-        "Verified 7 model MSE/MAE summaries, 3 bootstrap intervals, and all merged simulation rows; wrote aggregate tables, coverage figure, audit."
+        "Verified 7 model MSE/MAE summaries, 3 bootstrap intervals, and all merged simulation rows; wrote aggregate tables and single-panel PDF figures."
     )
 
 

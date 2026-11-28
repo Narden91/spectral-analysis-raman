@@ -1,6 +1,7 @@
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<160pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{lp{0.75\textwidth}}
-\caption{Simulation scenario key; identifiers follow the locked configuration.}\label{tab:scenario_key}\\
+\caption{Simulation scenario key.}\label{tab:scenario_key}\\
 \toprule
 ID & Scenario \\
 \midrule\endfirsthead
@@ -17,7 +18,7 @@ S07 & Uncorrelated anchors \\
 S08 & Highly correlated anchors \\
 S09 & Map dropout \\
 S10 & Omit label trend \\
-S11 & High-dimensional nuisance \\
+S11 & High-dimensional technical variation \\
 S12 & Shared preparation \\
 S13 & Correlated A/B errors \\
 S14 & Unequal A/B errors \\
@@ -27,38 +28,40 @@ S17 & Missing covariates \\
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<160pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrrrrr}
-\caption{Validation coverage and gate outcomes. P and C denote primary and comparator contrasts; L is the Wilson lower bound. All dataset failure rates are zero.}\label{tab:simulation_calibration}\\
+\caption{Simulation coverage. P, primary; C, comparator; L, Wilson lower bound; met, L at least 0.925.}\label{tab:simulation_calibration}\\
 \toprule
-ID & P cover & P L & P gate & C cover & C L & C gate \\
+ID & P cover & P L & P met & C cover & C L & C met \\
 \midrule\endfirsthead
 \toprule
-ID & P cover & P L & P gate & C cover & C L & C gate \\
+ID & P cover & P L & P met & C cover & C L & C met \\
 \midrule\endhead
-S01 & 0.969 & 0.956 & Pass & 0.992 & 0.984 & Pass \\
-S02 & 0.994 & 0.987 & Pass & 0.984 & 0.974 & Pass \\
-S03 & 0.935 & 0.918 & Fail & 0.992 & 0.984 & Pass \\
-S04 & 0.998 & 0.993 & Pass & 0.989 & 0.980 & Pass \\
-S05 & 0.973 & 0.961 & Pass & 0.988 & 0.979 & Pass \\
-S06 & 0.985 & 0.975 & Pass & 0.992 & 0.984 & Pass \\
-S07 & 0.976 & 0.965 & Pass & 0.996 & 0.990 & Pass \\
-S08 & 0.975 & 0.963 & Pass & 0.991 & 0.983 & Pass \\
-S09 & 0.975 & 0.963 & Pass & 0.993 & 0.986 & Pass \\
-S10 & 0.974 & 0.962 & Pass & 0.982 & 0.972 & Pass \\
-S11 & 0.980 & 0.969 & Pass & 0.988 & 0.979 & Pass \\
-S12 & 0.980 & 0.969 & Pass & 0.990 & 0.982 & Pass \\
-S13 & 0.953 & 0.938 & Pass & 0.960 & 0.946 & Pass \\
-S14 & 0.935 & 0.918 & Fail & 0.981 & 0.971 & Pass \\
-S15 & 0.986 & 0.977 & Pass & 0.978 & 0.967 & Pass \\
-S16 & 0.984 & 0.974 & Pass & 0.991 & 0.983 & Pass \\
-S17 & 0.990 & 0.982 & Pass & 0.985 & 0.975 & Pass \\
+S01 & 0.969 & 0.956 & Yes & 0.992 & 0.984 & Yes \\
+S02 & 0.994 & 0.987 & Yes & 0.984 & 0.974 & Yes \\
+S03 & 0.935 & 0.918 & No & 0.992 & 0.984 & Yes \\
+S04 & 0.998 & 0.993 & Yes & 0.989 & 0.980 & Yes \\
+S05 & 0.973 & 0.961 & Yes & 0.988 & 0.979 & Yes \\
+S06 & 0.985 & 0.975 & Yes & 0.992 & 0.984 & Yes \\
+S07 & 0.976 & 0.965 & Yes & 0.996 & 0.990 & Yes \\
+S08 & 0.975 & 0.963 & Yes & 0.991 & 0.983 & Yes \\
+S09 & 0.975 & 0.963 & Yes & 0.993 & 0.986 & Yes \\
+S10 & 0.974 & 0.962 & Yes & 0.982 & 0.972 & Yes \\
+S11 & 0.980 & 0.969 & Yes & 0.988 & 0.979 & Yes \\
+S12 & 0.980 & 0.969 & Yes & 0.990 & 0.982 & Yes \\
+S13 & 0.953 & 0.938 & Yes & 0.960 & 0.946 & Yes \\
+S14 & 0.935 & 0.918 & No & 0.981 & 0.971 & Yes \\
+S15 & 0.986 & 0.977 & Yes & 0.978 & 0.967 & Yes \\
+S16 & 0.984 & 0.974 & Yes & 0.991 & 0.983 & Yes \\
+S17 & 0.990 & 0.982 & Yes & 0.985 & 0.975 & Yes \\
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<160pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrrrrr}
-\caption{Target uncertainty and interval diagnostics, primary contrast. SE combines training and shared test-cohort uncertainty; sensitivity is minimum coverage across the target uncertainty range.}\label{tab:calibration_diagnostics}\\
+\caption{Primary-contrast targets and interval diagnostics. Sensitivity is the minimum coverage across the target uncertainty range.}\label{tab:calibration_diagnostics}\\
 \toprule
 ID & Target & SE & Bias & Width & Sensitivity & Detect \\
 \midrule\endfirsthead
@@ -85,9 +88,10 @@ S17 & 0.711 & 0.008 & -0.018 & 0.802 & 0.987 & 1.000 \\
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<160pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrrrrr}
-\caption{Comparator target and interval diagnostics; positive targets favor the paired procedure.}\label{tab:comparator_diagnostics}\\
+\caption{Comparator targets and interval diagnostics; positive targets favor the paired procedure.}\label{tab:comparator_diagnostics}\\
 \toprule
 ID & Target & SE & Bias & Width & Sensitivity & Detect \\
 \midrule\endfirsthead
@@ -114,9 +118,10 @@ S17 & 0.080 & 0.001 & -0.003 & 0.264 & 0.983 & 0.253 \\
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<160pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrrrr}
-\caption{Scenario performance across all planned sample sizes. Recovery is known-factor reconstruction in simulation; it is not a cohort biological estimate.}\label{tab:synthetic_scenarios}\\
+\caption{Simulated scenario performance at each sample size. Recovery, $R^2$ of the known simulated factor.}\label{tab:synthetic_scenarios}\\
 \toprule
 ID & $N$ & $\Delta_P$ & $\Delta_C$ & Spec. ICC & Recovery $R^2$ \\
 \midrule\endfirsthead
@@ -177,9 +182,10 @@ S17 & 150 & 0.708 & 0.035 & 0.924 & 0.865 \\
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<145pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrrrr}
-\caption{Signal-grid detection rates in simulation; no continuous MDE or clinical detection threshold is inferred.}\label{tab:mde}\\
+\caption{Detection rates on the simulated signal grid.}\label{tab:mde}\\
 \toprule
 Signal & Target P & Detect P & Cover P & Target C & Detect C \\
 \midrule\endfirsthead
@@ -194,9 +200,10 @@ Signal & Target P & Detect P & Cover P & Target C & Detect C \\
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<160pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrrrrrr}
-\caption{Fold-specific single-sample agreement and spectral scale for every comparator. No ICC is pooled across fitted models. Share is the stored spectral variance ratio, not explained outcome variance.}\label{tab:repeatability_plan}\\
+\caption{Single-sample agreement and spectral scale per fold and procedure. Share, spectral-to-prediction variance ratio.}\label{tab:repeatability_plan}\\
 \toprule
 Fold & Model & $n_P$ & Full ICC & Spec. ICC & SD($s$) & Share & RMSD \\
 \midrule\endfirsthead
@@ -231,9 +238,10 @@ Fold & Model & $n_P$ & Full ICC & Spec. ICC & SD($s$) & Share & RMSD \\
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<160pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrrrrr}
-\caption{Multivariate discrimination and bidirectional retrieval within each test fold. Global candidates number 18 or 17; local candidate sets use the locked label window.}\label{tab:retrieval}\\
+\caption{Discriminability and bidirectional retrieval per test fold (17 or 18 global candidates; local window of five label ranks).}\label{tab:retrieval}\\
 \toprule
 Fold & Model & Discrim. & Top-1 & Chance & Local & Local chance \\
 \midrule\endfirsthead
@@ -263,9 +271,10 @@ Fold & Model & Discrim. & Top-1 & Chance & Local & Local chance \\
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<160pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrrrrr}
-\caption{Subspace angles in common spectral coordinates (degrees). Only the first three individual angles are stored; the maximum includes all shared dimensions.}\label{tab:angles}\\
+\caption{Principal angles (degrees) between fold subspaces; the maximum covers all shared dimensions.}\label{tab:angles}\\
 \toprule
 Model & Folds & Dims & $\theta_1$ & $\theta_2$ & $\theta_3$ & Maximum \\
 \midrule\endfirsthead
@@ -295,9 +304,10 @@ PCA & 3/4 & 10/15 & 0.454 & 0.723 & 4.444 & 51.682 \\
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<145pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrrrrr}
-\caption{Selected paired settings and disagreement diagnostics. No invalid candidates or dropped covariates were recorded.}\label{tab:settings}\\
+\caption{Selected paired settings and disagreement diagnostics per fold.}\label{tab:settings}\\
 \toprule
 Fold & $k$ & $\lambda$ & $r$ & $\alpha$ & $\mathrm{tr}W/\mathrm{tr}T$ & Shift share \\
 \midrule\endfirsthead
@@ -312,9 +322,10 @@ Fold & $k$ & $\lambda$ & $r$ & $\alpha$ & $\mathrm{tr}W/\mathrm{tr}T$ & Shift sh
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<160pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{p{0.36\textwidth}rrrrr}
-\caption{Covariate and subset sensitivities. P is covariate-only minus paired MSE; C is selected-comparator minus paired MSE. Ranges are descriptive studentized bootstrap endpoints.}\label{tab:sensitivity_plan}\\
+\caption{Covariate and subset sensitivities. P, covariates minus paired; C, selected comparator minus paired; ranges, studentized bootstrap.}\label{tab:sensitivity_plan}\\
 \toprule
 Setting & $N$ & $\Delta_P$ & P low & P high & $\Delta_C$ \\
 \midrule\endfirsthead
@@ -333,14 +344,15 @@ three map complete & 91 & -0.017 & -0.317 & 0.041 & -0.015 \\
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<135pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrrr}
-\caption{All locked partition results; seed 42 is primary. Partitions are dependent.}\label{tab:seeds}\\
+\caption{Participant-partition results; partition 42 is primary.}\label{tab:seeds}\\
 \toprule
-Seed & MSE cov. & MSE paired & $\Delta_P$ & $\Delta_C$ \\
+Partition & MSE cov. & MSE paired & $\Delta_P$ & $\Delta_C$ \\
 \midrule\endfirsthead
 \toprule
-Seed & MSE cov. & MSE paired & $\Delta_P$ & $\Delta_C$ \\
+Partition & MSE cov. & MSE paired & $\Delta_P$ & $\Delta_C$ \\
 \midrule\endhead
 42 & 0.970 & 1.051 & -0.081 & -0.044 \\
 101 & 0.963 & 0.947 & 0.016 & 0.074 \\
@@ -349,9 +361,10 @@ Seed & MSE cov. & MSE paired & $\Delta_P$ & $\Delta_C$ \\
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<125pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrrrr}
-\caption{Secondary endpoint models, each with repeated inner selection; descriptive comparisons only. Platelet errors use the recorded count scale.}\label{tab:secondary}\\
+\caption{Secondary endpoints, each with its own inner selection.}\label{tab:secondary}\\
 \toprule
 Endpoint & MSE cov. & MSE paired & Rel. red. & RMSE & $\Delta_C$ \\
 \midrule\endfirsthead
@@ -364,9 +377,10 @@ Platelets & 3278.675 & 3474.732 & -0.060 & 58.947 & 118.382 \\
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<135pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrrrrrr}
-\caption{Continuous anchor associations with the LDL-C-trained spectral contribution. LDL-C is supervised; other anchors are descriptive and receive no confirmatory testing.}\label{tab:anchors}\\
+\caption{Adjusted associations of the LDL-C-trained spectral contribution with clinical measures.}\label{tab:anchors}\\
 \toprule
 Anchor & $r$ & $\rho$ & Low & High & Sign stability & Fold min & Fold max \\
 \midrule\endfirsthead
@@ -380,6 +394,7 @@ Platelets & -0.154 & -0.036 & -0.388 & 0.102 & 0.865 & -0.501 & 0.199 \\
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<160pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrrrr}
 \caption{Separated target standard errors and tail noncoverage rates for the primary contrast. Training SE is conditional on the shared test cohort; total SE uses the crossed variance estimator.}\label{tab:target_se_primary}\\
@@ -409,6 +424,7 @@ S17 & 0.001 & 0.008 & 0.008 & 0.007 & 0.003 \\
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<160pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrrrr}
 \caption{Separated target standard errors and tail noncoverage rates for the comparator contrast. Training SE is conditional on the shared test cohort; total SE uses the crossed variance estimator.}\label{tab:target_se_comparator}\\
@@ -438,9 +454,10 @@ S17 & 0.001 & $6.3\times10^{-4}$ & 0.001 & 0.005 & 0.010 \\
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<160pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrrrrr}
-\caption{Agreement ANOVA mean squares and signed sample differences, retained separately for full predictions (F) and spectral contributions (S). Values are on each fitted model's recorded prediction scale.}\label{tab:agreement_anova}\\
+\caption{Agreement ANOVA mean squares and mean $A/B$ differences for full predictions (F) and spectral contributions (S).}\label{tab:agreement_anova}\\
 \toprule
 Fold & Model & Part & Mean diff. & MS participant & MS position & MS error \\
 \midrule\endfirsthead
@@ -500,9 +517,10 @@ Fold & Model & Part & Mean diff. & MS participant & MS position & MS error \\
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<145pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrrrrr}
-\caption{Inner-validation MSEs and selected established procedure in each outer fold. Selection uses inner rather than outer error.}\label{tab:inner_selection}\\
+\caption{Inner-validation MSEs and the selected comparator per outer fold.}\label{tab:inner_selection}\\
 \toprule
 Fold & Selected & Cov. & Bands & PCA & PLS & Paired \\
 \midrule\endfirsthead
@@ -517,9 +535,10 @@ Fold & Selected & Cov. & Bands & PCA & PLS & Paired \\
 \bottomrule
 \end{longtable}\endgroup
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<160pt\newpage\fi
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{p{0.36\textwidth}rrrrr}
-\caption{All sensitivity model errors. Differences between subset populations do not estimate paired effects on an unchanged cohort.}\label{tab:sensitivity_errors}\\
+\caption{Model errors in all sensitivity settings.}\label{tab:sensitivity_errors}\\
 \toprule
 Setting & Cov. & Paired & Bands & PCA & PLS \\
 \midrule\endfirsthead

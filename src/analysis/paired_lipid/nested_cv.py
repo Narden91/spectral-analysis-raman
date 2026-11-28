@@ -2101,6 +2101,7 @@ def evaluate_nested_cohort(
         "fold_settings": pd.DataFrame(fold_settings),
         "fold_repeatability": fold_repeatability,
         "subspace_angles": angles_df,
+        "paired_subspace_bases": subspace_bases,
         "fold_spectral_weights": fold_spectral_weights_df,
         "splits": (outer_splits, inner_splits_per_fold),
     }
