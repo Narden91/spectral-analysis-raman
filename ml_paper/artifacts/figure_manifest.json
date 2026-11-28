@@ -15,7 +15,7 @@
   },
   "matplotlib_version": "3.10.8",
   "output_sha256": {
-    "ml_paper/artifacts/figures/coverage.pdf": "37af9c6ed05076f5a7a0b0e38c75a21b2fbf53c70ab8d56afa115ad879023d89",
+    "ml_paper/artifacts/figures/coverage.pdf": "1291bd63ad5879047c21c7c13dec727a87fa714ba8b8dcee578bab1cebbce2a3",
     "ml_paper/artifacts/figures/discriminability_methods.pdf": "1506387a3e19432e16bb321f302ee905d798536f058237831e9c9bb5c2a1e2b1",
     "ml_paper/artifacts/figures/loadings_ch.pdf": "f216b373229b98cb2bcc6d4c3a3c3bcca0e0c92517937c91207a278c66ae2225",
     "ml_paper/artifacts/figures/loadings_fp.pdf": "fcfbeeae23e1bfcc39f2444c663c67c05a6c4f27de89bb37e6ef6c3204387a0c",
@@ -28,8 +28,8 @@
     "ml_paper/artifacts/figures/secondary_endpoints.pdf": "b7017ca74ff27858a1c035d656bb16b99c6a8d830259db300d653eb846605c79",
     "ml_paper/artifacts/figures/sensitivity.pdf": "0203292b586bd205e2cb73bf2c527b544d039347a790cf1ad35632cb0abda07e",
     "ml_paper/artifacts/figures/signal_detection.pdf": "9fa4120673eb89b97b2de8ae13d0220d8576d1604ad97b7ad1556d92b2f7784c",
-    "ml_paper/artifacts/figures/simulation_agreement.pdf": "580233561c0e44cc76801c7fddaedeec26d88588b2456b05ebc895eb3f10ae52",
-    "ml_paper/artifacts/figures/simulation_targets.pdf": "843122dce9ae74a237ab60d423a36716fb74f41d7c32341ec10dba2d5a29effe",
+    "ml_paper/artifacts/figures/simulation_agreement.pdf": "62d13391a983d691f3b8f73d3302c4f6c0b4588373e39ccfa3a6f2a67fbe5469",
+    "ml_paper/artifacts/figures/simulation_targets.pdf": "b21eea098aec17441bcc4f10e40821b9a6009b54b7de4d2e694945541b9fe28d",
     "ml_paper/artifacts/figures/spectra_mean_ch.pdf": "a7d999a6771b48125294de5ec8407084d792b588dbd7cba15525e29fab09320a",
     "ml_paper/artifacts/figures/spectra_mean_fp.pdf": "b3ca4370fa1df4b07c44a37d516691693ac5482cce8744ea89dab7069de0291b",
     "ml_paper/artifacts/figures/spectra_sd_ch.pdf": "2a145bd54bc3205505dd1c67f89132fcdbe057ae3b4f70cfc356571d79d8d94d",
@@ -38,8 +38,8 @@
     "ml_paper/artifacts/figures/spectra_tertile_fp.pdf": "3775c0722325f96d0e3f139c3cad510455b3bfff8eaf1569e4bc544ba7ffb6b9",
     "ml_paper/artifacts/figures/weights_ch.pdf": "1bba4eea26f428c6c9dee7b2e6b710f119198f7a84d8e4298e0fee0da4732923",
     "ml_paper/artifacts/figures/weights_fingerprint.pdf": "532d6e56e77198e66ce5323f03379a052efd32ecc0d026a0fd9af9a1208aec8e",
-    "ml_paper/artifacts/figures/workflow.pdf": "8dcceed3310908a86489e40b057a6b7560b81bec2bc5690d8295e70b2dc21d03"
+    "ml_paper/artifacts/figures/workflow.pdf": "55784f22d901e2a61c03e5756b5b374fa463c69ce769f4d2e01a16ea01f97a8d"
   },
-  "renderer_sha256": "b6b8899e6347d16838f946e0db2a803d29eb1eec8c1e6bf1526dd33f87343251",
+  "renderer_sha256": "420ab2b6a5373ec2f8b55fc55f9bd6c6da278a3cd14a75dd1a0ce69f55a97360",
   "source": "Saved aggregate summaries; no model refitting"
 }

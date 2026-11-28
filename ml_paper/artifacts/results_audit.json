@@ -55,7 +55,7 @@
   "merged_reports_match_scenario_sources": true,
   "n_participants": 92,
   "point_and_bootstrap_csvs_identical": true,
-  "report_builder_sha256": "aed6c5173404949f5a67cb68f4d25736fd1e999a9fed0cab96760eddda79c24a",
+  "report_builder_sha256": "d60922441f285ce65bfeb5734bdf0f2a115d87c2f3d8f87c416ba4983232108f",
   "review_date": "2026-11-28",
   "source": "Saved study outputs; no model refitting"
 }

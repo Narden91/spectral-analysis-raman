@@ -51,7 +51,7 @@ Bridgeford discriminability of the paired representation ranged from 0.675 to 0.
 \end{figure}
 
 \subsection{Effective spectral coefficients}
-Averaged across folds, the largest fingerprint coefficients of the paired LDL-C model fall in the 1657, 851, 1721, and 980~\si{\per\centi\metre} windows, and the largest C--H coefficients in the 2890~\si{\per\centi\metre} window (\Cref{fig:weights}). The fold-to-fold spread is wide, in line with the variation of the paired subspaces between training divisions (\Cref{tab:angles}).
+Averaged across folds, the largest fingerprint coefficients of the paired LDL-C model fall in the 1657, 851, 1721, and 980~\si{\per\centi\metre} windows, and the largest C--H coefficients in the 2890~\si{\per\centi\metre} window (\Cref{fig:weights}). The fold-to-fold spread is wide, in line with the variation of the paired subspaces between training sets (\Cref{tab:angles}).
 
 \begin{figure}[!htb]
 \centering
@@ -86,7 +86,7 @@ Across five covariate settings and four sample subsets, covariates minus paired 
 All tables below derive from the study results. Scenario performance and simulation targets are different quantities; targets average independent-test risk across fitted replicate models.
 
 \subsection{Simulation validation}
-The simulation suite comprised 17 scenarios (\Cref{tab:scenario_key}). Primary coverage ranged from 0.935 to 0.998 and comparator coverage from 0.960 to 0.996, and no dataset interval failed (\Cref{tab:simulation_calibration,tab:calibration_diagnostics,tab:comparator_diagnostics}). \Cref{tab:target_se_primary,tab:target_se_comparator} separate training and test-cohort uncertainty of the simulation targets. \Cref{tab:synthetic_scenarios} reports scenario performance at each sample size, and detection on the signal grid rose from 0.000 at strength 0 to 0.997 at strength 0.5 (\Cref{tab:mde}).
+The simulation suite comprised 17 scenarios (\Cref{tab:scenario_key}). Primary coverage ranged from 0.935 to 0.998 and comparator coverage from 0.960 to 0.996, and no dataset interval failed (\Cref{tab:simulation_calibration,tab:calibration_diagnostics,tab:comparator_diagnostics}). \Cref{tab:target_se_primary,tab:target_se_comparator} separate training and test-cohort uncertainty of the simulation targets. \Cref{tab:synthetic_scenarios} reports scenario performance at each sample size, and detection across the five simulated signal strengths rose from 0.000 at strength 0 to 0.997 at strength 0.5 (\Cref{tab:mde}).
 
 \input{artifacts/tables/supp/scenario_key.tex}
 \input{artifacts/tables/supp/simulation_calibration.tex}

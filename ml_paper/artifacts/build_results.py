@@ -40,6 +40,25 @@ def fmt(value):
     return esc(value)
 
 
+ENDPOINT_NAMES = {
+    "ldl_mmol_l": "LDL-C",
+    "hdl_mmol_l": "HDL-C",
+    "triglycerides_mmol_l": "Triglycerides",
+    "plt_10e9_l": "Platelets",
+}
+SETTING_NAMES = {
+    "primary": "Primary covariates",
+    "no_label_trend": "No label trend",
+    "quadratic_label_trend": "Quadratic label trend",
+    "quadratic_age_and_label": "Quadratic age and label",
+    "pre_event_risk_factors": "Pre-event risk factors",
+    "all_eligible": "All eligible samples",
+    "paired_only": "Paired participants only",
+    "single_sample": "One sample per participant",
+    "three_map_complete": "Three-map-complete samples",
+}
+
+
 def longtable(title, label, headers, rows, widths=None):
     spec = widths or ("l" + "r" * (len(headers) - 1))
     # Keep the caption, header, and first rows together; longtable breaks the rest across pages.
@@ -151,8 +170,8 @@ def main():
         "Nonlinear proxy, quadratic adjustment",
         "A/B shift and label drift",
         "Formula-linked LDL-C",
-        "Uncorrelated anchors",
-        "Highly correlated anchors",
+        "Low LDL-C/triglyceride correlation",
+        "High LDL-C/triglyceride correlation",
         "Map dropout",
         "Omit label trend",
         "High-dimensional technical variation",
@@ -387,7 +406,7 @@ def main():
             ["Setting", "$N$", "$\\Delta_P$", "P low", "P high", "$\\Delta_C$"],
             [
                 (
-                    r.setting.replace("_", " "),
+                    SETTING_NAMES[r.setting],
                     r.n_participants,
                     r.delta_mse_paired,
                     r.ci_95_delta_mse_low,
@@ -417,7 +436,7 @@ def main():
             ["Endpoint", "MSE cov.", "MSE paired", "Rel. red.", "RMSE", "$\\Delta_C$"],
             [
                 (
-                    r.endpoint.replace("_mmol_l", "").replace("plt_10e9_l", "Platelets"),
+                    ENDPOINT_NAMES[r.endpoint],
                     r.mse_covariate,
                     r.mse_paired,
                     r.relative_mse_reduction,
@@ -432,10 +451,10 @@ def main():
         longtable(
             "Adjusted associations of the LDL-C-trained spectral contribution with clinical measures.",
             "tab:anchors",
-            ["Anchor", "$r$", "$\\rho$", "Low", "High", "Sign stability", "Fold min", "Fold max"],
+            ["Measure", "$r$", "$\\rho$", "Low", "High", "Sign stability", "Fold min", "Fold max"],
             [
                 (
-                    r.anchor.replace("_mmol_l", "").replace("plt_10e9_l", "Platelets"),
+                    ENDPOINT_NAMES[r.anchor],
                     r.partial_pearson_r,
                     r.partial_spearman_rho,
                     r.resample_ci_low,
@@ -515,7 +534,7 @@ def main():
             "tab:sensitivity_errors",
             ["Setting", "Cov.", "Paired", "Bands", "PCA", "PLS"],
             [
-                (r.setting.replace("_", " "), r.mse_covariate, r.mse_paired, r.mse_fixed_band, r.mse_pca, r.mse_pls)
+                (SETTING_NAMES[r.setting], r.mse_covariate, r.mse_paired, r.mse_fixed_band, r.mse_pca, r.mse_pls)
                 for r in sens.itertuples()
             ],
             "p{0.36\\textwidth}rrrrr",

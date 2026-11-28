@@ -35,8 +35,8 @@ SCENARIOS = {
     "nonlinear_proxy_quadratic_covariates": "Nonlinear proxy, quadratic adj.",
     "systematic_ab_shift_and_label_drift": "A/B shift and label drift",
     "formula_linked_friedewald_ldl": "Formula-linked LDL-C",
-    "anchor_correlation_none": "Uncorrelated anchors",
-    "anchor_correlation_high": "Highly correlated anchors",
+    "anchor_correlation_none": "Low LDL-C/TG correlation",
+    "anchor_correlation_high": "High LDL-C/TG correlation",
     "qc_map_dropout": "Map rejection",
     "ablation_no_technical_covariates": "Technical covariates omitted",
     "high_dim_technical_nuisance": "High-dim. technical variation",
@@ -188,7 +188,7 @@ def workflow(outputs: dict[str, str]) -> None:
     # Dashed frame marks the steps refitted within every training division.
     ax.add_patch(FancyBboxPatch((24.6, 3.0), 74.4, 19.8, boxstyle="round,pad=0.3,rounding_size=1.5",
                                 fc="none", ec=GRAY, lw=1.0, ls="--"))
-    ax.text(61.8, 0.6, "Refitted in each training division: 5 outer × 3 inner participant-level folds; "
+    ax.text(61.8, 0.6, "Refitted in each training set: 5 outer × 3 inner participant-level folds; "
             "all samples of one participant stay together", ha="center", va="center", fontsize=8.6, color=GRAY,
             style="italic")
     save(fig, "workflow", outputs)
