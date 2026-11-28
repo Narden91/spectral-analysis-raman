@@ -1,0 +1,34 @@
+{
+  "data_mode": "cohort",
+  "generated_artifacts": {
+    "fig_repeatability_icc_and_scale": "ml_paper\\artifacts\\figures\\fig_repeatability_icc_and_scale.png",
+    "fig_sensitivity_forest": "ml_paper\\artifacts\\figures\\fig_sensitivity_forest.png",
+    "fig_spectral_weights_profile": "ml_paper\\artifacts\\figures\\fig_spectral_weights_profile.png",
+    "table_primary_results": "ml_paper\\artifacts\\tables\\table_primary_results.tex",
+    "table_repeatability_and_angles": "ml_paper\\artifacts\\tables\\table_repeatability_and_angles.tex",
+    "table_sensitivity_and_secondary": "ml_paper\\artifacts\\tables\\table_sensitivity_and_secondary.tex",
+    "table_simulation_calibration": "ml_paper\\artifacts\\tables\\table_simulation_calibration.tex",
+    "table_simulation_mde_curve": "ml_paper\\artifacts\\tables\\table_simulation_mde_curve.tex",
+    "table_synthetic_scenarios": "ml_paper\\artifacts\\tables\\table_synthetic_scenarios.tex"
+  },
+  "input_dirs": {
+    "calibration_dir": "Results_manuscript_ml\\validation_merged",
+    "primary_dir": "Results_manuscript_ml\\cohort_primary_bootstrap",
+    "sensitivity_dir": "Results_manuscript_ml\\cohort_sensitivity"
+  },
+  "input_sha256": {
+    "Results_manuscript_ml\\cohort_primary_bootstrap\\baseline_repeatability_report.csv": "0422b4b87cf3c23bbfc798ac88a696cdc9ac77b8814bb6235ae3114cfe6565e4",
+    "Results_manuscript_ml\\cohort_primary_bootstrap\\comparator_errors_and_differences.csv": "b79ddbea67f55171074aec7295e9d31f69bf802ca51858440c04cb8e332e2ce9",
+    "Results_manuscript_ml\\cohort_primary_bootstrap\\eligibility_and_split_manifest.json": "4b26d93a8a5753472c10d8642e81fe4b6c0c247acadffa83907d65c914e8268f",
+    "Results_manuscript_ml\\cohort_primary_bootstrap\\fold_spectral_weights.csv": "d8116b4749d4ce19a4d62f7639a136454eca9f3fad50861c61e02b33f2ed4971",
+    "Results_manuscript_ml\\cohort_primary_bootstrap\\subspace_principal_angles.csv": "b760900dc95cc9dd71c9e63d9e8f7a0ad7b6a1ba59f8579c880a7ff6c1313a2e",
+    "Results_manuscript_ml\\cohort_sensitivity\\anchor_associations_continuous.csv": "ed75428c56317ab8554455ab328d87a609379744bb1771deafa7a4906eaf2e17",
+    "Results_manuscript_ml\\cohort_sensitivity\\covariate_and_subset_sensitivity.csv": "7881b8d4ca145b07c94d558876a661fe8bf37064dd6d455dc8cfcc31b73d6ed3",
+    "Results_manuscript_ml\\cohort_sensitivity\\outer_partition_seed_sensitivity.csv": "efa74dfa169bfa3e206833e00903d377fdc68a69e22ce2d0849d4e06f32c1633",
+    "Results_manuscript_ml\\cohort_sensitivity\\secondary_endpoints_summary.csv": "353ba5c13e0d0ba3c8b07c91be5e6f2bd888c70316c7ecc081a2b65fabbfed63",
+    "Results_manuscript_ml\\validation_merged\\simulation_calibration_report.csv": "564275be6457e6e8694970b7ac5fd74f62b8477a32c2dd4cc3d8f9f5bc8e4c39",
+    "Results_manuscript_ml\\validation_merged\\simulation_mde_curve.csv": "fd4ad2039b3cb39ed1aa0946bdb0867e2556d997612dc1758dd0b7019e4ac9f4",
+    "Results_manuscript_ml\\validation_merged\\simulation_scenarios_summary.csv": "61204f5d913aa3e762a93368ecbb3e05d1a26ccaf512a31a1ff0407e7c35ebbf"
+  },
+  "synthetic_preview": false
+}

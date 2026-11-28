@@ -1,0 +1,1309 @@
+ 1     Learning reproducible Raman representations from
+ 2    paired technical samples to evaluate circulating lipid
+ 3               information in ischemic stroke
+ 4          Emanuele Nardonea,∗, Nikita Belkoa , Tarja Malmb , Polina Kuzhira
+              a
+                  Department of Physics and Mathematics, University of Eastern Finland
+                                         (UEF), Joensuu, Finland
+                  b
+                    A.I. Virtanen Institute for Molecular Sciences, University of Eastern
+                                         Finland, Kuopio, Finland
+
+
+
+
+5    Abstract
+ 6   We evaluated whether paired technical-sample Raman representations of
+ 7   plasma extracellular-vesicle-enriched fractions improve held-out low-density
+ 8   lipoprotein cholesterol (LDL-C) prediction beyond age, sex, chronic statin
+ 9   use, and a sample-label trend. Nested cross-validation included 92 stroke
+10   participants (88 paired, four single-sample). Paired-model mean squared
+11   error was 1.051, versus 0.970 for covariate-only ridge and 1.007 for the estab-
+12   lished comparator selected in inner validation. The covariate-minus-paired
+13   difference was −0.081, an 8.35% increase in error; the centered studentized
+14   bootstrap range was [−0.494, 0.002]. Across 17 validation scenarios (1,000
+15   repetitions, 2,000 bootstrap draws, cohort spectral grid), two primary cover-
+16   age checks failed the declared gate, so cohort resampling ranges are reported
+17   descriptively. Fold-specific spectral-contribution absolute-agreement ICCs
+18   ranged from 0.509 to 0.861, whereas full-prediction ICCs ranged from 0.888
+19   to 0.973. Additional partitions changed the prediction difference sign; repeat
+20   agreement did not yield a reproducible predictive advantage. These normal-
+21   ized spectral-shape results do not identify particle classes or establish clinical
+22   utility.
+23   Keywords: Raman spectroscopy, EV-enriched fractions, ischemic stroke,
+24   LDL-C, repeatability
+
+
+       ∗
+           Corresponding author
+           Email address: emanuele.nardone@uef.fi (Emanuele Nardone)
+25   1. Introduction
+26       Circulating extracellular-vesicle (EV)-enriched fractions isolated from hu-
+27   man plasma by size-exclusion chromatography (SEC) contain vesicles along-
+28   side lipoproteins and other co-isolated plasma components [1, 2]. Raman
+29   spectroscopy measures overlapping vibrational contributions associated with
+30   proteins, nucleic acids, carotenoids, and lipids [3, 4, 5, 6]. These assignments
+31   motivate evaluation against recorded clinical lipid measurements, but they
+32   do not identify the particles responsible for a spectral feature.
+33       A central open question is whether participant-level Raman variation
+34   in plasma EV-enriched fractions reflects circulating lipid measurements
+35   recorded in the clinical laboratory, specifically low-density lipoprotein
+36   cholesterol (LDL-C). Raman and partial least-squares (PLS) modeling of
+37   circulating lipids is established in whole serum [7], and Raman profiling of
+38   extracellular-particle fractions has recently been compared with biochemical
+39   lipid and protein assays [5]. However, evaluating incremental lipid infor-
+40   mation in dried-droplet Raman maps of SEC-isolated fractions requires
+41   addressing three methodological challenges:
+42     1. Hierarchical technical replication and unequal sample counts:
+43        Spectra are acquired across multiple pixels within multiple spatial maps
+44        per dried technical sample, with most stroke participants contributing
+45        two technical samples from a single blood collection and a minority
+46        contributing one. Collapsing all maps into an unweighted participant
+47        median discards within-participant disagreement information, whereas
+48        treating samples or maps as independent rows induces pseudoreplica-
+49        tion [8, 9].
+50     2. Separation of spectral repeatability from shared clinical co-
+51        variates: When clinical covariates (C) and spectral features (Z) are
+52        combined in a predictive model, full-model predictions across technical
+53        repeats can exhibit high agreement solely because C is identical across
+54        repeats of the same participant. Reliability must therefore be quantified
+55        specifically on the isolated spectral contribution sis = βbZ⊤ z̃is using an
+56        explicit absolute-agreement intraclass correlation model [10, 11] along-
+57        side spectral contribution dispersion and multivariate discriminability
+58        [12].
+59     3. Benchmarking against established spectral transformations
+60        and covariate nonlinearity: Generalized eigenvalue decompositions
+61        that order spectral directions by signal-to-noise or between-to-within
+
+                                            2
+62        disagreement belong to the established noise-fraction family [13].
+63        Claiming a predictive or methodological contribution requires nested
+64        cross-validation against covariate-only ridge regression and established
+65        spectral comparators (curated Raman bands, block-scaled PCA, and
+66        PLS regression) as well as synthetic verification against nonlinear
+67        covariate proxy effects [14, 15].
+68       We specify a repeat-aware linear pipeline to test whether paired technical-
+69   sample Raman representations improve held-out LDL-C prediction relative
+70   to a locked covariate model. The primary contribution sought is a repro-
+71   ducible evaluation of incremental prediction and technical-repeat agreement.
+72   The eigensolver adapts an established signal-to-disagreement approach; a
+73   methodological advantage requires evidence against established comparators
+74   selected inside training. We report the completed simulation campaign and
+75   saved cohort evaluation, including unsuccessful prediction and calibration
+76   checks.
+
+77   2. Materials and Methods
+78   2.1. Cohort, clinical linkage, and measurement hierarchy
+79       Stroke participants were enrolled prospectively in the IBioStroke study at
+80   the Comprehensive Stroke Center, University Hospital in Krakow, Poland,
+81   between July 18, 2020, and December 14, 2022 [16]. The protocol was
+82   approved by the Jagiellonian University Ethical Committee (approval no.
+83   1072.6120.118.2020), and all participants provided written informed consent.
+84   Eligibility required age ≥ 18 years and acute ischemic stroke meeting the
+85   World Health Organization definition; exclusions were pre-stroke modified
+86   Rankin Scale (mRS) > 2, pre-stroke dementia or depression, and concomi-
+87   tant chronic neurodegenerative, autoimmune, or malignant disease.
+88       Although 97 stroke participants and 50 controls have raw spectral folders,
+89   participant eligibility for the present study is governed by a verified stan-
+90   dalone clinical master table paired with its column dictionary. Programmatic
+91   linkage verification requires spectral_link_status = matched and screens
+92   all four explicit identity-conflict flags (SEX_FOLDER_CONFLICT, SPECTRAL_
+93   FILENAME_FOLDER_CONFLICT, MULTIPLE_SEX_FOLDERS, and POSSIBLE_
+94   SPECTRA_IN_ANOTHER_FOLDER); the readiness audit additionally enforces
+95   exact column-order parity against the clinical dictionary and Schema v5
+96   store manifest hashes. Five stroke records carry SEX_FOLDER_CONFLICT and
+
+
+                                           3
+ 97   are excluded rather than silently relinked, leaving N = 92 identity-verified
+ 98   stroke participants (zero other identity-conflict flags present). Of these, 90
+ 99   have two technical sample labels and 2 have one. A technical sample is
+100   eligible only when each spectral block retains at least two measurement maps
+101   after pixel-level quality control. For one sample of each of two participants,
+102   quality control rejected all pixels in two of the three C–H stretching maps,
+103   so the analysis includes 88 participants with two eligible technical samples
+104   and 4 with one (180 eligible technical samples). Control participants lack
+105   recorded lipid panels and have only one technical sample per participant;
+106   they are excluded from the primary model.
+107       For each eligible participant i, measurements follow the four-level hierar-
+108   chy
+                 participant i −→ technical sample s ∈ {A, B}
+                               −→ map m ∈ {1, 2, 3} −→ retained pixel p,
+109   acquired separately for the fingerprint (1300 cm−1 ) and C–H stretching
+110   (2850 cm−1 ) blocks. Investigator confirmation recorded during study design
+111   identifies the paired technical samples (A and B) as technical replicates
+112   from one collection, not longitudinal visits; this corrects the longitudinal
+113   description in the earlier cohort report. Which preparation and acquisition
+114   stages were repeated independently for A and B is not yet documented.
+
+115   2.2. EV-enriched fraction isolation, Raman acquisition, and frozen prepro-
+116         cessing
+117       Circulating EV-enriched fractions were isolated from −80 ◦ C plasma
+118   (0.5 mL clarified at 3,000 × g for 10 min at 4 ◦ C) using qEVoriginal/35 nm
+119   SEC columns (ICO-35-100, Izon Science) equilibrated with 0.2 µm-filtered
+120   DPBS. After discarding the 2.0 mL void volume, pooled fractions 2–4
+121   (1.2 mL) were concentrated on 10 kDa Amicon Ultra-4 filters (UFC8010,
+122   MilliporeSigma) at 4,000 × g for 40 min, adjusted to 100 µL in DPBS,
+123   characterized by Nanoparticle Tracking Analysis (NanoSight NS300, NTA
+124   v3.2), and stored at −80 ◦ C. Reporting of these procedures is assessed
+125   against MIBlood-EV and MISEV2023 [17, 1].
+126       For Raman microspectroscopy, a 1.5 µL droplet was dried for 10–20 s (≤
+127   30 ◦ C) on a CaF2 substrate. Spectra were collected on a Renishaw inVia Qon-
+128   tor microscope (785 nm laser at ≈ 50 mW nominal output, 1200 lines/mm
+129   grating, 50× objective, NA = 0.75, silicon calibration at 520.5 cm−1 ). Three
+130   5 × 5 pixel maps (5 µm × 5 µm, 1 µm step) in the coffee-ring region were
+
+                                            4
+131   collected per technical sample in the fingerprint block (3 s exposure, 2 accu-
+132   mulations) and C–H block (4 s exposure, 2 accumulations).
+133       Raw pixel spectra underwent the frozen preprocessing pipeline (Table 1)
+134   onto fixed 1 cm−1 grids: 734–1788 cm−1 (1,055 channels, SNV-normalized)
+135   and 2451–3197 cm−1 (747 channels, trapezoidal-area-normalized). Within
+136   each sample s and block b, retained pixel spectra were aggregated by median
+137   within each map, and then by median across eligible maps. A technical
+138   sample is eligible if it contains both spectral blocks with at least two retained
+139   maps per block (with a three-map-complete subset evaluated as a sensitivity
+140   analysis).
+
+             Table 1: Frozen pixel-level preprocessing and quality-control parameters.
+
+      Processing Stage               Locked Specification
+      Dead / saturated pixel         Minimum spectral SD: 1.0; saturation ceiling:
+      screen                         65,000
+      Positive cosmic-ray            Spatial-neighbor z > 8; local window: ±10
+      correction                     channels (21-channel kernel); max width: 3
+                                     channels; 8 neighbors; max corrected fraction: 0.02
+      Edge trim and interpolation    ≈ 15 cm−1 trim; linear interpolation onto 734–1788
+                                     and 2451–3197 cm−1 (1 cm−1 step, no
+                                     extrapolation)
+      Baseline correction            arPLS (λ = 106 , max 100 iterations, tolerance
+                                     0.001); signed residuals retained
+      Quality-control SNR gate       Minimum SNR = 5 (anchor windows 995–1015,
+                                     1435–1470, 1630–1680 cm−1 for fingerprint and
+                                     2840–2975 cm−1 for C–H; peak window: 5
+                                     channels; noise tail: 20 channels); at least 4
+                                     retained pixels per map; at least 2 maps per
+                                     sample and block
+      Smoothing                      Savitzky–Golay order 2 (fingerprint: 7 channels;
+                                     C–H: 9 channels)
+      Block normalization            Fingerprint: Standard Normal Variate (SNV);
+                                     C–H: trapezoidal area
+
+
+
+141   2.3. Primary endpoint, covariates, and participant-weighted preprocessing
+142       The primary comparison evaluates whether adding the paired linear spec-
+143   tral representation (Z) to locked clinical and technical covariates (C) reduces
+
+                                                5
+144   held-out squared error for recorded LDL-C (yi ). The source dictionary labels
+145   the lipid scale as assumed mmol L−1 ; units, assay definition, and the rela-
+146   tionship between clinical and spectral blood collections require confirmation
+147
+                                                     P converted or recalculated.
+      before a biological interpretation. No values are
+148   With normalized participant weights µ̃i = µi / nj=1 µj (where µi = 1 in the
+149   unweighted primary evaluation, µi equals participant resampling multiplic-
+150   ity under bootstrap refits, and µi = 0 for participants missing a secondary
+151   outcome), the primary statistic is
+                              n
+                              X
+                                    µ̃i (yi − ybC,i )2 − (yi − ybC+Z,i )2 .         (1)
+                                                                        
+                        b =
+                        ∆
+                              i=1
+
+
+152   Positive ∆ b favors adding spectra to the specified covariate procedure. Report
+153   the difference in squared LDL-C units, relative reduction ∆/MSE b     C when the
+154   denominator is positive, RMSE, MAE, and descriptive calibration intercept
+155   and slope. The target is the difference in expected prediction error between
+156   the two training procedures at the outer-training size, approximately four-
+157   fifths of the cohort, rather than the risk of a model trained on all participants.
+158   Spectra can improve a linear covariate model by proxying omitted nonlin-
+159   ear covariate effects; improvement would not establish general conditional
+160   association or removal of confounding.
+161       The primary covariate vector Ci comprises age (years), sex (encoded
+162   as sex_female), chronic pre-stroke statin use, and the participant-
+163   average parsed numeric sample label as a declared nuisance proxy (with
+164   smoking_status indicators added in the pre-event risk-factor sensitivity
+165   preset). Its association with physical processing order or session has not
+166   been established. Maps acquired in the two acquisition modes are pooled
+167   as equivalent. Training-only median imputation, missingness indicators,
+168   constant-column screening (ptp ≤ 10−12 , retaining {col}__missing when a
+169   constant observed numeric column contains missing values), and zero-mean
+170   unit-variance standardization (variance floor 10−12 ) are fitted strictly inside
+171   each training division.
+172       To ensure equal population weight per biological participant during spec-
+173   tral preprocessing, training participant i with multiplicity µi (where µi = 1
+174   in the base evaluation) and mi ∈ {1, 2} eligible samples assigns weight
+                                      µi                  X
+                              wis =          ,    Neff =         µi ,                (2)
+                                     Neff mi             i∈train
+
+
+                                                 6
+175   to each sample s. Within each training division, block
+                                                          q b ∈ {1300, 2850}
+                                                                              (b)          (b)
+176   is centered by its wis -weighted mean and scaled by 1/ λ1 , where λ1 is
+177   the leading  eigenvalue of the Bessel-corrected weighted     P sample covariance
+                       (b)              (b)
+178
+        Meff P
+      Meff −1
+                  w  (x
+               i,s is is   − x̄ (b)
+                                    )(x is  − x̄ (b) ⊤
+                                                    )  with Meff =  i∈train µi mi (Multiple
+179   Factor Analysis convention). The scaled blocks are concatenated and pro-
+180   jected onto the top k ∈ {5, 10, 15} weighted principal components, with can-
+181   didate k capped jointly across outer and inner training divisions by numerical
+182   rank and distinct paired training participants minus one.
+
+183   2.4. Regularized paired signal-to-disagreement representation and compara-
+184        tors
+185       Let xiA , xiB ∈ Rk denote the k-dimensional weighted         MFA-PCA coordi-
+      nates of the two technical samples for the np = i∈paired µi paired training
+                                                               P
+186
+
+187   participants, and let ui = (xiA + xiB )/2. We define the uncentered within-
+188   participant disagreement matrix W and between-participant covariance ma-
+189   trix T :
+                               1 X
+                        W =                µi (xiA − xiB )(xiA − xiB )⊤ ,
+                              2np i∈paired
+                                                                                   (3)
+                                 1      X
+                                                                    ⊤
+                         T =                   µi (ui − ū)(ui − ū) ,
+                              np − 1 i∈paired
+
+      where ū = n1p i∈paired µi ui . Leaving xiA − xiB uncentered in W penalizes
+                       P
+190
+
+191   systematic A/B shifts alongside random sample disagreement. We solve the
+192   symmetric generalized eigenvalue problem
+                                                                   tr(T )
+                            T vj = ρj (W + λτ Ik )vj ,       τ=           ,                  (4)
+                                                                     k
+193   for λ ∈ {0.001, 0.01, 0.1, 1, 10}, ordering directions by decreasing ρ1 ≥ ρ2 ≥
+194   · · · ≥ ρk , normalizing vj⊤ (W +λτ Ik )vj = 1, fixing signs deterministically from
+195   training loadings, and retaining r ∈ {1,P       2, 3} directions (Vr = [v1 , . . . , vr ]).
+196   Participant-level representations zi = mi s Vr⊤ xis are standardized on train-
+                                                    1
+
+197
+                        P combined with standardized Ci in a ridge regression model
+      ing data to z̃i and
+198   optimizing N1eff i µi (yi − β0 − Ci⊤ βC − z̃i⊤ βZ )2 + α(∥βC ∥2 + ∥βZ ∥2 ) over
+199   α ∈ {10−3 , 10−2 , 10−1 , 1, 10, 102 , 103 }.
+200         On identical participant divisions, we evaluate:
+201      1. Covariate-only ridge (covariate_ridge): Ridge regression on Ci
+202         alone (primary baseline).
+
+                                                  7
+203     2. Fixed 21-band summaries plus ridge (fixed_band_ridge): Mean
+204        intensities across the 21 pre-specified Raman windows (Table 2) plus
+205        Ci .
+206     3. Block-scaled PCA plus ridge (pca_ridge): Same weighted MFA-
+207        PCA coordinates (k ∈ {5, 10, 15}) without the pair-disagreement step,
+208        plus Ci .
+209     4. PLS regression (pls_regression): Multiplicity-weighted NIPALS
+210        1D PLS regression (c ∈ {1, . . . , 5} components, capped at nactive − 2)
+211        on concatenated standardized Ci and participant-average block-scaled
+212        spectra.
+213     5. Paired linear representation plus ridge (paired_linear_ridge):
+214        Designated primary spectral procedure, plus a secondary 21-band abla-
+215        tion (band_paired_ridge), standardized on outer-training participant-
+216        weighted moments so SNV fingerprint and area-normalized C–H bands
+217        enter on commensurate variance; band_paired_ridge is not tuned
+218        separately in inner CV and reuses (λ, r, α) selected for MFA-PCA
+219        paired_linear_ridge.
+220       The fixed windows are taken from the existing software registry, not se-
+221   lected by LDL-C within this evaluation. Their earlier use in this cohort does
+222   not establish independent feature provenance. The band comparator is there-
+223   fore an established within-project baseline; it is not external confirmation of
+224   a spectral assignment.
+
+225   2.5. Nested cross-validation, multiplicity bootstrap, and repeatability metrics
+226       Evaluation uses a locked 5-fold outer participant partition and 3-fold inner
+227   selection partition stratified by pair availability (primary_seed = 42; sensi-
+228   tivity seeds 101, 202, 303). All samples, maps, and blocks of a participant
+229   remain in the same division. Inner selection minimizes participant-weighted
+230   validation MSE with a deterministic tie-breaking hierarchy favoring fewer re-
+231   tained directions (r), fewer PCA dimensions (k), and stronger regularization
+232   (λ, then α). For a single method comparison against established compara-
+233   tors, the comparator with the lowest inner validation MSE is selected within
+234   each outer fold (strongest_comparator).
+235       The candidate uncertainty procedure is a centered full-procedure stu-
+236   dentized participant-multiplicity bootstrap-t interval (interval_method
+237   = studentized_t) from 2,000 complete participant-bootstrap refits (with
+238   raw percentile limits reported alongside for transparency). Each original
+
+                                             8
+      Table 2: Locked band windows used by the fixed-band comparator. Each feature is the
+      mean over stored channels inside the inclusive bounds, followed by equal averaging across
+      eligible samples. Values summarize normalized spectral shape; the windows do not identify
+      individual molecules or particles.
+
+                     Nominal peak (cm−1 )      Window (cm−1 )      Block
+                                        786            773–796     Fingerprint
+                                        821            812–832     Fingerprint
+                                        851            836–874     Fingerprint
+                                        925            900–938     Fingerprint
+                                        980            965–995     Fingerprint
+                                       1060          1044–1078     Fingerprint
+                                       1089          1082–1098     Fingerprint
+                                       1112          1105–1120     Fingerprint
+                                       1156          1145–1165     Fingerprint
+                                       1258          1240–1280     Fingerprint
+                                       1301          1290–1325     Fingerprint
+                                       1440          1430–1445     Fingerprint
+                                       1465          1450–1475     Fingerprint
+                                       1525          1510–1535     Fingerprint
+                                       1555          1550–1560     Fingerprint
+                                       1657          1640–1675     Fingerprint
+                                       1721          1710–1730     Fingerprint
+                                       1744          1735–1755     Fingerprint
+                                       2853          2845–2860     C–H
+                                       2890          2870–2910     C–H
+                                       2937          2925–2945     C–H
+
+
+239   participant keeps the same outer and inner membership; multiplicity µ∗b     i
+240   weights preprocessing, pair covariance, fitting, inner validation loss, and
+241   held-out error aggregation. For each contrast (covariate-only minus paired
+242   linear, inner-selected comparator minus paired linear, and covariate-only
+243   minus inner-selected comparator), each draw computes the weighted out-
+244   of-fold qloss-difference mean ∆  b ∗b = P µ̃∗b d∗b and within-draw dispersion
+                                                i i i
+
+      ŝ∗b =        i µ̃i (di − ∆ ) , forming the centered pivot and inverted 95%
+                        ∗b ∗b
+                 P              b ∗b 2
+245
+
+246   interval
+
+                 b ∗b − ∆
+                 ∆        b∗             h                                            i
+         t∗b =               ,    CI95% = ∆                       b − q0.025 (t∗ ) ŝ0 ,
+                                           b − q0.975 (t∗ ) ŝ0 , ∆                        (5)
+                     ŝ∗b
+                                                 9
+247   where ∆ b and ŝ0 are the base-draw point estimate and dispersion. If any
+248   resampled dataset cannot yield the locked comparison or has degenerate dis-
+249   persion (ŝ0 ≤ 10−12 or ŝ∗b ≤ 10−12 ), the dataset interval fails rather than
+250   discarding that draw. Failed dataset intervals count as noncoverage in simu-
+251   lation; coverage among successful intervals, failure rate, distinct participant
+252   counts, Maritz–Jarrett quantile endpoint Monte Carlo SEs, and raw draw
+253   arrays (bootstrap_draws.npz) are archived.
+254       The design requires at least 1,000 validation datasets for each prespecified
+255   core calibration scenario, with development and validation seeds separated.
+256   The provisional feasibility thresholds are a 95% Wilson lower bound of at
+257   least 0.925 on unconditional coverage and a dataset interval failure rate below
+258   1%. A validation run needs at least 48 datasets even to attain this bound
+259   under perfect coverage; this minimum is not the planned validation sample
+260   size or evidence that the procedure is calibrated. Candidate intervals remain
+261   descriptive unless validation meets the declared criteria [14, 15].
+262       The simulation suite evaluates 17 configured scenarios: ten core regimes
+263   and seven stress regimes covering high-dimensional nuisance, shared prepa-
+264   ration, correlated and unequal sample errors, nonlinear spectral signal,
+265   correlated maps, and missing covariates. A five-setting signal-strength
+266   grid {0, 0.25, 0.5, 0.75, 1} assesses detection under the specified generator.
+267   Each calibration target averages replicate outer-model risk differences on
+268   one shared independent cohort of 25,000 simulated participants, with the
+269   single-sample proportion matched to training. Crossed two-way random-
+270   effects standard errors separate training-replicate and finite-test-cohort
+271   variation; coverage sensitivity is evaluated across the estimated target’s 95%
+272   uncertainty range. The centered studentized procedure was selected after
+273   development-seed diagnostics of percentile undercoverage and comparator
+274   overcoverage, before the separate validation campaign. Because coverage
+275   indicators share an estimated target, Wilson summaries have only an ap-
+276   proximate binomial interpretation. All validation outcomes, including failed
+277   gates, are reported in Section 3.1.
+278       Within each outer fold, repeatability across paired test samples (A and
+279   B) is quantified for both full predictions (byiA , ybiB ) and isolated spectral con-
+280   tributions (sis = βbZ⊤ z̃is ) across paired_linear_ridge, fixed_band_ridge,
+281   pca_ridge, pls_regression, and strongest_comparator using the two-
+282   way mixed-effects, single-measure, absolute-agreement intraclass correlation
+
+
+
+                                              10
+283   [10, 11]:
+
+                                      MSR − MSE
+       ICC(A, 1) =                                                   ,     kpos = 2, (6)
+                     MSR + (kpos − 1)MSE + nkpair
+                                             pos
+                                                  (MSC − MSE )
+
+284   retaining negative ICC estimates and reporting fold-specific paired counts,
+285   ANOVA mean squares (MSR , MSC , MSE ), spectral contribution dispersion
+286   (SD(si )) and variance share Var(si )/Var(b yi ) (so strong ridge shrinkage can-
+287   not masquerade as meaningful scale-invariant ICC), mean paired difference
+288   and root mean squared paired difference (RMSD), Bridgeford discriminabil-
+289   ity [12], and bidirectional (A ↔ B) top-1 retrieval accuracy under Euclidean
+290   distance with fractional tie credit (1/t) for global candidates and local rank-
+291   neighbor windows (|ranki − rankj | ≤ 5 on participant-mean parsed labels
+292   among pairs with both labels finite). ICCs from different fitted fold mod-
+293   els are not pooled; single-sample agreement is distinct from agreement of
+294   a two-sample average. Fold subspaces of both paired_linear_ridge and
+295   pca_ridge are mapped back to the 1,802 canonical spectral channels, or-
+296   thonormalized under the equal-block, equal-channel metric (wb = 2p1b ), and
+297   compared via pairwise individual principal angles (θ1 , θ2 , θ3 ); fold-specific ef-
+298   fective canonical spectral weight vectors are exported in fold_spectral_
+299   weights.csv.
+
+300   3. Results
+301   3.1. Cohort eligibility, provenance, and simulation validation
+302       The saved 28 November 2026 cohort manifest retains 92 participants,
+303   including 88 with two eligible technical samples and four with one (180 sam-
+304   ples). Five records with identity-review concerns and five clinical records
+305   without spectra were excluded at participant level; two additional samples
+306   failed the two-map criterion without removing those participants. Each par-
+307   ticipant contributes one held-out prediction. Point-only and bootstrap runs
+308   have byte-identical prediction, performance, selected-setting, repeatability,
+309   angle, and weight CSVs. Cohort stages share configuration SHA-256 prefix
+310   39aef823 and recorded commit f3b1e8e0; saved provenance marks the ex-
+311   ecution worktrees as modified. The present review checked saved outputs
+312   rather than reconstructing or rerunning those source trees. Original clinical
+313   units remain source-assumed.
+
+
+                                              11
+314       The simulation campaign covers all 17 configured scenarios at N =
+315   60, 92, 150 (51 performance summaries), plus five signal-strength settings.
+316   Validation calibration uses N = 92, 1,000 repetitions per scenario, 2,000
+317   draws per repetition, the full cohort grid, and 25,000 independent test
+318   participants for target estimation. Primary unconditional coverage ranges
+319   from 0.935 to 0.998. Fifteen primary checks pass, but the nonlinear-
+320   proxy/linear-adjustment and unequal-A/B-error scenarios both achieve
+321   0.935 coverage with Wilson lower bound 0.918, below the declared 0.925
+322   gate. Their worst-case coverages across target uncertainty are 0.927 and
+323   0.930, respectively. All dataset failure rates are zero. Comparator coverage
+324   ranges from 0.960 to 0.996 and all 17 comparator checks pass. The complete
+325   primary calibration requirement is therefore unmet; neither the primary nor
+326   selected secondary cohort ranges below are treated as calibrated confidence
+327   statements. Tables A.5–A.7 report both successes and failures.
+328       Simulations expose distinct failure mechanisms rather than a universal
+329   advantage. With nonlinear covariate proxies, the primary target improve-
+330   ment is 0.353 under linear adjustment but −0.015 under quadratic adjust-
+331   ment. Correlated A/B errors yield a comparator target difference of −0.152,
+332   despite mean spectral ICC 0.940 at N = 92. Shared preparation yields mean
+333   spectral ICC 0.921 but known-factor recovery R2 = 0.485, compared with
+334   0.921 recovery under the linear-signal scenario. High-dimensional nuisance,
+335   shared preparation, correlated maps, and missing covariates yield positive
+336   comparator targets of 0.070–0.099, with detection rates only 0.181–0.259.
+337   Reproducibility, biological recovery, covariate adjustment, and predictive ad-
+338   vantage are separate properties (Table A.8).
+339       On the signal grid, primary detection rates are 0.000, 0.380, 0.997, 1.000,
+340   and 1.000 at strengths 0, 0.25, 0.5, 0.75, and 1.0. Comparator detection
+341   remains 0.017–0.049 across this grid. The grid brackets a rise in detection
+342   between 0.25 and 0.5 under this generator; it does not estimate a continuous
+343   MDE or cohort-specific clinical threshold (Table A.9).
+
+344   3.2. Primary held-out LDL-C prediction and comparator performance
+345       The paired procedure increases MSE from 0.9699 for covariates alone to
+346   1.0509 (RMSE 1.0252; MAE 0.8290), an 8.35% relative increase. Fixed bands
+347   have the lowest observed MSE (0.9452), a descriptive 2.55% reduction; PCA
+348   gives 0.9629 and PLS 1.0027. The fixed-band procedure was not selected
+349   retrospectively as the confirmatory comparison. Inner validation selects PCA
+350   in four folds and PLS in one; this selected comparator gives MSE 1.0070. The
+
+                                            12
+351   band-paired ablation, which reuses paired-PCA hyperparameters rather than
+352   undergoing separate tuning, gives MSE 1.0649.
+      Table 3: Held-out LDL-C prediction on the recorded scale. Relative reduction is versus
+      covariates; negative values indicate increased error. Calibration is descriptive.
+
+                      Procedure        MSE Rel. red. RMSE MAE Cal. int.           Slope
+                      Covariates       0.970    0.000    0.985   0.800    3.113   -0.206
+                      Fixed bands      0.945    0.025    0.972   0.800   14.217   -4.510
+                      PCA              0.963    0.007    0.981   0.802    7.299   -1.828
+                      PLS              1.003   -0.034    1.001   0.800    2.376    0.078
+                      Paired           1.051   -0.084    1.025   0.829    3.845   -0.494
+                      Inner-selected   1.007   -0.038    1.004   0.812    4.883   -0.894
+                      Band-paired      1.065   -0.098    1.032   0.828    4.275   -0.657
+
+
+353       For the primary contrast (covariates minus paired), ∆   b = −0.0810, the
+354   centered studentized range is [−0.4944, 0.0025], and the raw percentile range
+355   is [−0.3278, 0.0616]. For selected comparator minus paired, the estimate
+356   is −0.0439, with studentized range [−0.1557, 0.1054] and percentile range
+357   [−0.1969, 0.2855]. Covariates minus selected comparator is −0.0371, with
+358   studentized range [−0.4125, 0.0536] and percentile range [−0.4082, 0.0784].
+359   All three studentized ranges include zero; the failed primary calibration gate
+360   further restricts interpretation. These results support neither predictive im-
+361   provement nor equivalence.
+362       All 2,000 bootstrap refits succeed without fallback. Resamples contain
+363   48–68 distinct participants (mean 58.30; mean distinct paired count 55.72).
+364   Reconstructed bootstrap point estimates agree with nested-CV summaries
+365   within 4 × 10−16 . Endpoint Monte Carlo SEs for the primary low/high end-
+366   points are 0.0505/0.0032, versus 0.0040/0.0045 for the comparator contrast.
+367   The primary upper endpoint is close to zero relative to its Monte Carlo
+368   uncertainty and should not be interpreted as a stable threshold decision.
+369   Calibration slopes are negative for covariates, fixed bands, PCA, paired, and
+370   selected comparator models; PLS gives 0.078. These descriptive slopes and
+371   intercepts do not establish useful prediction calibration.
+372       Paired settings differ across folds: retained PCA dimensions are 15, 5, 5,
+373   15, and 5; paired directions are 2, 1, 2, 1, and 2; regularization spans λ =
+374   0.001–10 and downstream α = 0.001–10. No invalid candidates or dropped
+375   covariates are recorded. The disagreement-to-total trace ratio ranges from
+376   0.438 to 0.598; the recorded systematic mean-shift share of disagreement is
+377   0.006–0.018. These ratios describe the fitted representation rather than a
+378   biological variance decomposition (Table A.13).
+
+                                                    13
+379   3.3. Technical-repeat agreement and representation stability
+380       Each fold has 17 or 18 paired test participants. Paired full-prediction
+381   ICCs range from 0.888 to 0.973, but spectral-contribution ICCs range from
+382   0.509 to 0.861. Spectral contribution SD ranges from 0.0077 to 0.1761 and its
+383   stored variance share from 0.091 to 0.457. Fold 4 combines a full-prediction
+384   ICC of 0.943 with spectral ICC 0.509 and SD 0.0077: high agreement of
+385   nearly covariate-dominated predictions is not evidence of a useful spectral
+386   signal. Spectral ICC ranges for fixed bands, PCA, PLS, and the selected
+387   comparator are provided fold by fold in Table A.10; no pooled ICC or supe-
+388   riority test is calculated.
+389       Paired multivariate discriminability ranges from 0.675 to 0.904 and global
+390   top-1 retrieval from 0.167 to 0.444, compared with chance 0.056–0.059. Local
+391   retrieval ranges from 0.250 to 0.583, with chance 0.112–0.113. These are
+392   within-fold representation summaries, not predictive accuracy for LDL-C;
+393   small candidate sets and unverified label order limit transportability claims
+394   (Table A.11).
+395       Paired subspaces vary strongly between folds. Maximum principal angles
+396   range from 3.11◦ to 85.64◦ ; only folds 2 and 4 are closely aligned. PCA’s
+397   leading angle remains 0.30◦ –0.75◦ , while maximum angles range from 16.76◦
+398   to 87.12◦ across dimensions 5–15. Unequal-dimensional angles assess only
+399   shared dimensions. The 1,802-channel effective regression-weight profiles
+400   show fold-specific fitted coefficients, not validated molecular assignments or
+401   a stable biomarker signature (Table A.12, Figure 3).
+
+402   3.4. Sensitivity analyses, secondary endpoints, and anchors
+403       All five covariate presets and four subset settings retain negative
+404   covariate-minus-paired differences, ranging from −0.1248 without label
+405   trend to −0.0112 with pre-event risk factors. The paired-only (N = 88),
+406   single-sample (N = 92), and three-map-complete (N = 91) differences
+407   are −0.0775, −0.0949, and −0.0167. The single-sample descriptive range
+408   excludes zero on the negative side ([−0.4690, −0.0118]); it is not a calibrated
+409   secondary inference. Subset differences alter both eligible participants and
+410   the prediction target, so their errors are not direct paired comparisons on one
+411   unchanged population. Selected-comparator differences range from −0.0439
+412   to 0.0412, providing no consistent paired advantage (Table A.14).
+413       The three additional locked partitions yield primary differences of 0.0159,
+414   0.0110, and −0.0744, versus −0.0810 for seed 42. Two signs reverse, but pos-
+415   itive gains are small and the partitions are dependent. Comparator differ-
+
+                                            14
+Figure 1: Saved validation coverage and Wilson intervals for each configured scenario.
+The dashed line marks the required lower-bound threshold, not the nominal coverage.
+Scenario identifiers are defined in Table A.4. Shared estimated targets limit exact binomial
+interpretation.
+
+
+
+
+Figure 2: Fold-specific technical-repeat agreement and spectral contribution scale from
+saved cohort outputs. Full predictions share participant covariates; spectral-only agree-
+ment is the relevant separate diagnostic. Each point refers to its own fitted model.
+
+
+
+
+                                            15
+416   ences also change sign (−0.0246 to 0.0739). No favorable partition replaces
+417   the primary result (Table A.15, Figure 4).
+418       All secondary endpoints have 92 observed values. HDL-C and triglyceride
+419   paired models reduce MSE relative to covariates by 3.93% and 4.86%, respec-
+420   tively; the platelet model increases it by 5.98%. The paired method improves
+421   descriptively on the selected comparator for HDL-C (difference 0.0044) and
+422   platelets (118.38 on the recorded squared count scale), but not triglycerides
+423   (−0.0150). These target-specific models repeat inner selection; the small
+424   lipid gains do not rescue the unsuccessful primary LDL-C comparison (Ta-
+425   ble A.16).
+426       For the LDL-C-trained spectral contribution, adjusted Pearson correla-
+427   tions are −0.194 with LDL-C, −0.184 with HDL-C, 0.061 with triglycerides,
+428   and −0.154 with platelets. HDL-C alone has a descriptive resampling range
+429   excluding zero ([−0.320, −0.039]), with sign stability 0.992; its fold corre-
+430   lations nevertheless range from −0.406 to 0.224. All anchors change sign
+431   across folds. HDL-C Spearman correlation is −0.262, whereas the platelet
+432   rank correlation is only −0.036 (Table A.17). No adjusted secondary testing
+433   or categorical attribution rule was applied; formula-linked lipids and clinical
+434   platelet counts cannot identify a Raman particle source.
+
+435   4. Discussion and Limitations
+436       The completed evaluation does not establish incremental LDL-C predic-
+437   tion from paired Raman representations. The primary estimate favors covari-
+438   ates alone, the paired procedure does not outperform the inner-selected es-
+439   tablished comparator, and additional participant partitions change the effect
+440   sign. Spectral repeatability remains measurable, but neither agreement nor
+441   above-chance retrieval establishes clinically useful prediction. Two failed sim-
+442   ulation coverage gates prevent calibrated primary uncertainty claims; pass-
+443   ing comparator gates do not repair that failure or turn an interval spanning
+444   zero into evidence of equivalence. The simulations also show that shared
+445   preparation can support high repeatability with weaker biological recovery,
+446   and correlated sample errors can favor established methods. These are con-
+447   straints on the method claim, not grounds to switch endpoints or select a
+448   favorable partition. Interpretation is bounded by the physical and clinical
+449   properties of the dataset (limitations_table.csv):
+450     1. Retrospective adaptation: Because earlier cohort explorations pre-
+451        ceded this design, nested cross-validation controls internal selection bias
+
+                                            16
+Figure 3: Effective spectral regression coefficients mapped to the common 1,802-channel
+grid. Fold variation and arbitrary supervised weighting preclude identifying a particle
+source from these profiles.
+
+
+
+
+Figure 4: All saved covariate, subset, and partition sensitivities. Resampling endpoints are
+descriptive because primary coverage validation did not meet every declared requirement.
+Points without intervals are partition estimates; they are not independent replications.
+
+
+
+                                            17
+452        but cannot eliminate prior researcher adaptation to the cohort.
+453     2. Normalized spectral shape vs. particle concentration: SNV and
+454        area normalization remove absolute intensity scale; predictions reflect
+455        relative spectral shape rather than lipoprotein mass or EV concentra-
+456        tion.
+457     3. MISEV2023 co-isolation boundaries: SEC fractions co-isolate
+458        lipoproteins and plasma proteins alongside vesicles [1, 18]. Neither
+459        LDL-C prediction nor adjustment for clinical platelet count establishes
+460        whether the Raman signal arises from EVs, co-isolated lipoproteins, or
+461        residual platelet material.
+462     4. Shared technical effects and limited transportability: Agree-
+463        ment measures only the stages independently repeated. Shared prepa-
+464        ration artefacts can remain reproducible, and random participant par-
+465        titions do not establish performance in new sessions, centers, or popu-
+466        lations. Missing stage/session records prevent stronger claims.
+467     5. Laboratory assay and timing metadata: Source lipid units are
+468        marked assumed in the clinical dictionary, fasting status and exact
+469        blood-draw timing relative to EV isolation are unrecorded, and, if LDL-
+470        C was calculated, it shares inputs with total cholesterol, HDL-C, and
+471        triglycerides [19].
+
+472   Declarations
+473   Ethics Approval and Consent to Participate
+474      The Jagiellonian University Ethical Committee approved the IBioStroke
+475   protocol (approval no. 1072.6120.118.2020). All stroke participants provided
+476   written informed consent in accordance with the Declaration of Helsinki.
+
+477   Author Contributions
+478   Conceptualization: Emanuele Nardone, Nikita Belko, and Polina Kuzhir;
+479   Methodology: Emanuele Nardone and Nikita Belko; Protocol measure-
+480   ment and optimization: Jacopo Zini and Francesco Piga; Formal anal-
+481   ysis and software: Emanuele Nardone and Nikita Belko; Validation of
+482   analysis data: Tuomas Kilpeläinen; Data curation: Emanuele Nardone
+483   and Tuomas Kilpeläinen; Sample preparation and experimental sup-
+484   port: Olga Neustroeva, Agnieszka Słowik, Nikolaus Plesnila, Aurel Popa-
+485   Wagner, Saara Zini, Pia Damlin, and Emma Gribchenko; Supervision:
+486   Tarja Malm and Polina Kuzhir.
+
+                                          18
+487   Funding
+488      This work was supported by the Research Council of Finland (PREIN
+489   Flagship no. 368653) and the Academy of Finland flagship GeneCellNano
+490   (project no. 323669).
+
+
+
+
+                                       19
+491   Appendix A. Complete aggregate results
+492      All tables below derive from the saved study outputs. Scenario per-
+493   formance and calibration targets are different quantities; targets average
+494   independent-test risk across fitted replicate models. Source fingerprints and
+495   aggregate reconstruction checks are recorded in artifacts/results_audit.
+496   json.
+           Table A.4: Simulation scenario key; identifiers follow the locked configuration.
+
+              ID    Scenario
+              S01   Linear signal
+              S02   No association
+              S03   Nonlinear proxy, linear adjustment
+              S04   Nonlinear proxy, quadratic adjustment
+              S05   A/B shift and label drift
+              S06   Formula-linked LDL-C
+              S07   Uncorrelated anchors
+              S08   Highly correlated anchors
+              S09   Map dropout
+              S10   Omit label trend
+              S11   High-dimensional nuisance
+              S12   Shared preparation
+              S13   Correlated A/B errors
+              S14   Unequal A/B errors
+              S15   Nonlinear spectral signal
+              S16   Correlated maps
+              S17   Missing covariates
+
+
+
+      Table A.5: Validation coverage and gate outcomes. P and C denote primary and com-
+      parator contrasts; L is the Wilson lower bound. All dataset failure rates are zero.
+
+                               ID    P cover    P L P gate C cover     C L C gate
+                               S01     0.969   0.956   Pass   0.992   0.984   Pass
+                               S02     0.994   0.987   Pass   0.984   0.974   Pass
+                               S03     0.935   0.918   Fail   0.992   0.984   Pass
+                               S04     0.998   0.993   Pass   0.989   0.980   Pass
+                               S05     0.973   0.961   Pass   0.988   0.979   Pass
+                               S06     0.985   0.975   Pass   0.992   0.984   Pass
+                               S07     0.976   0.965   Pass   0.996   0.990   Pass
+                               S08     0.975   0.963   Pass   0.991   0.983   Pass
+                               S09     0.975   0.963   Pass   0.993   0.986   Pass
+                               S10     0.974   0.962   Pass   0.982   0.972   Pass
+                               S11     0.980   0.969   Pass   0.988   0.979   Pass
+                               S12     0.980   0.969   Pass   0.990   0.982   Pass
+                               S13     0.953   0.938   Pass   0.960   0.946   Pass
+                               S14     0.935   0.918   Fail   0.981   0.971   Pass
+                               S15     0.986   0.977   Pass   0.978   0.967   Pass
+                               S16     0.984   0.974   Pass   0.991   0.983   Pass
+                               S17     0.990   0.982   Pass   0.985   0.975   Pass
+
+
+
+
+                                                        20
+Table A.6: Target uncertainty and interval diagnostics, primary contrast. SE combines
+training and shared test-cohort uncertainty; sensitivity is minimum coverage across the
+target uncertainty range.
+
+                ID    Target            SE          Bias Width Sensitivity Detect
+                S01     0.737       0.008      0.009        0.727    0.966   1.000
+                S02    -0.006 1.8 × 10−4 4.5 × 10−4         0.045    0.992   0.000
+                S03     0.353       0.009     -0.001        1.394    0.927   0.900
+                S04    -0.015 8.0 × 10−4 3.6 × 10−4         0.082    0.996   0.000
+                S05     0.766       0.009     -0.008        0.751    0.972   1.000
+                S06     0.492       0.006     -0.015        0.532    0.981   1.000
+                S07     0.749       0.009     -0.003        0.724    0.976   1.000
+                S08     0.754       0.008     -0.007        0.723    0.966   1.000
+                S09     0.740       0.008     -0.003        0.719    0.975   1.000
+                S10     0.781       0.009     -0.012        0.795    0.971   1.000
+                S11     0.711       0.008     -0.010        0.750    0.977   1.000
+                S12     0.399       0.007     -0.006        0.714    0.975   0.925
+                S13     0.480       0.007     -0.003        0.942    0.949   0.858
+                S14     0.279       0.006     -0.012        0.708    0.930   0.471
+                S15    -0.032       0.002     -0.005        1.197    0.985   0.001
+                S16     0.699       0.008      0.007        0.745    0.979   1.000
+                S17     0.711       0.008     -0.018        0.802    0.987   1.000
+
+
+
+Table A.7: Comparator target and interval diagnostics; positive targets favor the paired
+procedure.
+
+                ID    Target           SE           Bias Width Sensitivity Detect
+                S01    0.008   3.5 × 10−4    −2.4 × 10−4    0.076    0.990   0.022
+                S02    0.009   2.4 × 10−4    −2.0 × 10−5    0.060    0.984   0.041
+                S03    0.008   5.2 × 10−4     6.2 × 10−5    0.096    0.991   0.015
+                S04    0.015   4.8 × 10−4     2.0 × 10−4    0.085    0.988   0.101
+                S05    0.009   3.6 × 10−4    −8.0 × 10−5    0.079    0.988   0.019
+                S06    0.007   3.6 × 10−4     1.5 × 10−4    0.077    0.990   0.018
+                S07    0.008   3.6 × 10−4     4.1 × 10−4    0.074    0.994   0.016
+                S08    0.008   3.7 × 10−4     8.0 × 10−4    0.076    0.990   0.025
+                S09    0.009   3.7 × 10−4    −5.0 × 10−4    0.074    0.993   0.016
+                S10    0.010   5.5 × 10−4    −5.0 × 10−4    0.098    0.980   0.016
+                S11    0.070         0.001         -0.002   0.238    0.988   0.242
+                S12    0.099         0.002    9.0 × 10−4    0.356    0.988   0.181
+                S13   -0.152         0.004    6.8 × 10−4    0.502    0.955   0.000
+                S14   -0.006         0.002    1.7 × 10−4    0.404    0.980   0.006
+                S15    0.013         0.002         -0.003   0.389    0.974   0.014
+                S16    0.071         0.001   −7.9 × 10−4    0.240    0.988   0.259
+                S17    0.080         0.001         -0.003   0.264    0.983   0.253
+
+
+
+
+                                                  21
+Table A.8: Scenario performance across all planned sample sizes. Recovery is known-factor
+reconstruction in simulation; it is not a cohort biological estimate.
+
+                       ID     N      ∆P       ∆C Spec. ICC Recovery R2
+                       S01    60    0.745    0.016    0.987      0.925
+                       S01    92    0.739    0.009    0.992      0.921
+                       S01   150    0.727    0.004    0.995      0.919
+                       S02    60   -0.008    0.013    0.854      0.811
+                       S02    92   -0.006    0.009    0.854      0.823
+                       S02   150   -0.003    0.005    0.854      0.837
+                       S03    60    0.329    0.006    0.963      0.914
+                       S03    92    0.339    0.008    0.978      0.927
+                       S03   150    0.347    0.004    0.989      0.934
+                       S04    60   -0.025    0.038    0.954      0.878
+                       S04    92   -0.015    0.014    0.967      0.897
+                       S04   150   -0.011    0.005    0.978      0.910
+                       S05    60    0.771    0.017    0.978      0.923
+                       S05    92    0.755    0.009    0.987      0.921
+                       S05   150    0.740    0.006    0.992      0.920
+                       S06    60    0.473    0.010    0.985      0.904
+                       S06    92    0.477    0.007    0.990      0.904
+                       S06   150    0.477    0.005    0.994      0.904
+                       S07    60    0.752    0.015    0.986      0.922
+                       S07    92    0.743    0.010    0.992      0.922
+                       S07   150    0.744    0.004    0.995      0.921
+                       S08    60    0.748    0.016    0.986      0.923
+                       S08    92    0.748    0.009    0.992      0.921
+                       S08   150    0.738    0.004    0.995      0.919
+                       S09    60    0.750    0.017    0.988      0.923
+                       S09    92    0.746    0.008    0.992      0.921
+                       S09   150    0.735    0.004    0.995      0.920
+                       S10    60    0.764    0.015    0.883      0.923
+                       S10    92    0.771    0.010    0.875      0.923
+                       S10   150    0.771    0.006    0.871      0.921
+                       S11    60    0.677    0.121    0.882      0.845
+                       S11    92    0.699    0.070    0.909      0.858
+                       S11   150    0.709    0.035    0.924      0.867
+                       S12    60    0.368    0.111    0.885      0.505
+                       S12    92    0.401    0.099    0.921      0.485
+                       S12   150    0.404    0.071    0.942      0.471
+                       S13    60    0.388   -0.159    0.929      0.596
+                       S13    92    0.484   -0.158    0.940      0.631
+                       S13   150    0.562   -0.107    0.948      0.696
+                       S14    60    0.203   -0.026    0.204      0.429
+                       S14    92    0.268   -0.002    0.262      0.431
+                       S14   150    0.333    0.010    0.306      0.448
+                       S15    60   -0.047    0.016    0.538      0.525
+                       S15    92   -0.036    0.010    0.555      0.493
+                       S15   150   -0.029    0.010    0.562      0.456
+                       S16    60    0.690    0.123    0.883      0.844
+                       S16    92    0.710    0.069    0.909      0.860
+                       S16   150    0.707    0.033    0.923      0.867
+                       S17    60    0.656    0.111    0.879      0.844
+                       S17    92    0.701    0.079    0.908      0.856
+                       S17   150    0.708    0.035    0.924      0.865
+
+
+
+
+                                                 22
+Table A.9: Signal-grid detection rates in simulation; no continuous MDE or clinical detec-
+tion threshold is inferred.
+
+                        Signal Target P Detect P Cover P Target C Detect C
+                        0.000    -0.006       0.000        0.985     0.009       0.049
+                        0.250     0.057       0.380        0.965     0.007       0.021
+                        0.500     0.261       0.997        0.981     0.008       0.021
+                        0.750     0.575       1.000        0.970     0.008       0.017
+                        1.000     1.034       1.000        0.972     0.009       0.027
+
+
+
+Table A.10: Fold-specific single-sample agreement and spectral scale for every comparator.
+No ICC is pooled across fitted models. Share is the stored spectral variance ratio, not
+explained outcome variance.
+
+             Fold       Model nP Full ICC Spec. ICC                SD(s) Share           RMSD
+             0       Paired     18    0.956           0.779         0.130    0.182         0.091
+             0        Bands     18    0.374           0.292   5.6 × 10−4     0.830   8.3 × 10−4
+             0         PCA      18    0.723           0.309         0.016    0.298         0.024
+             0          PLS     18    0.929           0.511         0.100    0.115         0.113
+             0      Selected    18    0.723           0.309         0.016    0.298         0.024
+             1       Paired     18    0.973           0.861         0.061    0.182         0.033
+             1        Bands     18    0.587           0.555         0.051    0.907         0.056
+             1         PCA      18    0.699           0.453         0.108    0.463         0.135
+             1          PLS     18    0.937           0.573         0.092    0.116         0.097
+             1      Selected    18    0.699           0.453         0.108    0.463         0.135
+             2       Paired     18    0.888           0.770         0.176    0.457         0.127
+             2        Bands     18    0.828           0.801         0.002    0.855         0.001
+             2         PCA      18    0.897           0.808         0.041    0.513         0.027
+             2          PLS     18    0.917           0.788         0.287    0.367         0.197
+             2      Selected    18    0.897           0.808         0.041    0.513         0.027
+             3       Paired     17    0.909           0.637         0.176    0.218         0.164
+             3        Bands     17    0.594           0.551   9.7 × 10−4     0.884         0.001
+             3         PCA      17    0.747           0.677         0.044    0.751         0.039
+             3          PLS     17    0.820           0.591         0.234    0.379         0.240
+             3      Selected    17    0.820           0.591         0.234    0.379         0.240
+             4       Paired     17    0.943           0.509         0.008    0.091         0.009
+             4        Bands     17    0.652           0.555   3.2 × 10−4     0.730   3.5 × 10−4
+             4         PCA      17    0.764           0.586   3.1 × 10−4     0.517   3.1 × 10−4
+             4          PLS     17    0.980           0.759         0.056    0.075         0.042
+             4      Selected    17    0.764           0.586   3.1 × 10−4     0.517   3.1 × 10−4
+
+
+
+Table A.11: Multivariate discrimination and bidirectional retrieval within each test fold.
+Global candidates number 18 or 17; local candidate sets use the locked label window.
+
+                    Fold Model Discrim. Top-1 Chance Local Local chance
+                    0       Paired    0.904    0.444       0.056   0.583             0.112
+                    0        PCA      0.692    0.222       0.056   0.333             0.112
+                    0       Bands     0.763    0.333       0.056   0.500             0.112
+                    0         PLS     0.663    0.083       0.056   0.250             0.112
+                    1       Paired    0.675    0.167       0.056   0.250             0.112
+
+
+                                                      23
+                  Fold Model Discrim. Top-1 Chance Local Local chance
+                  1       PCA       0.783     0.250     0.056   0.333           0.112
+                  1      Bands      0.829     0.333     0.056   0.389           0.112
+                  1        PLS      0.650     0.139     0.056   0.167           0.112
+                  2      Paired     0.755     0.194     0.056   0.250           0.112
+                  2       PCA       0.788     0.222     0.056   0.306           0.112
+                  2      Bands      0.833     0.278     0.056   0.389           0.112
+                  2        PLS      0.657     0.167     0.056   0.222           0.112
+                  3      Paired     0.733     0.235     0.059   0.353           0.113
+                  3       PCA       0.708     0.235     0.059   0.235           0.113
+                  3      Bands      0.705     0.265     0.059   0.294           0.113
+                  3        PLS      0.686     0.059     0.059   0.118           0.113
+                  4      Paired     0.773     0.265     0.059   0.324           0.113
+                  4       PCA       0.808     0.324     0.059   0.441           0.113
+                  4      Bands      0.814     0.500     0.059   0.559           0.113
+                  4        PLS      0.668     0.176     0.059   0.176           0.113
+
+
+
+Table A.12: Subspace angles in common spectral coordinates (degrees). Only the first
+three individual angles are stored; the maximum includes all shared dimensions.
+
+                      Model Folds Dims           θ1       θ2       θ3 Maximum
+                      Paired    0/1   2/1   80.343      –     –           80.343
+                      Paired    0/2   2/2   76.312 85.642     –           85.642
+                      Paired    0/3   2/1   61.882      –     –           61.882
+                      Paired    0/4   2/2   74.420 85.561     –           85.561
+                      Paired    1/2   1/2   38.021      –     –           38.021
+                      Paired    1/3   1/1   85.482      –     –           85.482
+                      Paired    1/4   1/2   37.694      –     –           37.694
+                      Paired    2/3   2/1   61.137      –     –           61.137
+                      Paired    2/4   2/2    2.129 3.111      –            3.111
+                      Paired    3/4   1/2   60.104      –     –           60.104
+                      PCA       0/1   5/5    0.687 2.253 19.357           85.270
+                      PCA       0/2   5/5    0.649 1.069 8.831            43.052
+                      PCA       0/3 5/10     0.752 1.410 10.235           39.429
+                      PCA       0/4 5/15     0.297 0.612 5.843            21.232
+                      PCA       1/2   5/5    0.651 2.494 23.000           87.119
+                      PCA       1/3 5/10     0.751 2.161 18.019           62.426
+                      PCA       1/4 5/15     0.546 0.752 12.108           33.280
+                      PCA       2/3 5/10     0.699 1.346 10.785           34.081
+                      PCA       2/4 5/15     0.458 0.804 6.433            16.757
+                      PCA       3/4 10/15    0.454 0.723 4.444            51.682
+
+
+
+Table A.13: Selected paired settings and disagreement diagnostics. No invalid candidates
+or dropped covariates were recorded.
+
+                         Fold   k      λ r            α trW/trT Shift share
+                         0      15 0.001 2      0.001      0.495        0.013
+                         1       5 0.001 1      1.000      0.525        0.006
+                         2       5 10.000 2     1.000      0.598        0.018
+                         3      15 0.100 1      0.100      0.438        0.008
+
+
+
+                                                 24
+                        Fold      k        λ r         α trW/trT Shift share
+                        4         5   1.000 2 10.000            0.522           0.009
+
+
+
+Table A.14: Covariate and subset sensitivities. P is covariate-only minus paired MSE; C
+is selected-comparator minus paired MSE. Ranges are descriptive studentized bootstrap
+endpoints.
+
+             Setting                                       N      ∆P      P low P high             ∆C
+             primary                                       92   -0.081   -0.494       0.002   -0.044
+             no label trend                                92   -0.125   -0.629       0.024    0.014
+             quadratic label trend                         92   -0.081   -0.635       0.008   -0.036
+             quadratic age and label                       92   -0.084   -0.560       0.003   -0.039
+             pre event risk factors                        92   -0.011   -0.626       0.014    0.041
+             all eligible                                  92   -0.081   -0.494       0.002   -0.044
+             paired only                                   88   -0.077   -0.661       0.049   -0.032
+             single sample                                 92   -0.095   -0.469      -0.012   -0.010
+             three map complete                            91   -0.017   -0.317       0.041   -0.015
+
+
+
+ Table A.15: All locked partition results; seed 42 is primary. Partitions are dependent.
+
+                            Seed MSE cov. MSE paired                ∆P          ∆C
+                            42            0.970           1.051 -0.081 -0.044
+                            101           0.963           0.947 0.016 0.074
+                            202           0.948           0.937 0.011 -0.025
+                            303           0.905           0.979 -0.074 -0.020
+
+
+
+Table A.16: Secondary endpoint models, each with repeated inner selection; descriptive
+comparisons only. Platelet errors use the recorded count scale.
+
+                Endpoint          MSE cov. MSE paired Rel. red. RMSE                          ∆C
+                hdl                  0.165            0.158        0.039 0.398    0.004
+                triglycerides        0.553            0.526        0.049 0.725 -0.015
+                Platelets         3278.675         3474.732       -0.060 58.947 118.382
+
+
+
+Table A.17: Continuous anchor associations with the LDL-C-trained spectral contribution.
+LDL-C is supervised; other anchors are descriptive and receive no confirmatory testing.
+
+          Anchor             r        ρ      Low     High Sign stability Fold min Fold max
+          ldl           -0.194 -0.182 -0.377 0.019                      0.961        -0.277        0.151
+          hdl           -0.184 -0.262 -0.320 -0.039                     0.992        -0.406        0.224
+          triglycerides 0.061 0.049 -0.116 0.249                        0.763        -0.306        0.332
+          Platelets     -0.154 -0.036 -0.388 0.102                      0.865        -0.501        0.199
+
+
+
+
+                                                     25
+Table A.18: Separated target standard errors and tail noncoverage rates for the primary
+contrast. Training SE is conditional on the shared test cohort; total SE uses the crossed
+variance estimator.
+
+                ID    Training SE      Test SE      Total SE Lower miss Upper miss
+                S01    8.8 × 10−4        0.008     0.008          0.015      0.016
+                S02    1.7 × 10−4 5.0 × 10−5 1.8 × 10−4           0.005      0.001
+                S03          0.001       0.009     0.009          0.007      0.058
+                S04    4.0 × 10−4 7.0 × 10−4 8.0 × 10−4           0.002      0.000
+                S05          0.001       0.009     0.009          0.011      0.016
+                S06    6.3 × 10−4        0.006     0.006          0.004      0.011
+                S07    9.0 × 10−4        0.008     0.009          0.010      0.014
+                S08    9.4 × 10−4        0.008     0.008          0.009      0.016
+                S09    9.2 × 10−4        0.008     0.008          0.012      0.013
+                S10    9.2 × 10−4        0.009     0.009          0.011      0.015
+                S11    9.3 × 10−4        0.008     0.008          0.008      0.012
+                S12          0.001       0.007     0.007          0.010      0.010
+                S13          0.003       0.006     0.007          0.014      0.033
+                S14          0.002       0.005     0.006          0.007      0.058
+                S15          0.002 3.8 × 10−4      0.002          0.007      0.007
+                S16          0.001       0.008     0.008          0.008      0.008
+                S17          0.001       0.008     0.008          0.007      0.003
+
+
+
+Table A.19: Separated target standard errors and tail noncoverage rates for the comparator
+contrast. Training SE is conditional on the shared test cohort; total SE uses the crossed
+variance estimator.
+
+                ID    Training SE      Test SE      Total SE Lower miss Upper miss
+                S01    3.3 × 10−4    1.1 × 10−4    3.5 × 10−4     0.002      0.006
+                S02    2.4 × 10−4    3.4 × 10−5    2.4 × 10−4     0.004      0.012
+                S03    4.5 × 10−4    2.6 × 10−4    5.2 × 10−4     0.001      0.007
+                S04    4.5 × 10−4    1.8 × 10−4    4.8 × 10−4     0.006      0.005
+                S05    3.4 × 10−4    1.3 × 10−4    3.6 × 10−4     0.005      0.007
+                S06    3.1 × 10−4    1.9 × 10−4    3.6 × 10−4     0.004      0.004
+                S07    3.5 × 10−4    9.0 × 10−5    3.6 × 10−4     0.003      0.001
+                S08    3.6 × 10−4    9.6 × 10−5    3.7 × 10−4     0.006      0.003
+                S09    3.6 × 10−4    9.8 × 10−5    3.7 × 10−4     0.001      0.006
+                S10    5.3 × 10−4    1.5 × 10−4    5.5 × 10−4     0.006      0.012
+                S11    9.6 × 10−4    4.5 × 10−4          0.001    0.006      0.006
+                S12    9.6 × 10−4          0.001         0.002    0.001      0.009
+                S13          0.003         0.002         0.004    0.021      0.019
+                S14          0.002   6.7 × 10−4          0.002    0.009      0.010
+                S15          0.001   8.9 × 10−4          0.002    0.006      0.016
+                S16    9.5 × 10−4    4.7 × 10−4          0.001    0.005      0.004
+                S17          0.001   6.3 × 10−4          0.001    0.005      0.010
+
+
+
+
+                                                    26
+Table A.20: Agreement ANOVA mean squares and signed sample differences, retained
+separately for full predictions (F) and spectral contributions (S). Values are on each fitted
+model’s recorded prediction scale.
+
+            Fold    Model Part      Mean diff. MS participant MS position          MS error
+            0       Paired    F         -0.004              0.185   1.4 × 10−4          0.004
+            0       Paired    S         -0.004              0.034   1.4 × 10−4          0.004
+            0        Bands    F   −2.4 × 10−4         7.5 × 10−7    5.2 × 10−7    3.3 × 10−7
+            0        Bands    S   −2.4 × 10−4         6.2 × 10−7    5.2 × 10−7    3.3 × 10−7
+            0         PCA     F         -0.008              0.002   5.8 × 10−4    2.7 × 10−4
+            0         PCA     S         -0.008        5.3 × 10−4    5.8 × 10−4    2.7 × 10−4
+            0          PLS    F         -0.007              0.174   4.9 × 10−4          0.007
+            0          PLS    S         -0.007              0.020   4.9 × 10−4          0.007
+            0      Selected   F         -0.008              0.002   5.8 × 10−4    2.7 × 10−4
+            0      Selected   S         -0.008        5.3 × 10−4    5.8 × 10−4    2.7 × 10−4
+            1       Paired    F         -0.008              0.040   6.1 × 10−4    5.5 × 10−4
+            1       Paired    S         -0.008              0.007   6.1 × 10−4    5.5 × 10−4
+            1        Bands    F         -0.023              0.006         0.005         0.001
+            1        Bands    S         -0.023              0.005         0.005         0.001
+            1         PCA     F         -0.047              0.051         0.020         0.008
+            1         PCA     S         -0.047              0.024         0.020         0.008
+            1          PLS    F         -0.040              0.144         0.015         0.004
+            1          PLS    S         -0.040              0.017         0.015         0.004
+            1      Selected   F         -0.047              0.051         0.020         0.008
+            1      Selected   S         -0.047              0.024         0.020         0.008
+            2       Paired    F          0.026              0.136         0.006         0.008
+            2       Paired    S          0.026              0.062         0.006         0.008
+            2        Bands    F    1.5 × 10−4         6.7 × 10−6    2.0 × 10−7    6.5 × 10−7
+            2        Bands    S    1.5 × 10−4         5.7 × 10−6    2.0 × 10−7    6.5 × 10−7
+            2         PCA     F          0.006              0.007   3.6 × 10−4    3.6 × 10−4
+            2         PCA     S          0.006              0.003   3.6 × 10−4    3.6 × 10−4
+            2          PLS    F          0.029              0.447         0.008         0.020
+            2          PLS    S          0.029              0.164         0.008         0.020
+            2      Selected   F          0.006              0.007   3.6 × 10−4    3.6 × 10−4
+            2      Selected   S          0.006              0.003   3.6 × 10−4    3.6 × 10−4
+            3       Paired    F         -0.004              0.283   1.7 × 10−4          0.014
+            3       Paired    S         -0.004              0.062   1.7 × 10−4          0.014
+            3        Bands    F   −4.3 × 10−5         2.1 × 10−6    1.6 × 10−8    5.7 × 10−7
+            3        Bands    S   −4.3 × 10−5         1.9 × 10−6    1.6 × 10−8    5.7 × 10−7
+            3         PCA     F         -0.013              0.005         0.001   7.1 × 10−4
+            3         PCA     S         -0.013              0.004         0.001   7.1 × 10−4
+            3          PLS    F         -0.091              0.289         0.071         0.026
+            3          PLS    S         -0.091              0.110         0.071         0.026
+            3      Selected   F         -0.091              0.289         0.071         0.026
+            3      Selected   S         -0.091              0.110         0.071         0.026
+            4       Paired    F         -0.002              0.001   3.1 × 10−5    3.9 × 10−5
+            4       Paired    S         -0.002        1.2 × 10−4    3.1 × 10−5    3.9 × 10−5
+            4        Bands    F   −1.5 × 10−4         2.8 × 10−7    1.8 × 10−7    5.3 × 10−8
+            4        Bands    S   −1.5 × 10−4         2.1 × 10−7    1.8 × 10−7    5.3 × 10−8
+            4         PCA     F    1.5 × 10−5         3.7 × 10−7    1.9 × 10−9    5.2 × 10−8
+            4         PCA     S    1.5 × 10−5         1.9 × 10−7    1.9 × 10−9    5.2 × 10−8
+            4          PLS    F         -0.009              0.085   6.2 × 10−4    8.9 × 10−4
+            4          PLS    S         -0.009              0.006   6.2 × 10−4    8.9 × 10−4
+            4      Selected   F    1.5 × 10−5         3.7 × 10−7    1.9 × 10−9    5.2 × 10−8
+            4      Selected   S    1.5 × 10−5         1.9 × 10−7    1.9 × 10−9    5.2 × 10−8
+
+
+
+
+                                                 27
+      Table A.21: Inner-validation MSEs and selected established procedure in each outer fold.
+      Selection uses inner rather than outer error.
+
+                             Fold Selected   Cov. Bands PCA            PLS Paired
+                             0        PCA    0.820   0.860   0.857    0.864    0.804
+                             1        PCA    0.899   0.888   0.847    0.910    0.852
+                             2        PCA    0.971   0.985   0.983    1.002    0.932
+                             3        PLS    0.837   0.927   0.908    0.901    0.840
+                             4        PCA    0.932   0.938   0.937    0.990    0.928
+
+
+
+      Table A.22: All sensitivity model errors. Differences between subset populations do not
+      estimate paired effects on an unchanged cohort.
+
+                  Setting                                 Cov. Paired Bands PCA               PLS
+                  primary                                 0.970      1.051    0.945   0.963   1.003
+                  no label trend                          0.934      1.059    0.971   0.981   0.995
+                  quadratic label trend                   0.963      1.044    0.945   0.964   1.001
+                  quadratic age and label                 0.963      1.047    0.946   0.964   0.998
+                  pre event risk factors                  0.974      0.986    0.945   0.954   1.005
+                  all eligible                            0.970      1.051    0.945   0.963   1.003
+                  paired only                             0.936      1.014    1.027   0.981   1.103
+                  single sample                           0.970      1.065    0.971   1.022   1.050
+                  three map complete                      0.916      0.933    0.925   0.918   0.946
+
+
+
+497   References
+498    [1] J. A. Welsh, D. C. I. Goberdhan, L. O’Driscoll, E. I. Buzas, C. Blenk-
+499        iron, B. Bussolati, H. Cai, D. Di Vizio, T. A. P. Driedonks, U. Erd-
+500        brügger, et al., Minimal information for studies of extracellular vesicles
+501        (MISEV2023): From basic to advanced approaches, Journal of Extra-
+502        cellular Vesicles 13 (2) (2024) e12404. doi:10.1002/jev2.12404.
+
+503    [2] H. J. Koster, T. Rojalin, A. Powell, D. Pham, R. R. Mizenko, A. C.
+504        Birkeland, R. P. Carney, Surface enhanced Raman scattering of ex-
+505        tracellular vesicles for cancer diagnostics despite isolation dependent
+506        lipoprotein contamination, Nanoscale 13 (35) (2021) 14760–14776. doi:
+507        10.1039/D1NR03334D.
+
+508    [3] Y.-J. Liu, M. Kyne, C. Kang, C. Wang, Raman spectroscopy in extra-
+509        cellular vesicles analysis: techniques, applications and advancements,
+510        Biosensors and Bioelectronics 270 (2025) 116970. doi:10.1016/j.
+511        bios.2024.116970.
+
+
+
+                                                     28
+512    [4] K. Czamara, K. Majzner, M. Z. Pacia, K. Kochan, A. Kaczor, M. Baran-
+513        ska, Raman spectroscopy of lipids: a review, Journal of Raman Spec-
+514        troscopy 46 (1) (2015) 4–20. doi:10.1002/jrs.4607.
+
+515    [5] A. Bonizzi, L. Signati, M. Grimaldi, M. Truffi, F. Piccotti, S. Gagliardi,
+516        G. Dotti, S. Mazzucchelli, S. Albasini, R. Cazzola, D. Bhowmik,
+517        C. Narayana, F. Corsi, C. Morasso, Exploring breast cancer-related
+518        biochemical changes in circulating extracellular vesicles using Raman
+519        spectroscopy, Biosensors and Bioelectronics 278 (2025) 117287. doi:
+520        10.1016/j.bios.2025.117287.
+
+521    [6] A. Gualerzi, S. A. A. Kooijmans, S. Niada, S. Picciolini, A. T. Brini,
+522        G. Camussi, M. Bedoni, Raman spectroscopy as a quick tool to as-
+523        sess purity of extracellular vesicle preparations and predict their func-
+524        tionality, Journal of Extracellular Vesicles 8 (1) (2019) 1568780. doi:
+525        10.1080/20013078.2019.1568780.
+
+526    [7] L. Silveira, Jr., R. d. C. F. Borges, R. S. Navarro, H. E. Giana, R. A.
+527        Zângaro, M. T. T. Pacheco, A. B. Fernandes, Quantifying glucose
+528        and lipid components in human serum by Raman spectroscopy and
+529        multivariate statistics, Lasers in Medical Science 32 (2017) 787–795.
+530        doi:10.1007/s10103-017-2173-2.
+
+531    [8] S. H. Hurlbert, Pseudoreplication and the design of ecological field ex-
+532        periments, Ecological Monographs 54 (2) (1984) 187–211.
+
+533    [9] S. E. Lazic, The problem of pseudoreplication in neuroscientific studies:
+534        is it affecting your analysis?, BMC Neuroscience 11 (2010) 5.
+
+535   [10] T. K. Koo, M. Y. Li, A guideline of selecting and reporting intraclass
+536        correlation coefficients for reliability research, Journal of Chiropractic
+537        Medicine 15 (2) (2016) 155–163. doi:10.1016/j.jcm.2016.02.012.
+
+538   [11] Erratum to “A Guideline of Selecting and Reporting Intraclass
+539        Correlation Coefficients for Reliability Research” [J Chiropr Med
+540        2016;15(2):155–163], Journal of Chiropractic Medicine, 16(4):346 (2017).
+541        doi:10.1016/j.jcm.2017.10.001.
+
+542   [12] E. W. Bridgeford, S. Wang, Z. Wang, T. Xu, C. Craddock, J. Dey,
+543        G. Kiar, W. Gray-Roncal, C. Colantuoni, C. Douville, et al., Elimi-
+
+
+                                            29
+544       nating accidental deviations to minimize generalization error and max-
+545       imize replicability: Applications in connectomics and genomics, PLOS
+546       Computational Biology 17 (9) (2021) e1009279. doi:10.1371/journal.
+547       pcbi.1009279.
+
+548   [13] A. A. Green, M. Berman, P. Switzer, M. D. Craig, A transformation for
+549        ordering multispectral data in terms of image quality with implications
+550        for noise removal, IEEE Transactions on Geoscience and Remote Sensing
+551        26 (1) (1988) 65–74. doi:10.1109/36.3001.
+
+552   [14] S. Bates, T. Hastie, R. Tibshirani, Cross-validation: what does it es-
+553        timate and how well does it do it?, Journal of the American Statisti-
+554        cal Association 119 (546) (2024) 1434–1445. doi:10.1080/01621459.
+555        2023.2197686.
+
+556   [15] Y. Bengio, Y. Grandvalet, No unbiased estimator of the variance of k-
+557        fold cross-validation, Journal of Machine Learning Research 5 (2004)
+558        1089–1105.
+
+559   [16] M. Dec-Ćwiek, P. Wrona, T. Homa, J. Słowik, J. Zyznawska, W. Niez-
+560        goda, B. Kołodziejczyk, M. A. Wnuk, A. Słowik, Lack of association
+561        between the rs1842681 polymorphism of the LOC105372028 gene and
+562        functional outcomes after stroke, Scientific Reports 15 (1) (2025) 31136.
+563        doi:10.1038/s41598-025-14789-0.
+
+564   [17] F. Lucien, D. Gustafson, M. Lenassi, B. Li, J. J. Teske, E. Boilard,
+565        K. Clemm von Hohenberg, J. M. Falcón-Pérez, A. Gualerzi, A. Reale,
+566        et al., MIBlood-EV: Minimal information to enhance the quality and
+567        reproducibility of blood extracellular vesicle research, Journal of Extra-
+568        cellular Vesicles 12 (12) (2023) e12385. doi:10.1002/jev2.12385.
+
+569   [18] J. W. P. Bracht, M. Los, E. van der Pol, S. A. W. M. Verkuijlen,
+570        M. A. J. van Eijndhoven, D. M. Pegtel, R. Nieuwland, Choice of size-
+571        exclusion chromatography column affects recovery, purity, and miRNA
+572        cargo analysis of extracellular vesicles from human plasma, Extra-
+573        cellular Vesicles and Circulating Nucleic Acids 5 (3) (2024) 497–508.
+574        doi:10.20517/evcna.2024.34.
+
+575   [19] W. T. Friedewald, R. I. Levy, D. S. Fredrickson, Estimation of the con-
+576        centration of low-density lipoprotein cholesterol in plasma, without use
+
+                                            30
+577   of the preparative ultracentrifuge, Clinical Chemistry 18 (6) (1972) 499–
+578   502.
+
+
+
+
+                                      31
+

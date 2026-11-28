@@ -1,0 +1,27 @@
+% Auto-generated from comparator_errors_and_differences.csv and eligibility_and_split_manifest.json
+\noindent{\footnotesize\setlength{\tabcolsep}{3.5pt}%
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X r r r r r r@{}}
+\toprule
+Procedure & MSE & Rel.\ red. & RMSE & MAE & Cal.\ int. & Cal.\ slope \\
+\midrule
+Covariate-only ridge & 0.970 & 0.000 & 0.985 & 0.800 & 3.113 & -0.206 \\
+Fixed 21-band + ridge & 0.945 & 0.025 & 0.972 & 0.800 & 14.217 & -4.510 \\
+Block-scaled PCA + ridge & 0.963 & 0.007 & 0.981 & 0.802 & 7.299 & -1.828 \\
+PLS ($C$ + spectra) & 1.003 & -0.034 & 1.001 & 0.800 & 2.376 & 0.078 \\
+Paired linear + ridge & 1.051 & -0.084 & 1.025 & 0.829 & 3.845 & -0.494 \\
+Band-paired ablation & 1.065 & -0.098 & 1.032 & 0.828 & 4.275 & -0.657 \\
+Inner-selected established comparator & 1.007 & -0.038 & 1.004 & 0.812 & 4.883 & -0.894 \\
+\bottomrule
+\end{tabularx}}
+
+\medskip
+\noindent{\footnotesize\setlength{\tabcolsep}{3.5pt}%
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X r c c@{}}
+\toprule
+Contrast (method: \texttt{studentized\_\allowbreak\{\}t}) & Estimate & 95\% interval & Pct.\ 95\% \\
+\midrule
+Covariate-only minus paired linear & -0.081 & [-0.494, 0.002] & [-0.328, 0.062] \\
+Inner-selected comparator minus paired linear & -0.044 & [-0.156, 0.105] & [-0.197, 0.285] \\
+Covariate-only minus inner-selected comparator & -0.037 & [-0.412, 0.054] & [-0.408, 0.078] \\
+\bottomrule
+\end{tabularx}}

@@ -1,0 +1,61 @@
+{
+  "all_comparator_gates_pass": true,
+  "bootstrap_intervals_reconstructed": 3,
+  "cohort_provenance": [
+    {
+      "config_sha256": "39aef8232a15faf3ff02fa6dd540507daa8e075dce6af1d0cd0b6fd0d24f6481",
+      "git_commit": "f3b1e8e0b4519c7fbfa9ceebbbd66df4f2648271",
+      "git_diff_sha256": "99f10a3926ab668217fcc2f76b58faf9327c4de1b9fa221ff12a6aa41b2e424f",
+      "git_worktree_dirty": true
+    },
+    {
+      "config_sha256": "39aef8232a15faf3ff02fa6dd540507daa8e075dce6af1d0cd0b6fd0d24f6481",
+      "git_commit": "f3b1e8e0b4519c7fbfa9ceebbbd66df4f2648271",
+      "git_diff_sha256": "99f10a3926ab668217fcc2f76b58faf9327c4de1b9fa221ff12a6aa41b2e424f",
+      "git_worktree_dirty": true
+    },
+    {
+      "config_sha256": "39aef8232a15faf3ff02fa6dd540507daa8e075dce6af1d0cd0b6fd0d24f6481",
+      "git_commit": "f3b1e8e0b4519c7fbfa9ceebbbd66df4f2648271",
+      "git_diff_sha256": "99f10a3926ab668217fcc2f76b58faf9327c4de1b9fa221ff12a6aa41b2e424f",
+      "git_worktree_dirty": true
+    }
+  ],
+  "failed_primary_gate_scenarios": [
+    "nonlinear_proxy_linear_covariates",
+    "unequal_ab_sample_errors"
+  ],
+  "input_sha256": {
+    "Results_manuscript_ml\\cohort_primary_bootstrap\\baseline_repeatability_report.csv": "0422b4b87cf3c23bbfc798ac88a696cdc9ac77b8814bb6235ae3114cfe6565e4",
+    "Results_manuscript_ml\\cohort_primary_bootstrap\\bootstrap_draws.npz": "9e91cafcc3718c173f152cebde8cd2f51070bd1104c84a0b1e746c4446a795c9",
+    "Results_manuscript_ml\\cohort_primary_bootstrap\\comparator_errors_and_differences.csv": "b79ddbea67f55171074aec7295e9d31f69bf802ca51858440c04cb8e332e2ce9",
+    "Results_manuscript_ml\\cohort_primary_bootstrap\\eligibility_and_split_manifest.json": "4b26d93a8a5753472c10d8642e81fe4b6c0c247acadffa83907d65c914e8268f",
+    "Results_manuscript_ml\\cohort_primary_bootstrap\\fold_selected_settings.csv": "ff3ee5ebf39de41b662c9ac1a5a1be973c67ab3a7c2036cc43a8fca91d797d25",
+    "Results_manuscript_ml\\cohort_primary_bootstrap\\nested_held_out_predictions.csv": "3c63d21c458090741d427b02e0409e82056d8116b7aab8f6a8353b1ecf52e3c0",
+    "Results_manuscript_ml\\cohort_primary_bootstrap\\run_provenance_primary_evaluation.json": "4048809a2a31386216854b0a18c8cdfb45ecc97bfc6f38699bb7b636a7d67848",
+    "Results_manuscript_ml\\cohort_primary_bootstrap\\subspace_principal_angles.csv": "b760900dc95cc9dd71c9e63d9e8f7a0ad7b6a1ba59f8579c880a7ff6c1313a2e",
+    "Results_manuscript_ml\\cohort_primary_point\\run_provenance_primary_evaluation.json": "6ca50b1e3ca0168980346fbc839efeb0e62888df1a09305c18e32f082ddf1ad7",
+    "Results_manuscript_ml\\cohort_sensitivity\\anchor_associations_continuous.csv": "ed75428c56317ab8554455ab328d87a609379744bb1771deafa7a4906eaf2e17",
+    "Results_manuscript_ml\\cohort_sensitivity\\covariate_and_subset_sensitivity.csv": "7881b8d4ca145b07c94d558876a661fe8bf37064dd6d455dc8cfcc31b73d6ed3",
+    "Results_manuscript_ml\\cohort_sensitivity\\outer_partition_seed_sensitivity.csv": "efa74dfa169bfa3e206833e00903d377fdc68a69e22ce2d0849d4e06f32c1633",
+    "Results_manuscript_ml\\cohort_sensitivity\\run_provenance_sensitivity_and_secondary.json": "bff7bc4b627dd89ddba8c51e95a1ed25216788d55d646abd5ea3a99e40450362",
+    "Results_manuscript_ml\\cohort_sensitivity\\secondary_endpoints_summary.csv": "353ba5c13e0d0ba3c8b07c91be5e6f2bd888c70316c7ecc081a2b65fabbfed63",
+    "Results_manuscript_ml\\validation_merged\\simulation_calibration_report.csv": "564275be6457e6e8694970b7ac5fd74f62b8477a32c2dd4cc3d8f9f5bc8e4c39",
+    "Results_manuscript_ml\\validation_merged\\simulation_mde_curve.csv": "fd4ad2039b3cb39ed1aa0946bdb0867e2556d997612dc1758dd0b7019e4ac9f4",
+    "Results_manuscript_ml\\validation_merged\\simulation_scenarios_summary.csv": "61204f5d913aa3e762a93368ecbb3e05d1a26ccaf512a31a1ff0407e7c35ebbf"
+  },
+  "limits": [
+    "No patient-level rows exported",
+    "Run worktrees were dirty; saved provenance identifies commit and diff hash, not a reconstructed source checkout",
+    "No raw-data rerun or independent assay verification",
+    "Shared estimated simulation targets make Wilson interpretation approximate",
+    "Clinical units remain source-assumed"
+  ],
+  "max_recomputed_mse_error": 4.440892098500626e-16,
+  "merged_reports_match_scenario_sources": true,
+  "n_participants": 92,
+  "point_and_bootstrap_csvs_identical": true,
+  "report_builder_sha256": "e0f678c90c624d09c0d94de37bda4e33340e64d88052050b0980cd93214749d0",
+  "review_date": "2026-11-28",
+  "source": "Saved study outputs; no model refitting"
+}

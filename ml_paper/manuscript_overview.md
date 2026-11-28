@@ -4,7 +4,7 @@
 **Active research design:** [docs/research_design.md](../docs/research_design.md)  
 **Experiment runbook:** [manuscript_ml/runbook.md](../manuscript_ml/runbook.md)  
 **Target venue candidates:** *IEEE Journal of Biomedical and Health Informatics* / *PLOS Computational Biology*  
-**Status (23 November 2026):** Retrospective method-development protocol, software pipeline, readiness linkage checks, development simulation calibration, and numerical/performance verification are complete. Confirmatory validation-seed calibration (`1,000` repetitions on the `1 cm⁻¹` cohort grid) and authorized real-cohort outcome evaluation remain pending.
+**Status (28 November 2026):** Saved simulation validation and cohort evaluation are complete and reported in [main.tex](main.tex). Two primary coverage gates fail; results do not establish a paired-model predictive advantage.
 
 ---
 
@@ -80,29 +80,21 @@ Positive values favor adding spectra. All models share identical participant fol
 
 ---
 
-## 4. Outcomes So Far: Verified vs Pending
+## 4. Completed study results
 
-### A. Completed and Verified
+The saved 28 November 2026 evaluation is complete: 92 participants (88 paired, four single-sample), 17 calibration scenarios with 1,000 repetitions and 2,000 bootstrap draws on the cohort grid, 51 scenario-performance rows, and five signal-grid settings. The paired model does not establish incremental LDL-C prediction: MSE is 1.0509 versus 0.9699 for covariates and 1.0070 for the inner-selected comparator. Primary difference is -0.0810 (8.35% increased error), with descriptive studentized range [-0.4944, 0.0025]; the comparator difference is -0.0439 with range [-0.1557, 0.1054]. Two primary calibration scenarios fail the declared gate (nonlinear proxy with linear adjustment; unequal A/B errors), each with coverage 0.935 and Wilson lower bound 0.918. All comparator gates pass and all dataset failure rates are zero. Cohort resampling ranges remain descriptive.
 
-| Area | Recorded outcome | Date & source |
-|---|---|---|
-| **Data linkage & schema readiness** | `92` eligible stroke participants (`88` paired, `4` single-sample, `180` samples), exact `82`-column parity between `clinical_master.csv` and `clinical_master_dictionary.csv`, verified Schema v5 preprocessed store join, `0` missing values across all `5` covariate presets and `4` laboratory endpoints among the `92` eligible participants. | 9 & 20 Nov 2026 ([AGENT_LEARNINGS.md](../AGENT_LEARNINGS.md), `audit_readiness.py`) |
-| **Calibration diagnostics & estimator revision (development seeds)** | Across `10` initial scenarios (`n = 92`, compact grid, `n_test = 25,000`), raw percentile bootstrap undercovered `nonlinear_proxy_linear_covariates` (`83.3–85.4%`) and overcovered `ci_95_vs_comparator` (`100%`, `1.88–2.65×` SD ratio). Revising the default estimator to centered studentized-$t$ achieved `96.9–97.9%` primary coverage across linear-signal, no-association, $A/B$-shift, and high-dimensional-nuisance regimes (`96.1%` / `246/256`, Wilson lower `0.930` on `nonlinear_proxy_linear_covariates` at `R = 256`), `97.9–100.0%` comparator coverage (`1.20–1.57×` SD ratio), `0.0%` dataset failures across all core and stress regimes (including `covariate_missingness` at `97.9%` primary / `93.8%` comparator), and clear comparator separation (`target_delta_vs_comparator = +0.0732`) on `high_dim_technical_nuisance`. | 20 Nov 2026 ([docs/research_design.md](../docs/research_design.md), [manuscript_ml/runbook.md](../manuscript_ml/runbook.md)) |
-| **Numerical parity & engineering verification** | All `577` repository tests pass (`CPU` + real CUDA `GPU`, `0` failures), `ruff check .` passes, `graft` index current, `0` prohibited prose-word hits. Real preprocessed spectra with seeded dummy outcomes (no real clinical outcomes evaluated) match sequential refits to `~1e-14`. | 23 Nov 2026 ([AGENT_LEARNINGS.md](../AGENT_LEARNINGS.md)) |
-| **Vectorization, caching, and runtime efficiency** | Real-spectra dummy-outcome GPU bootstrap (`B = 2,000`, exact fp64 + fused MFA Gram kernel + adaptive CheFSI): `9.19 s`, `2.34 GiB` peak VRAM pool, `0` fallbacks. Vectorized batched Schur support closed sequential fallbacks for `covariate_missingness` (`41.37 s -> 3.34 s`, `12.4×`, `0` fallbacks at `B = 100` CPU) and `single_sample` (`41.07 s -> 2.63 s`, `15.6×`, `0` fallbacks); missing-covariate anchor resampling (`5.40 s -> 0.34 s`, `15.9×`); parallel calibration IPC drops the 25,000-row pandas `raw_cov_frame` (`2.18 MB -> 0.00 MB` pickled/task) and caps spawned Windows `loky` worker OpenBLAS threads (`8 -> 1`). | 23 Nov 2026 ([AGENT_LEARNINGS.md](../AGENT_LEARNINGS.md)) |
-| **End-to-end artifact pipeline** | `run_all.py --synthetic --quick` + `build_manuscript_artifacts.py --allow-synthetic-preview` verified end to end, emitting all `5` LaTeX table fragments, `3` figures, and build manifest with SHA-256 input hashes. | 23 Nov 2026 ([AGENT_LEARNINGS.md](../AGENT_LEARNINGS.md)) |
+Paired spectral ICCs range from 0.509 to 0.861, versus full-prediction ICCs 0.888 to 0.973. Learned subspaces vary across folds; additional locked partitions reverse the estimated prediction difference twice. Small descriptive HDL-C and triglyceride gains do not replace the primary result. All anchor correlations change sign across folds. No particle-source or clinical-use claim is supported.
 
-### B. Pending Before Final Manuscript Results
+The [aggregate audit](artifacts/results_audit.json) records checks of seven model MSE/MAE summaries, three reconstructed bootstrap ranges, and merged-report equality against selected scenario sources. It exports no participant rows. Run provenance records modified worktrees; the source checkout and laboratory assays were not independently reconstructed.
 
-1. **Measurement metadata confirmation:** Confirm source lipid units (currently marked assumed `mmol/L`), direct vs calculated LDL-C assay definition, fasting status and draw timing relative to EV isolation, statin reference window, and which wet-lab/acquisition stages were independently repeated for samples `A` and `B`.
-2. **Confirmatory validation-seed calibration campaign:** Run `--seed-set validation` on the `1 cm⁻¹` cohort grid (`1,000` repetitions × `2,000` bootstraps, `n_test = 25,000`) across prespecified core scenarios and the MDE signal grid after separate runtime approval (provisional gate: Wilson 95% lower bound $\ge 0.925$ on unconditional coverage and `< 1%` failed dataset intervals).
-3. **Authorized real-cohort evaluation:** Execute `run_primary_evaluation.py` and `run_sensitivity_and_secondary.py` with `--cohort --approve-cohort-evaluation`, then populate the pending LaTeX tables and figures in [main.tex](main.tex) via `build_manuscript_artifacts.py`.
+Remaining decisions concern source units, direct versus calculated LDL-C, fasting and collection timing, statin reference time, and independently repeated preparation/acquisition stages. The failed coverage gate requires descriptive reporting; a future revised uncertainty procedure would require separate development and validation, without treating these observed outcomes as unseen confirmation.
 
 ---
 
 ## 5. Decision Criteria and Key Limitations
 
-### Interpretation Rules Once Cohort Results Are Run
+### Interpretation Rules for the Completed Evaluation
 
 - **Supported primary improvement:** Requires a positive $\widehat{\Delta}$ and a calibrated 95% interval excluding zero. An interval spanning zero is inconclusive, not proof of absence or equivalence.
 - **Methodological advantage claim:** Additionally requires a reproducible advantage over `strongest_comparator` selected strictly inside inner validation. If a simpler baseline performs comparably, retain the simpler method and withdraw any new-method claim.

@@ -251,3 +251,18 @@ Checked on top of commit `658afc5` across `src/analysis/paired_lipid/`, `src/ana
 - Real stroke cohort clinical outcomes were not evaluated (preserved under the readiness and approval lock in [docs/research_design.md](docs/research_design.md)).
 - CuPy-free execution was verified via import monkeypatching rather than a separate stripped virtual environment.
 - Single-trial warmed timings were used for GPU `B = 2000` and `B = 1024` runs; host CPU single-thread `scipy.linalg.eigh` speed varied `~2x` under thermal throttling.
+
+## 2026-11-28: Saved manuscript ML study results
+
+Aggregate evidence reviewed from `Results_manuscript_ml/cohort_primary_bootstrap/`, `cohort_sensitivity/`, and `validation_merged/`; source run provenance records commit `f3b1e8e0` with modified worktrees and configuration SHA-256 prefix `39aef823`. These are saved-output checks, not an independent raw-data rerun or reconstructed execution checkout.
+
+| Evidence | Observed result and reporting limit |
+|---|---|
+| Cohort and primary LDL-C prediction | 92 participants, 88 paired, four single-sample, 180 samples. Paired MSE 1.050941 versus covariates 0.969906 and inner-selected comparator 1.007018; primary difference -0.081035, comparator difference -0.043923. No supported predictive advantage. |
+| Validation coverage | All 17 scenarios: 1,000 repetitions, 2,000 draws, cohort grid, validation seeds, 25,000 test participants. Primary gate passes 15/17; nonlinear proxy with linear adjustment and unequal A/B errors each have coverage 0.935, Wilson lower 0.917994. All comparator gates pass; all dataset failure rates zero. Primary cohort ranges remain descriptive. |
+| Bootstrap uncertainty | 2,000/2,000 successful draws. Primary studentized range [-0.494425, 0.002453]; comparator range [-0.155691, 0.105402]. Both include zero. Primary endpoint Monte Carlo SEs 0.050524 and 0.003154; proximity to zero is not a stable threshold result. |
+| Agreement versus prediction | Fold-specific paired spectral ICC 0.509--0.861, full ICC 0.888--0.973. Agreement did not produce predictive improvement; shared covariates and small spectral contribution scales require separate reporting. No pooled ICC was calculated. |
+| Robustness | Additional primary differences at seeds 101/202/303: 0.015930, 0.011027, -0.074390. Dependent partition sensitivity is not independent replication. HDL-C and triglyceride gains are descriptive and do not replace LDL-C. |
+| Saved-output verification | Recomputed all seven model MSE/MAE summaries from private predictions; reconstructed all three studentized bootstrap ranges; checked merged calibration, performance, and signal-grid rows against selected scenario sources. The aggregate audit is `ml_paper/artifacts/results_audit.json`; no participant rows were exported. |
+
+Measurement units remain source-assumed, and assay, fasting, timing, and independently repeated stages require source confirmation. No source-specific particle interpretation, clinical utility, absence-of-association, or equivalence claim follows. Preserve the locked endpoint and failed calibration results when reporting this study.

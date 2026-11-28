@@ -4,13 +4,15 @@
 \usepackage{amsmath}
 \usepackage{lineno}
 \usepackage{subcaption}
-\usepackage{hyperref}
+\usepackage[pdfauthor={Emanuele Nardone and colleagues},pdftitle={Paired Raman representations and circulating lipid prediction}]{hyperref}
 \usepackage{cleveref}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
 \usepackage{siunitx}
 \usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{longtable}
 
 \emergencystretch=2em
 
@@ -43,7 +45,7 @@
 }
 
 \begin{abstract}
-Raman spectra of size-exclusion-chromatography (SEC)-isolated plasma extracellular-vesicle (EV)-enriched fractions contain composite particle signals. We specify a retrospective protocol testing whether paired-sample linear representations improve held-out prediction of recorded low-density lipoprotein cholesterol (LDL-C). Covariate-only ridge regression uses age, sex, chronic statin use, and a prespecified sample-label trend; spectral comparators use fixed bands, principal components, and partial least squares. The recorded readiness audit retains 92 stroke participants: 88 with two eligible technical samples and 4 with one. Five outer and three inner participant folds confine fitting and selection to training data. Agreement is assessed separately for full predictions and spectral contributions across both paired and established spectral comparators because shared covariates can inflate repeatability. Complete-procedure centered studentized participant-multiplicity bootstrap-$t$ intervals require full cohort-grid simulation validation. Cohort prediction and validation campaigns are pending; engineering checks establish neither predictive benefit nor calibrated coverage. Eventual conclusions concern normalized spectral shape under the observed protocol and cannot identify contributing particle classes.
+We evaluated whether paired technical-sample Raman representations of plasma extracellular-vesicle-enriched fractions improve held-out low-density lipoprotein cholesterol (LDL-C) prediction beyond age, sex, chronic statin use, and a sample-label trend. Nested cross-validation included 92 stroke participants (88 paired, four single-sample). Paired-model mean squared error was 1.051, versus 0.970 for covariate-only ridge and 1.007 for the established comparator selected in inner validation. The covariate-minus-paired difference was $-0.081$, an 8.35\% increase in error; the centered studentized bootstrap range was $[-0.494,0.002]$. Across 17 validation scenarios (1,000 repetitions, 2,000 bootstrap draws, cohort spectral grid), two primary coverage checks failed the declared gate, so cohort resampling ranges are reported descriptively. Fold-specific spectral-contribution absolute-agreement ICCs ranged from 0.509 to 0.861, whereas full-prediction ICCs ranged from 0.888 to 0.973. Additional partitions changed the prediction difference sign; repeat agreement did not yield a reproducible predictive advantage. These normalized spectral-shape results do not identify particle classes or establish clinical utility.
 \end{abstract}
 
 \begin{keyword}
@@ -64,7 +66,7 @@ A central open question is whether participant-level Raman variation in plasma E
     \item \textbf{Benchmarking against established spectral transformations and covariate nonlinearity:} Generalized eigenvalue decompositions that order spectral directions by signal-to-noise or between-to-within disagreement belong to the established noise-fraction family \cite{green1988}. Claiming a predictive or methodological contribution requires nested cross-validation against covariate-only ridge regression and established spectral comparators (curated Raman bands, block-scaled PCA, and PLS regression) as well as synthetic verification against nonlinear covariate proxy effects \cite{bates2024, bengio2004}.
 \end{enumerate}
 
-We specify a repeat-aware linear pipeline to test whether paired technical-sample Raman representations improve held-out LDL-C prediction relative to a locked covariate model. The primary contribution sought is a reproducible evaluation of incremental prediction and technical-repeat agreement. The eigensolver adapts an established signal-to-disagreement approach; a methodological advantage requires evidence against established comparators selected inside training. This draft reports the protocol and recorded readiness evidence, with study results pending.
+We specify a repeat-aware linear pipeline to test whether paired technical-sample Raman representations improve held-out LDL-C prediction relative to a locked covariate model. The primary contribution sought is a reproducible evaluation of incremental prediction and technical-repeat agreement. The eigensolver adapts an established signal-to-disagreement approach; a methodological advantage requires evidence against established comparators selected inside training. We report the completed simulation campaign and saved cohort evaluation, including unsuccessful prediction and calibration checks.
 
 \section{Materials and Methods}
 \label{sec:methods}
@@ -210,9 +212,9 @@ t^{*b} = \frac{\widehat{\Delta}^{*b} - \overline{\widehat{\Delta}^*}}{\hat{s}^{*
 \end{equation}
 where $\widehat{\Delta}$ and $\hat{s}_0$ are the base-draw point estimate and dispersion. If any resampled dataset cannot yield the locked comparison or has degenerate dispersion ($\hat{s}_0 \le 10^{-12}$ or $\hat{s}^{*b} \le 10^{-12}$), the dataset interval fails rather than discarding that draw. Failed dataset intervals count as noncoverage in simulation; coverage among successful intervals, failure rate, distinct participant counts, Maritz--Jarrett quantile endpoint Monte Carlo SEs, and raw draw arrays (\path{bootstrap_draws.npz}) are archived.
 
-The design requires at least 1,000 validation datasets for each prespecified core calibration scenario, with development and validation seeds separated. The provisional feasibility thresholds are a 95\% Wilson lower bound of at least 0.925 on unconditional coverage and a dataset interval failure rate below 1\%. A validation run needs at least 48 datasets even to attain this bound under perfect coverage; this minimum is not the planned validation sample size or evidence that the procedure is calibrated. Candidate intervals remain descriptive until the required validation is complete \cite{bates2024, bengio2004}.
+The design requires at least 1,000 validation datasets for each prespecified core calibration scenario, with development and validation seeds separated. The provisional feasibility thresholds are a 95\% Wilson lower bound of at least 0.925 on unconditional coverage and a dataset interval failure rate below 1\%. A validation run needs at least 48 datasets even to attain this bound under perfect coverage; this minimum is not the planned validation sample size or evidence that the procedure is calibrated. Candidate intervals remain descriptive unless validation meets the declared criteria \cite{bates2024, bengio2004}.
 
-The calibration suite supports single-setting, multi-scenario (\texttt{--calibrate-\allowbreak{}all-\allowbreak{}scenarios}), and minimum-detectable-effect (MDE) curve (\texttt{--run-\allowbreak{}mde-\allowbreak{}curve}, signal-strength grid $\{0.0, 0.25, 0.5, 0.75, 1.0\}$) validation across 17 configured synthetic scenarios (10 core scenarios plus 7 stress regimes covering high-dimensional technical nuisance, strong shared preparation, correlated and unequal $A/B$ sample errors, nonlinear spectral signal, correlated within-sample maps, and covariate missingness) for both the primary comparison (covariate-only minus paired linear) and the methodological comparison (inner-selected comparator minus paired linear). It estimates each common risk-difference target by averaging the replicate outer-fold models' errors on one shared independent synthetic test cohort of $n_{\text{test}} = 25{,}000$ participants with matched single-sample proportion, and reports crossed two-way random-effects standard errors separating training-replicate variation (\texttt{target\_\allowbreak{}monte\_\allowbreak{}carlo\_\allowbreak{}se}), finite test-cohort variation (\texttt{target\_\allowbreak{}test\_\allowbreak{}cohort\_\allowbreak{}se}), and total target uncertainty (\texttt{target\_\allowbreak{}total\_\allowbreak{}se}), together with worst-case coverage across the target's 95\% uncertainty interval (\texttt{target\_\allowbreak{}sensitivity\_\allowbreak{}min\_\allowbreak{}coverage}) and detection rate. Development checks on 20 November 2026 ($n = 92$, $n_{\text{single}} = 4$, 96 replicates $\times$ 250 bootstraps, $n_{\text{test}} = 25{,}000$, compact grid) showed that the earlier raw percentile bootstrap suffered right-tail undercoverage (83.3--85.4\%) on \texttt{nonlinear\_\allowbreak{}proxy\_\allowbreak{}linear\_\allowbreak{}covariates} and conservative overcoverage (100\%, 1.88--2.65$\times$ SD ratio) on the comparator contrast, whereas centered studentized-$t$ achieved 96.9--97.9\% primary coverage on linear-signal, no-association, $A/B$-shift, and high-dimensional-nuisance scenarios (92.7\%, 89/96 at $R = 96$ on \texttt{nonlinear\_\allowbreak{}proxy\_\allowbreak{}linear\_\allowbreak{}covariates}, rising to 96.1\%, 246/256, Wilson lower 0.930, in a follow-up $R = 256$ development check) and 97.9--100.0\% comparator coverage with zero failures and 1.20--1.57$\times$ comparator SD ratios (plus 0.0\% failures across the remaining six stress regimes at $R = 48$). Because coverage indicators still share an estimated target across replicates, exact binomial interpretation of the Wilson summary remains approximate, and the full 1,000-repetition validation-seed campaign on the $1~\si{\per\centi\metre}$ cohort grid remains pending; development checks alone do not meet the full design until that campaign completes.
+The simulation suite evaluates 17 configured scenarios: ten core regimes and seven stress regimes covering high-dimensional nuisance, shared preparation, correlated and unequal sample errors, nonlinear spectral signal, correlated maps, and missing covariates. A five-setting signal-strength grid $\{0,0.25,0.5,0.75,1\}$ assesses detection under the specified generator. Each calibration target averages replicate outer-model risk differences on one shared independent cohort of 25,000 simulated participants, with the single-sample proportion matched to training. Crossed two-way random-effects standard errors separate training-replicate and finite-test-cohort variation; coverage sensitivity is evaluated across the estimated target's 95\% uncertainty range. The centered studentized procedure was selected after development-seed diagnostics of percentile undercoverage and comparator overcoverage, before the separate validation campaign. Because coverage indicators share an estimated target, Wilson summaries have only an approximate binomial interpretation. All validation outcomes, including failed gates, are reported in \Cref{subsec:results_calibration}.
 
 Within each outer fold, repeatability across paired test samples ($A$ and $B$) is quantified for both full predictions ($\widehat{y}_{iA}, \widehat{y}_{iB}$) and isolated spectral contributions ($s_{is} = \widehat{\beta}_Z^\top \tilde{z}_{is}$) across \texttt{paired\_linear\_ridge}, \texttt{fixed\_band\_ridge}, \texttt{pca\_ridge}, \texttt{pls\_regression}, and \texttt{strongest\_comparator} using the two-way mixed-effects, single-measure, absolute-agreement intraclass correlation \cite{koo2016, koo2017erratum}:
 \begin{equation}
@@ -221,150 +223,84 @@ Within each outer fold, repeatability across paired test samples ($A$ and $B$) i
 \end{equation}
 retaining negative ICC estimates and reporting fold-specific paired counts, ANOVA mean squares ($\mathrm{MS}_R, \mathrm{MS}_C, \mathrm{MS}_E$), spectral contribution dispersion ($\mathrm{SD}(s_i)$) and variance share $\mathrm{Var}(s_i)/\mathrm{Var}(\widehat{y}_i)$ (so strong ridge shrinkage cannot masquerade as meaningful scale-invariant ICC), mean paired difference and root mean squared paired difference ($\mathrm{RMSD}$), Bridgeford discriminability \cite{bridgeford2021}, and bidirectional ($A \leftrightarrow B$) top-1 retrieval accuracy under Euclidean distance with fractional tie credit ($1/t$) for global candidates and local rank-neighbor windows ($|\mathrm{rank}_i - \mathrm{rank}_j| \le 5$ on participant-mean parsed labels among pairs with both labels finite). ICCs from different fitted fold models are not pooled; single-sample agreement is distinct from agreement of a two-sample average. Fold subspaces of both \texttt{paired\_linear\_ridge} and \texttt{pca\_ridge} are mapped back to the 1,802 canonical spectral channels, orthonormalized under the equal-block, equal-channel metric ($w_b = \frac{1}{2 p_b}$), and compared via pairwise individual principal angles ($\theta_1, \theta_2, \theta_3$); fold-specific effective canonical spectral weight vectors are exported in \path{fold_spectral_weights.csv}.
 
-\section{Readiness evidence and planned results}
+\section{Results}
 \label{sec:results}
 
-\subsection{Cohort eligibility and synthetic calibration}
+\subsection{Cohort eligibility, provenance, and simulation validation}
 \label{subsec:results_calibration}
 
-The 20 November 2026 readiness audit confirms 92 identity-verified stroke participants (88 paired and 4 single-sample, totaling 180 eligible samples), exact 82-column parity between \path{clinical_master.csv} and \path{clinical_master_dictionary.csv}, and a verified Schema~v5 preprocessed store join without fitting models on clinical outcomes. Numerical parity checks used the real spectra, covariates, and folds with seeded dummy outcomes; they produced no cohort lipid result. Validation-seed simulation calibration on the $1~\si{\per\centi\metre}$ cohort grid, primary LDL-C prediction, and sensitivity analyses remain pending. Tables below specify the exact reporting schema populated deterministically by \path{manuscript_ml/build_manuscript_artifacts.py} and contain no estimated cohort effects.
+The saved 28 November 2026 cohort manifest retains 92 participants, including 88 with two eligible technical samples and four with one (180 samples). Five records with identity-review concerns and five clinical records without spectra were excluded at participant level; two additional samples failed the two-map criterion without removing those participants. Each participant contributes one held-out prediction. Point-only and bootstrap runs have byte-identical prediction, performance, selected-setting, repeatability, angle, and weight CSVs. Cohort stages share configuration SHA-256 prefix \texttt{39aef823} and recorded commit \texttt{f3b1e8e0}; saved provenance marks the execution worktrees as modified. The present review checked saved outputs rather than reconstructing or rerunning those source trees. Original clinical units remain source-assumed.
 
-\begin{table}[ht]
-\centering
-\caption{Planned scenario-performance summary (\texttt{simulation\_scenarios\_summary.csv}). All 17 configured scenarios (10 core scenarios plus 7 stress regimes) are evaluated at each planned participant count ($N \in \{60, 92, 150\}$) on the $1~\si{\per\centi\metre}$ cohort grid; entries are pending.}
-\label{tab:synthetic_scenarios}
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X c l c c c c@{}}
-\toprule
-Scenario & $N$ & Preset & $\widehat{\Delta}_{\text{pair}}$ & $\widehat{\Delta}_{\text{comp}}$ & ICC & $R^2$ \\
-\midrule
-Linear biological signal & 60/92/150 & Primary & Pend. & Pend. & Pend. & Pend. \\
-No-association reference & 60/92/150 & Primary & Pend. & Pend. & Pend. & Pend. \\
-Nonlinear $\text{age}^2$ proxy & 60/92/150 & Primary & Pend. & Pend. & Pend. & Pend. \\
-Nonlinear $\text{age}^2$ proxy & 60/92/150 & Quad.\ age/lbl & Pend. & Pend. & Pend. & Pend. \\
-Systematic $A/B$ shift \& drift & 60/92/150 & Primary & Pend. & Pend. & Pend. & Pend. \\
-Formula-linked LDL-C & 60/92/150 & Primary & Pend. & Pend. & Pend. & Pend. \\
-Anchor correlation: zero & 60/92/150 & Primary & Pend. & Pend. & Pend. & Pend. \\
-Anchor correlation: high & 60/92/150 & Primary & Pend. & Pend. & Pend. & Pend. \\
-Map dropout (3$\to$2 maps) & 60/92/150 & Primary & Pend. & Pend. & Pend. & Pend. \\
-Technical-proxy ablation & 60/92/150 & No label & Pend. & Pend. & Pend. & Pend. \\
-High-dim.\ technical nuisance & 60/92/150 & Primary & Pend. & Pend. & Pend. & Pend. \\
-Strong shared preparation & 60/92/150 & Primary & Pend. & Pend. & Pend. & Pend. \\
-Correlated $A/B$ sample errors & 60/92/150 & Primary & Pend. & Pend. & Pend. & Pend. \\
-Unequal $A/B$ sample errors & 60/92/150 & Primary & Pend. & Pend. & Pend. & Pend. \\
-Nonlinear spectral signal & 60/92/150 & Primary & Pend. & Pend. & Pend. & Pend. \\
-Correlated within-sample maps & 60/92/150 & Primary & Pend. & Pend. & Pend. & Pend. \\
-Covariate missingness & 60/92/150 & Primary & Pend. & Pend. & Pend. & Pend. \\
-\bottomrule
-\end{tabularx}
-\end{table}
+The simulation campaign covers all 17 configured scenarios at $N=60,92,150$ (51 performance summaries), plus five signal-strength settings. Validation calibration uses $N=92$, 1,000 repetitions per scenario, 2,000 draws per repetition, the full cohort grid, and 25,000 independent test participants for target estimation. Primary unconditional coverage ranges from 0.935 to 0.998. Fifteen primary checks pass, but the nonlinear-proxy/linear-adjustment and unequal-$A/B$-error scenarios both achieve 0.935 coverage with Wilson lower bound 0.918, below the declared 0.925 gate. Their worst-case coverages across target uncertainty are 0.927 and 0.930, respectively. All dataset failure rates are zero. Comparator coverage ranges from 0.960 to 0.996 and all 17 comparator checks pass. The complete primary calibration requirement is therefore unmet; neither the primary nor selected secondary cohort ranges below are treated as calibrated confidence statements. Tables~\ref{tab:simulation_calibration}--\ref{tab:comparator_diagnostics} report both successes and failures.
 
-\begin{table}[ht]
+Simulations expose distinct failure mechanisms rather than a universal advantage. With nonlinear covariate proxies, the primary target improvement is 0.353 under linear adjustment but $-0.015$ under quadratic adjustment. Correlated $A/B$ errors yield a comparator target difference of $-0.152$, despite mean spectral ICC 0.940 at $N=92$. Shared preparation yields mean spectral ICC 0.921 but known-factor recovery $R^2=0.485$, compared with 0.921 recovery under the linear-signal scenario. High-dimensional nuisance, shared preparation, correlated maps, and missing covariates yield positive comparator targets of 0.070--0.099, with detection rates only 0.181--0.259. Reproducibility, biological recovery, covariate adjustment, and predictive advantage are separate properties (\Cref{tab:synthetic_scenarios}).
+
+On the signal grid, primary detection rates are 0.000, 0.380, 0.997, 1.000, and 1.000 at strengths 0, 0.25, 0.5, 0.75, and 1.0. Comparator detection remains 0.017--0.049 across this grid. The grid brackets a rise in detection between 0.25 and 0.5 under this generator; it does not estimate a continuous MDE or cohort-specific clinical threshold (\Cref{tab:mde}).
+
+\begin{figure}[p]
 \centering
-\caption{Planned validation-seed calibration and MDE reporting schema (\texttt{simulation\_calibration\_report.csv} and \texttt{simulation\_mde\_curve.csv}, $N=92$, $n_{\text{test}}=25{,}000$, centered studentized-$t$, $1~\si{\per\centi\metre}$ cohort grid). Entries are pending full 1,000-repetition validation.}
-\label{tab:simulation_calibration}
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X c c c c c c@{}}
-\toprule
-Core scenario / MDE grid & P.\ Cov & P.\ W & C.\ Cov & C.\ W & Tgt.\ SE & Fail/Det \\
-\midrule
-Core scenarios (validation seeds) & Pend. & Pend. & Pend. & Pend. & Pend. & Pend. \\
-MDE grid ($0.0, 0.25, 0.5, 0.75, 1.0$) & Pend. & Pend. & Pend. & Pend. & Pend. & Pend. \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\includegraphics[width=\textwidth]{artifacts/figures/validation_coverage.png}
+\caption{Saved validation coverage and Wilson intervals for each configured scenario. The dashed line marks the required lower-bound threshold, not the nominal coverage. Scenario identifiers are defined in \Cref{tab:scenario_key}. Shared estimated targets limit exact binomial interpretation.}
+\label{fig:coverage}
+\end{figure}
 
 \subsection{Primary held-out LDL-C prediction and comparator performance}
 \label{subsec:results_primary}
 
-Populate the performance and comparison panels deterministically from \path{comparator_errors_and_differences.csv}, retaining the baseline named in each comparison. Centered studentized-$t$ and raw percentile bootstrap endpoints, Maritz--Jarrett quantile MC SEs, distinct participant counts, and failure status come from \path{eligibility_and_split_manifest.json}; do not infer an interval from outer-fold dispersion. Selected settings, inner validation MSEs, generalized eigenvalue spectra, and dropped covariates come from \path{fold_selected_settings.csv}.
+The paired procedure increases MSE from 0.9699 for covariates alone to 1.0509 (RMSE 1.0252; MAE 0.8290), an 8.35\% relative increase. Fixed bands have the lowest observed MSE (0.9452), a descriptive 2.55\% reduction; PCA gives 0.9629 and PLS 1.0027. The fixed-band procedure was not selected retrospectively as the confirmatory comparison. Inner validation selects PCA in four folds and PLS in one; this selected comparator gives MSE 1.0070. The band-paired ablation, which reuses paired-PCA hyperparameters rather than undergoing separate tuning, gives MSE 1.0649.
 
-\begin{table}[ht]
-\centering
-\caption{Planned held-out prediction report. Pending fields must be filled only from authorized cohort results via \texttt{build\_manuscript\_artifacts.py}. MSE, RMSE, and MAE use the confirmed LDL-C scale; comparison baselines are kept separate.}
-\label{tab:primary_results}
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X c c c c c c@{}}
-\toprule
-Procedure & MSE & Rel.\ red. & RMSE & MAE & Cal.\ int. & Cal.\ slope \\
-\midrule
-Covariate-only ridge & Pending & Pending & Pending & Pending & Pending & Pending \\
-Fixed 21-band + ridge & Pending & Pending & Pending & Pending & Pending & Pending \\
-Block-scaled PCA + ridge & Pending & Pending & Pending & Pending & Pending & Pending \\
-PLS ($C$ + spectra) & Pending & Pending & Pending & Pending & Pending & Pending \\
-Paired linear + ridge & Pending & Pending & Pending & Pending & Pending & Pending \\
-Band-paired ablation & Pending & Pending & Pending & Pending & Pending & Pending \\
-Inner-selected comparator & Pending & Pending & Pending & Pending & Pending & Pending \\
-\bottomrule
-\end{tabularx}
+\input{artifacts/tables/observed_primary.tex}
 
-\medskip
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X c c c@{}}
-\toprule
-Error difference (positive favors right model) & Estimate & Stud.-$t$ 95\% & Pct.\ 95\% \\
-\midrule
-Covariate-only minus paired linear & Pending & Pending & Pending \\
-Inner-selected comparator minus paired linear & Pending & Pending & Pending \\
-Covariate-only minus inner-selected comparator & Pending & Pending & Pending \\
-\bottomrule
-\end{tabularx}
+For the primary contrast (covariates minus paired), $\widehat\Delta=-0.0810$, the centered studentized range is $[-0.4944,0.0025]$, and the raw percentile range is $[-0.3278,0.0616]$. For selected comparator minus paired, the estimate is $-0.0439$, with studentized range $[-0.1557,0.1054]$ and percentile range $[-0.1969,0.2855]$. Covariates minus selected comparator is $-0.0371$, with studentized range $[-0.4125,0.0536]$ and percentile range $[-0.4082,0.0784]$. All three studentized ranges include zero; the failed primary calibration gate further restricts interpretation. These results support neither predictive improvement nor equivalence.
 
-\smallskip
-\raggedright Relative MSE reduction is reported against the covariate-only baseline. Differences use squared LDL-C units. Until cohort-grid validation calibration is complete, label bootstrap ranges as descriptive resampling dispersion. Other comparator differences remain descriptive under the specified comparison family.
-\end{table}
+All 2,000 bootstrap refits succeed without fallback. Resamples contain 48--68 distinct participants (mean 58.30; mean distinct paired count 55.72). Reconstructed bootstrap point estimates agree with nested-CV summaries within $4\times10^{-16}$. Endpoint Monte Carlo SEs for the primary low/high endpoints are 0.0505/0.0032, versus 0.0040/0.0045 for the comparator contrast. The primary upper endpoint is close to zero relative to its Monte Carlo uncertainty and should not be interpreted as a stable threshold decision. Calibration slopes are negative for covariates, fixed bands, PCA, paired, and selected comparator models; PLS gives 0.078. These descriptive slopes and intercepts do not establish useful prediction calibration.
 
-\subsection{Technical-repeat agreement, discriminability, and subspace stability}
+Paired settings differ across folds: retained PCA dimensions are 15, 5, 5, 15, and 5; paired directions are 2, 1, 2, 1, and 2; regularization spans $\lambda=0.001$--10 and downstream $\alpha=0.001$--10. No invalid candidates or dropped covariates are recorded. The disagreement-to-total trace ratio ranges from 0.438 to 0.598; the recorded systematic mean-shift share of disagreement is 0.006--0.018. These ratios describe the fitted representation rather than a biological variance decomposition (\Cref{tab:settings}).
+
+\subsection{Technical-repeat agreement and representation stability}
 \label{subsec:results_repeatability}
 
-Pending. Report fold-specific paired counts, full-prediction and spectral-contribution $\mathrm{ICC}(A,1)$ across \texttt{paired\_linear\_ridge}, \texttt{fixed\_band\_ridge}, \texttt{pca\_ridge}, \texttt{pls\_regression}, and \texttt{strongest\_comparator}, ANOVA mean squares, $\mathrm{SD}(s_i)$ and spectral variance share, signed differences, RMSD, discriminability, global and local retrieval (candidate sizes and chance levels), individual principal angles ($\theta_1, \theta_2, \theta_3$) for \texttt{paired\_linear\_ridge} and \texttt{pca\_ridge}, and canonical 1,802-channel fold spectral weight profiles. Sources are \path{baseline_repeatability_report.csv}, \path{subspace_principal_angles.csv}, and \path{fold_spectral_weights.csv} (\Cref{tab:repeatability_plan}). No repeatability estimate is supplied by engineering checks.
+Each fold has 17 or 18 paired test participants. Paired full-prediction ICCs range from 0.888 to 0.973, but spectral-contribution ICCs range from 0.509 to 0.861. Spectral contribution SD ranges from 0.0077 to 0.1761 and its stored variance share from 0.091 to 0.457. Fold 4 combines a full-prediction ICC of 0.943 with spectral ICC 0.509 and SD 0.0077: high agreement of nearly covariate-dominated predictions is not evidence of a useful spectral signal. Spectral ICC ranges for fixed bands, PCA, PLS, and the selected comparator are provided fold by fold in \Cref{tab:repeatability_plan}; no pooled ICC or superiority test is calculated.
 
-\begin{table}[ht]
+Paired multivariate discriminability ranges from 0.675 to 0.904 and global top-1 retrieval from 0.167 to 0.444, compared with chance 0.056--0.059. Local retrieval ranges from 0.250 to 0.583, with chance 0.112--0.113. These are within-fold representation summaries, not predictive accuracy for LDL-C; small candidate sets and unverified label order limit transportability claims (\Cref{tab:retrieval}).
+
+Paired subspaces vary strongly between folds. Maximum principal angles range from $3.11^\circ$ to $85.64^\circ$; only folds 2 and 4 are closely aligned. PCA's leading angle remains $0.30^\circ$--$0.75^\circ$, while maximum angles range from $16.76^\circ$ to $87.12^\circ$ across dimensions 5--15. Unequal-dimensional angles assess only shared dimensions. The 1,802-channel effective regression-weight profiles show fold-specific fitted coefficients, not validated molecular assignments or a stable biomarker signature (\Cref{tab:angles}, \Cref{fig:weights}).
+
+\begin{figure}[p]
 \centering
-\caption{Planned fold-level repeatability and subspace stability reporting schema (\texttt{baseline\_repeatability\_report.csv} and \texttt{subspace\_principal\_angles.csv}). Entries are pending authorized cohort evaluation.}
-\label{tab:repeatability_plan}
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X c c c c c@{}}
-\toprule
-Outer fold / fold pair & $n_{\text{pair}}$ & Full / Spec.\ ICC & $\mathrm{SD}(s)$ / RMSD & Strong.\ ICC & Discrim.\ / $\theta_1$--$\theta_3$ \\
-\midrule
-Outer folds 0--4 (per fold) & Pending & Pending & Pending & Pending & Pending \\
-Fold subspaces (paired vs PCA) & -- & -- & -- & -- & Pending \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\includegraphics[width=\textwidth]{artifacts/figures/fig_repeatability_icc_and_scale.png}
+\caption{Fold-specific technical-repeat agreement and spectral contribution scale from saved cohort outputs. Full predictions share participant covariates; spectral-only agreement is the relevant separate diagnostic. Each point refers to its own fitted model.}
+\label{fig:repeatability}
+\end{figure}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{artifacts/figures/fig_spectral_weights_profile.png}
+\caption{Effective spectral regression coefficients mapped to the common 1,802-channel grid. Fold variation and arbitrary supervised weighting preclude identifying a particle source from these profiles.}
+\label{fig:weights}
+\end{figure}
 
-\subsection{Sensitivity analyses and secondary laboratory anchors}
+\subsection{Sensitivity analyses, secondary endpoints, and anchors}
 \label{subsec:results_sensitivity}
 
-Pending. Report all locked covariate presets, subset modes, and three additional outer partitions without choosing the best result, together with $\mathrm{MSE}_C$, $\mathrm{MSE}_{\text{paired}}$, individual comparator MSEs, inner-selected comparator identity, and attenuation relative to the primary $\widehat{\Delta}$ (\Cref{tab:sensitivity_plan}). Secondary HDL-C, triglyceride, and platelet models repeat inner selection for their own targets on the primary population and outer membership; missing targets receive zero weight. Continuous anchor associations use 2,000 participant resamples, per-anchor covariate preprocessing, explicit \texttt{target\_role} labels distinguishing the primary supervised target from unseen secondary anchors, and per-fold partial-correlation summaries. These comparisons remain descriptive, with no categorical attribution or confirmatory secondary testing. Artifact mapping is maintained in the manuscript README.
+All five covariate presets and four subset settings retain negative covariate-minus-paired differences, ranging from $-0.1248$ without label trend to $-0.0112$ with pre-event risk factors. The paired-only ($N=88$), single-sample ($N=92$), and three-map-complete ($N=91$) differences are $-0.0775$, $-0.0949$, and $-0.0167$. The single-sample descriptive range excludes zero on the negative side ($[-0.4690,-0.0118]$); it is not a calibrated secondary inference. Subset differences alter both eligible participants and the prediction target, so their errors are not direct paired comparisons on one unchanged population. Selected-comparator differences range from $-0.0439$ to 0.0412, providing no consistent paired advantage (\Cref{tab:sensitivity_plan}).
 
-\begin{table}[ht]
+The three additional locked partitions yield primary differences of 0.0159, 0.0110, and $-0.0744$, versus $-0.0810$ for seed 42. Two signs reverse, but positive gains are small and the partitions are dependent. Comparator differences also change sign ($-0.0246$ to 0.0739). No favorable partition replaces the primary result (\Cref{tab:seeds}, \Cref{fig:sensitivity}).
+
+All secondary endpoints have 92 observed values. HDL-C and triglyceride paired models reduce MSE relative to covariates by 3.93\% and 4.86\%, respectively; the platelet model increases it by 5.98\%. The paired method improves descriptively on the selected comparator for HDL-C (difference 0.0044) and platelets (118.38 on the recorded squared count scale), but not triglycerides ($-0.0150$). These target-specific models repeat inner selection; the small lipid gains do not rescue the unsuccessful primary LDL-C comparison (\Cref{tab:secondary}).
+
+For the LDL-C-trained spectral contribution, adjusted Pearson correlations are $-0.194$ with LDL-C, $-0.184$ with HDL-C, 0.061 with triglycerides, and $-0.154$ with platelets. HDL-C alone has a descriptive resampling range excluding zero ($[-0.320,-0.039]$), with sign stability 0.992; its fold correlations nevertheless range from $-0.406$ to 0.224. All anchors change sign across folds. HDL-C Spearman correlation is $-0.262$, whereas the platelet rank correlation is only $-0.036$ (\Cref{tab:anchors}). No adjusted secondary testing or categorical attribution rule was applied; formula-linked lipids and clinical platelet counts cannot identify a Raman particle source.
+
+\begin{figure}[p]
 \centering
-\caption{Planned sensitivity, secondary-endpoint, and anchor-association reporting schema (\texttt{covariate\_and\_subset\_sensitivity.csv}, \texttt{outer\_partition\_seed\_sensitivity.csv}, \texttt{secondary\_endpoints\_summary.csv}, and \texttt{anchor\_associations\_continuous.csv}). Entries are pending authorized cohort evaluation.}
-\label{tab:sensitivity_plan}
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X l c c c@{}}
-\toprule
-Analysis family & Scope & $\mathrm{MSE}_C$ & $\widehat{\Delta}_{\text{pair}}$ / $r$ & Atten.\ / Med.\ $r$ \\
-\midrule
-Covariate presets (5) & Primary to risk factors & Pending & Pending & Pending \\
-Subset modes (4) & All eligible to 3-map & Pending & Pending & Pending \\
-Outer seeds (4) & 42 (prim.) + 101, 202, 303 & Pending & Pending & Pending \\
-Secondary endpoints (3) & HDL-C, TG, platelets & Pending & Pending & Pending \\
-Continuous anchors (2,000) & Primary vs unseen & -- & Pending & Pending \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\includegraphics[width=\textwidth]{artifacts/figures/fig_sensitivity_forest.png}
+\caption{All saved covariate, subset, and partition sensitivities. Resampling endpoints are descriptive because primary coverage validation did not meet every declared requirement. Points without intervals are partition estimates; they are not independent replications.}
+\label{fig:sensitivity}
+\end{figure}
 
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
-A positive point estimate alone does not support a predictive improvement claim. Such a claim requires adequate calibration and a primary interval excluding zero; an interval spanning zero is inconclusive, not evidence of equivalence or absence. A methodological advantage also requires evidence against the established comparator chosen in inner validation. Interpretation is bounded by the physical and clinical properties of the dataset (\texttt{limitations\_table.csv}):
+The completed evaluation does not establish incremental LDL-C prediction from paired Raman representations. The primary estimate favors covariates alone, the paired procedure does not outperform the inner-selected established comparator, and additional participant partitions change the effect sign. Spectral repeatability remains measurable, but neither agreement nor above-chance retrieval establishes clinically useful prediction. Two failed simulation coverage gates prevent calibrated primary uncertainty claims; passing comparator gates do not repair that failure or turn an interval spanning zero into evidence of equivalence. The simulations also show that shared preparation can support high repeatability with weaker biological recovery, and correlated sample errors can favor established methods. These are constraints on the method claim, not grounds to switch endpoints or select a favorable partition. Interpretation is bounded by the physical and clinical properties of the dataset (\texttt{limitations\_table.csv}):
 \begin{enumerate}
     \item \textbf{Retrospective adaptation:} Because earlier cohort explorations preceded this design, nested cross-validation controls internal selection bias but cannot eliminate prior researcher adaptation to the cohort.
     \item \textbf{Normalized spectral shape vs.\ particle concentration:} SNV and area normalization remove absolute intensity scale; predictions reflect relative spectral shape rather than lipoprotein mass or EV concentration.
@@ -391,6 +327,12 @@ The Jagiellonian University Ethical Committee approved the IBioStroke protocol (
 
 \subsection*{Funding}
 This work was supported by the Research Council of Finland (PREIN Flagship no.\ 368653) and the Academy of Finland flagship GeneCellNano (project no.\ 323669).
+
+\clearpage
+\appendix
+\section{Complete aggregate results}
+All tables below derive from the saved study outputs. Scenario performance and calibration targets are different quantities; targets average independent-test risk across fitted replicate models. Source fingerprints and aggregate reconstruction checks are recorded in \path{artifacts/results_audit.json}.
+\input{artifacts/tables/observed_supplement.tex}
 
 \bibliographystyle{elsarticle-num}
 \bibliography{references}
