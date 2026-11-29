@@ -30,16 +30,16 @@
     "ml_paper/artifacts/figures/signal_detection.pdf": "9fa4120673eb89b97b2de8ae13d0220d8576d1604ad97b7ad1556d92b2f7784c",
     "ml_paper/artifacts/figures/simulation_agreement.pdf": "62d13391a983d691f3b8f73d3302c4f6c0b4588373e39ccfa3a6f2a67fbe5469",
     "ml_paper/artifacts/figures/simulation_targets.pdf": "b21eea098aec17441bcc4f10e40821b9a6009b54b7de4d2e694945541b9fe28d",
-    "ml_paper/artifacts/figures/spectra_mean_ch.pdf": "a7d999a6771b48125294de5ec8407084d792b588dbd7cba15525e29fab09320a",
+    "ml_paper/artifacts/figures/spectra_mean_ch.pdf": "0939c1bdc66af2451c701ab6000f92eb05e359d8f6a8ca7de0705e6198324175",
     "ml_paper/artifacts/figures/spectra_mean_fp.pdf": "b3ca4370fa1df4b07c44a37d516691693ac5482cce8744ea89dab7069de0291b",
-    "ml_paper/artifacts/figures/spectra_sd_ch.pdf": "2a145bd54bc3205505dd1c67f89132fcdbe057ae3b4f70cfc356571d79d8d94d",
+    "ml_paper/artifacts/figures/spectra_sd_ch.pdf": "5476e64327f1f25df1f285767a373f2e367d638240b711aba24e0e15ff06f334",
     "ml_paper/artifacts/figures/spectra_sd_fp.pdf": "bf6529de2a6c5c93cb8651327777830ff99229d5bbbfa70b319cc63a7ec533c1",
-    "ml_paper/artifacts/figures/spectra_tertile_ch.pdf": "b6d72c63766ee2637e7445dc4e1e66ca1bea184316c4c309269051c6c08ddc1e",
+    "ml_paper/artifacts/figures/spectra_tertile_ch.pdf": "bb26b5a70ebbf571372f09b515693bb0813c4039605875bccf1d9c29056943a9",
     "ml_paper/artifacts/figures/spectra_tertile_fp.pdf": "3775c0722325f96d0e3f139c3cad510455b3bfff8eaf1569e4bc544ba7ffb6b9",
-    "ml_paper/artifacts/figures/weights_ch.pdf": "1bba4eea26f428c6c9dee7b2e6b710f119198f7a84d8e4298e0fee0da4732923",
+    "ml_paper/artifacts/figures/weights_ch.pdf": "629c1b13ec7e8343835621be9ae03e1e59d33afa995edaba2c30d13356d92793",
     "ml_paper/artifacts/figures/weights_fingerprint.pdf": "532d6e56e77198e66ce5323f03379a052efd32ecc0d026a0fd9af9a1208aec8e",
     "ml_paper/artifacts/figures/workflow.pdf": "55784f22d901e2a61c03e5756b5b374fa463c69ce769f4d2e01a16ea01f97a8d"
   },
-  "renderer_sha256": "420ab2b6a5373ec2f8b55fc55f9bd6c6da278a3cd14a75dd1a0ce69f55a97360",
+  "renderer_sha256": "e4fc6db089501e096dfc0b86ad74a7dc8e32b1150494bf96a35f8b05703dd249",
   "source": "Saved aggregate summaries; no model refitting"
 }

@@ -203,7 +203,7 @@ def spectral_figures(summary: pd.DataFrame, loadings: pd.DataFrame, outputs: dic
         s = summary[summary.block.astype(str).eq(block)].sort_values("wavenumber_cm1")
         x = s.wavenumber_cm1.to_numpy(dtype=float)
         is_fp = block == "1300"
-        ylabel_int = "SNV intensity" if is_fp else "Area-normalized intensity (×10$^{3}$)"
+        ylabel_int = "SNV intensity" if is_fp else "Area-normalized intensity (×10$^{-3}$)"
         scale = 1.0 if is_fp else 1e3
 
         # Mean participant spectrum with interquartile band.
@@ -220,7 +220,7 @@ def spectral_figures(summary: pd.DataFrame, loadings: pd.DataFrame, outputs: dic
         fig, ax = plt.subplots(figsize=size, layout="constrained")
         ax.plot(x, scale * s.between_participant_sd, color=BLUE, lw=1.0, label="Between-participant SD")
         ax.plot(x, scale * s.within_participant_sd, color=RED, lw=1.0, label="A/B disagreement SD")
-        ax.set(xlabel="Raman shift (cm$^{-1}$)", ylabel="SD" + ("" if is_fp else " (×10$^{3}$)"),
+        ax.set(xlabel="Raman shift (cm$^{-1}$)", ylabel="SD" + ("" if is_fp else " (×10$^{-3}$)"),
                xlim=(x.min(), x.max()), ylim=(0, None))
         ax2 = ax.twinx()
         ax2.plot(x, s.sd_ratio, color=GRAY, lw=0.8, ls="--", label="Ratio (right axis)")
@@ -240,7 +240,7 @@ def spectral_figures(summary: pd.DataFrame, loadings: pd.DataFrame, outputs: dic
         ax.axhline(0, color=GRAY, lw=0.6)
         ax.plot(x, scale * s.tertile_3_minus_1, color=PURPLE, lw=1.0)
         ax.set(xlabel="Raman shift (cm$^{-1}$)", xlim=(x.min(), x.max()),
-               ylabel="Difference" + ("" if is_fp else " (×10$^{3}$)"))
+               ylabel="Difference" + ("" if is_fp else " (×10$^{-3}$)"))
         save(fig, f"spectra_tertile_{tag}", outputs)
 
         # First paired direction in each fold.
@@ -463,8 +463,9 @@ def sensitivity(sens: pd.DataFrame, partitions: pd.DataFrame, outputs: dict[str,
 
 
 def weights(frame: pd.DataFrame, outputs: dict[str, str]) -> None:
-    scale = 1e3  # coefficients are of order 1e-3; rescale for readable ticks
     for block, name in [(1300, "weights_fingerprint"), (2850, "weights_ch")]:
+        scale = 1e3 if block == 1300 else 1.0
+        ylabel = "Coefficient (×10$^{-3}$)" if block == 1300 else "Coefficient"
         rows = frame[frame.block.astype(str).eq(str(block))].sort_values("wavenumber_cm1")
         if rows.empty:
             raise ValueError(f"Missing spectral block {block}")
@@ -475,7 +476,7 @@ def weights(frame: pd.DataFrame, outputs: dict[str, str]) -> None:
                         label="±1 SD across folds")
         ax.plot(x, scale * mean, color=RED, lw=1.0, label="Mean across folds")
         ax.axhline(0, color=GRAY, lw=0.5)
-        ax.set(xlabel="Raman shift (cm$^{-1}$)", ylabel="Coefficient (×10$^{-3}$)", xlim=(x.min(), x.max()))
+        ax.set(xlabel="Raman shift (cm$^{-1}$)", ylabel=ylabel, xlim=(x.min(), x.max()))
         if block == 1300:
             legend_above(ax, 4)
         save(fig, name, outputs)
