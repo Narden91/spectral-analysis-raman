@@ -23,7 +23,7 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-OUT = Path(__file__).resolve().parent / "figures"
+OUT = Path(__file__).resolve().parents[1] / "figures"
 RESULTS = ROOT / "Results_manuscript_ml"
 BLUE, RED, GRAY, TEAL, GOLD, PURPLE = "#0F4D92", "#B64342", "#767676", "#42949E", "#C9922E", "#7A4E9A"
 LIGHT = "#D9D9D9"
@@ -528,7 +528,7 @@ def main() -> None:
     )
     weights(read_csv("cohort_primary_bootstrap/fold_spectral_weights.csv", inputs), outputs)
     write_json_atomic(
-        OUT.parent / "figure_manifest.json",
+        Path(__file__).resolve().parent / "figure_manifest.json",
         {
             "source": "Saved aggregate summaries; no model refitting",
             "input_sha256": inputs,

@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 OUT = Path(__file__).resolve().parent
+PAPER = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "Results_manuscript_ml"
 PRIMARY = RESULTS / "cohort_primary_bootstrap"
 SENS = RESULTS / "cohort_sensitivity"
@@ -36,7 +37,10 @@ def fmt(value):
         if 0 < abs(value) < 0.001:
             mantissa, exponent = f"{value:.1e}".split("e")
             return rf"${mantissa}\times10^{{{int(exponent)}}}$"
-        return f"{value:.3f}"
+        rendered = f"{value:.3f}"
+        if rendered == "-0.000":
+            return "0.000"
+        return f"${rendered}$" if rendered.startswith("-") else rendered
     return esc(value)
 
 
@@ -59,13 +63,31 @@ SETTING_NAMES = {
 }
 
 
+def float_table(title, label, headers, rows, widths=None):
+    spec = "@{}" + (widths or ("l" + "r" * (len(headers) - 1))) + "@{}"
+    lines = [
+        r"\begin{table}[!htb]",
+        r"\centering",
+        r"\caption{" + title + "}",
+        r"\label{" + label + "}",
+        r"\small",
+        r"\begin{tabular}{" + spec + "}",
+        r"\toprule",
+        " & ".join(headers) + r" \\",
+        r"\midrule",
+    ]
+    lines += [" & ".join(fmt(v) for v in row) + r" \\" for row in rows]
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    return "\n".join(lines)
+
+
 def longtable(title, label, headers, rows, widths=None):
-    spec = widths or ("l" + "r" * (len(headers) - 1))
+    spec = "@{}" + (widths or ("l" + "r" * (len(headers) - 1))) + "@{}"
     # Keep the caption, header, and first rows together; longtable breaks the rest across pages.
-    required_height = min(160, 95 + 10 * len(rows))
+    required_height = min(220, 130 + 13 * len(rows))
     lines = [
         rf"\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<{required_height}pt\newpage\fi",
-        r"\begingroup\scriptsize\setlength{\tabcolsep}{3pt}",
+        r"\begingroup\small",
         r"\begin{longtable}{" + spec + "}",
         r"\caption{" + title + r"}\label{" + label + r"}\\",
         r"\toprule",
@@ -76,8 +98,23 @@ def longtable(title, label, headers, rows, widths=None):
         r"\midrule\endhead",
     ]
     lines += [" & ".join(fmt(v) for v in row) + r" \\" for row in rows]
-    lines += [r"\bottomrule", r"\end{longtable}\endgroup", ""]
+    lines += [r"\bottomrule", r"\end{longtable}\endgroup"]
     return "\n".join(lines)
+
+
+def replace_inline_table(tex_source, label, replacement):
+    esc_label = re.escape(label)
+    patterns = [
+        rf"\\par\\ifdim[^\n]*\n\\begingroup[^\n]*\n\\begin\{{longtable\}}.*?"
+        rf"\\label\{{{esc_label}\}}.*?\\end\{{longtable\}}\\endgroup",
+        rf"\\begin\{{table\}}\[!htb\](?:(?!\\begin\{{table\}}).)*?"
+        rf"\\label\{{{esc_label}\}}.*?\\end\{{table\}}",
+    ]
+    for pat in patterns:
+        updated, count = re.subn(pat, lambda _m: replacement, tex_source, count=1, flags=re.DOTALL)
+        if count == 1:
+            return updated
+    raise ValueError(f"Could not find inline table {label!r} to update")
 
 
 def main():
@@ -254,7 +291,7 @@ def main():
         longtable(
             "Simulated scenario performance at each sample size. Recovery, $R^2$ of the known simulated factor.",
             "tab:synthetic_scenarios",
-            ["ID", "$N$", "$\\Delta_P$", "$\\Delta_C$", "Spec. ICC", "Recovery $R^2$"],
+            ["ID", "$N$", "$\\Delta_P$", "$\\Delta_C$", r"Spec.\ ICC", "Recovery $R^2$"],
             [
                 (
                     ids[r.scenario],
@@ -295,10 +332,10 @@ def main():
         "strongest_comparator": "Selected comparator",
         "band_paired_ridge": "Band-paired",
     }
-    primary = longtable(
-        "Held-out LDL-C prediction. Rel. red., relative MSE reduction versus covariates.",
+    primary = float_table(
+        r"Held-out LDL-C prediction. Rel.\ red., relative MSE reduction versus covariates; Cal.\ int., calibration intercept.",
         "tab:primary_prediction",
-        ["Procedure", "MSE", "Rel. red.", "RMSE", "MAE", "Cal. int.", "Slope"],
+        ["Procedure", "MSE", r"Rel.\ red.", "RMSE", "MAE", r"Cal.\ int.", "Slope"],
         [
             (
                 models[r.model],
@@ -312,7 +349,10 @@ def main():
             for r in comp[comp.baseline_model == "covariate_ridge"].itertuples()
         ],
     )
-    write_text_atomic(OUT / "tables/observed_primary.tex", primary)
+    main_tex_path = PAPER / "main.tex"
+    if main_tex_path.is_file():
+        main_tex = main_tex_path.read_text(encoding="utf-8")
+        write_text_atomic(main_tex_path, replace_inline_table(main_tex, "tab:primary_prediction", primary))
     prefixes = [
         ("paired", "Paired"),
         ("fixed_band", "Bands"),
@@ -324,7 +364,7 @@ def main():
         longtable(
             "Single-sample agreement and spectral scale per fold and procedure. Share, spectral-to-prediction variance ratio.",
             "tab:repeatability_plan",
-            ["Fold", "Model", "$n_P$", "Full ICC", "Spec. ICC", "SD($s$)", "Share", "RMSD"],
+            ["Fold", "Model", "$n_P$", "Full ICC", r"Spec.\ ICC", "SD($s$)", "Share", "RMSD"],
             [
                 (
                     int(r.outer_fold),
@@ -433,7 +473,7 @@ def main():
         longtable(
             "Secondary endpoints, each with its own inner selection.",
             "tab:secondary",
-            ["Endpoint", "MSE cov.", "MSE paired", "Rel. red.", "RMSE", "$\\Delta_C$"],
+            ["Endpoint", "MSE cov.", "MSE paired", r"Rel.\ red.", "RMSE", "$\\Delta_C$"],
             [
                 (
                     ENDPOINT_NAMES[r.endpoint],
@@ -540,12 +580,13 @@ def main():
             "p{0.36\\textwidth}rrrrr",
         )
     )
-    write_text_atomic(OUT / "tables/observed_supplement.tex", "\n".join(tables))
-    # One file per table so the supplement can group tables under explanatory text.
-    (OUT / "tables" / "supp").mkdir(parents=True, exist_ok=True)
-    for table in tables:
-        label = re.search(r"\\label\{tab:([^}]+)\}", table).group(1)
-        write_text_atomic(OUT / "tables" / "supp" / f"{label}.tex", table)
+    supp_tex_path = PAPER / "supplementary.tex"
+    if supp_tex_path.is_file():
+        supp_tex = supp_tex_path.read_text(encoding="utf-8")
+        for table in tables:
+            label = "tab:" + re.search(r"\\label\{tab:([^}]+)\}", table).group(1)
+            supp_tex = replace_inline_table(supp_tex, label, table)
+        write_text_atomic(supp_tex_path, supp_tex)
     audit = {
         "review_date": "2026-11-28",
         "source": "Saved study outputs; no model refitting",

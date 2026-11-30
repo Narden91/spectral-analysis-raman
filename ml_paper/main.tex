@@ -1,3 +1,4 @@
+\RequirePackage{fix-cm}
 \documentclass[preprint,12pt]{elsarticle}
 
 \usepackage{amssymb}
@@ -14,7 +15,6 @@
 \usepackage{siunitx}
 \usepackage{xcolor}
 \usepackage{graphicx}
-\usepackage{longtable}
 
 \emergencystretch=2em
 % Let floats share pages with text instead of forming float-only pages.
@@ -25,7 +25,7 @@
 \setcounter{topnumber}{2}
 \setcounter{bottomnumber}{2}
 \setcounter{totalnumber}{4}
-\graphicspath{{artifacts/figures/}}
+\graphicspath{{figures/}}
 
 \journal{Research manuscript}
 
@@ -377,7 +377,25 @@ The paired settings adapted to each training set. Retained PCA dimensions were 1
 
 For the primary endpoint, LDL-C, adding the paired representation did not reduce error (\Cref{fig:prediction}). MSE was 1.0509 (RMSE 1.0252; MAE 0.8290), against 0.9699 for covariates alone, an 8.35\% increase. The difference $\widehat\Delta=-0.0810$ had a centered studentized bootstrap range of $[-0.4944,0.0025]$ and a percentile range of $[-0.3278,0.0616]$. Among established procedures, fixed bands had the lowest MSE (0.9452, a 2.55\% reduction), followed by PCA (0.9629) and PLS (1.0027). Inner validation selected PCA in four folds and PLS in one, giving a selected-comparator MSE of 1.0070. The selected-comparator-minus-paired difference was $-0.0439$ (studentized bootstrap range $[-0.1557,0.1054]$), and covariates minus selected comparator was $-0.0371$ ($[-0.4125,0.0536]$). All three ranges included zero. The band-paired ablation gave MSE 1.0649 (\Cref{tab:primary_prediction}). Calibration slopes were negative for covariates alone ($-0.206$), fixed bands ($-4.510$), PCA ($-1.828$), and paired models ($-0.494$) and near zero for PLS (0.078), so the small MSE differences did not reflect useful ranking of participants by LDL-C.
 
-\input{artifacts/tables/observed_primary.tex}
+\begin{table}[!htb]
+\centering
+\caption{Held-out LDL-C prediction. Rel.\ red., relative MSE reduction versus covariates; Cal.\ int., calibration intercept.}
+\label{tab:primary_prediction}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Procedure & MSE & Rel.\ red. & RMSE & MAE & Cal.\ int. & Slope \\
+\midrule
+Covariates & 0.970 & 0.000 & 0.985 & 0.800 & 3.113 & $-0.206$ \\
+Fixed bands & 0.945 & 0.025 & 0.972 & 0.800 & 14.217 & $-4.510$ \\
+PCA & 0.963 & 0.007 & 0.981 & 0.802 & 7.299 & $-1.828$ \\
+PLS & 1.003 & $-0.034$ & 1.001 & 0.800 & 2.376 & 0.078 \\
+Paired & 1.051 & $-0.084$ & 1.025 & 0.829 & 3.845 & $-0.494$ \\
+Selected comparator & 1.007 & $-0.038$ & 1.004 & 0.812 & 4.883 & $-0.894$ \\
+Band-paired & 1.065 & $-0.098$ & 1.032 & 0.828 & 4.275 & $-0.657$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 In secondary, descriptive endpoints, paired models reduced held-out error for HDL-C and triglycerides (\Cref{fig:secondary}). Relative to covariates alone, MSE fell by 3.93\% for HDL-C and by 4.86\% for triglycerides. Fixed bands gave larger reductions for both endpoints (7.88\% and 9.52\%), as did PLS for triglycerides (9.49\%). Against the selected comparator, the paired difference was 0.0044 for HDL-C and $-0.0150$ for triglycerides. For platelets, MSE rose by 5.98\% (\Cref{tab:secondary}).
 
@@ -489,6 +507,9 @@ Aggregate results underlying every figure and table are reported in the Suppleme
 
 \subsection*{Funding}
 This work was supported by the Research Council of Finland (PREIN Flagship no.\ 368653) and the Academy of Finland flagship GeneCellNano (project no.\ 323669).
+
+\subsection*{Acknowledgments}
+The authors wish to acknowledge CSC -- IT Center for Science, Finland, for computational resources on the Roihu supercomputer.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{references}
