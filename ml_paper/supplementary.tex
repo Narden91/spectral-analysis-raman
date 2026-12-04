@@ -10,6 +10,8 @@
 \usepackage{siunitx}
 \usepackage{graphicx}
 \usepackage{longtable}
+\usepackage[T1,OT1]{fontenc}
+\usepackage{xcolor}
 \usepackage{xr-hyper}
 \externaldocument{main}[main.pdf]
 \usepackage[pdftitle={Supplementary Material: Paired Raman representations of plasma EV-enriched fractions}]{hyperref}
@@ -29,30 +31,31 @@
 
 \title{Supplementary Material\\[0.4em]
 \large Paired technical-repeat Raman representations of plasma extracellular-vesicle-enriched fractions for circulating lipid prediction in ischemic stroke}
-\author{Emanuele Nardone, Nikita Belko, Tarja Malm, Polina Kuzhir}
+\author{Emanuele Nardone, Nikita Belko, \textcolor{red}{Olga Neustroeva,}\\
+\textcolor{red}{\fontencoding{T1}\selectfont Agnieszka Słowik,} Tarja Malm, Polina Kuzhir}
 \date{}
 
 \begin{document}
 
 \maketitle
 
-This document accompanies the main manuscript. Figures and tables are numbered with the prefix S; references without the prefix point to the main manuscript.
+\textcolor{red}{Figure and table numbers with the prefix S refer to this supplement. Numbers without the prefix refer to the main manuscript.}
 
 \section{Supplementary figures}
 \label{sec:supplementary_figures}
 
 \subsection{Participant discriminability}
-Bridgeford discriminability of the paired representation ranged from 0.675 to 0.904 across outer test folds (\Cref{fig:discrim}). The highest value among all procedures and folds belonged to the paired representation in fold 0. Fixed bands ranged from 0.705 to 0.833, PCA from 0.692 to 0.808, and PLS from 0.650 to 0.686.
+\textcolor{red}{Bridgeford discriminability for the paired representation ranged from 0.675 to 0.904 across outer test folds (\Cref{fig:discrim}). The paired representation in fold 0 had the highest discriminability across procedures and folds. The ranges were 0.705 to 0.833 for fixed bands, 0.692 to 0.808 for PCA, and 0.650 to 0.686 for PLS.}
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.62\textwidth]{discriminability_methods.pdf}
-\caption{Bridgeford discriminability per outer test fold. Higher values mean that the two samples of a participant lie closer to each other than to other participants.}
+\caption{\textcolor{red}{Bridgeford discriminability by outer test fold. Higher values indicate that samples from the same participant were more often closer to each other than to samples from other participants.}}
 \label{fig:discrim}
 \end{figure}
 
 \subsection{Effective spectral coefficients}
-Averaged across folds, the largest fingerprint coefficients of the paired LDL-C model fell in the 1657, 851, 1721, and 980~\si{\per\centi\metre} windows, and the largest C--H coefficients in the 2890~\si{\per\centi\metre} window (\Cref{fig:weights}). The fold-to-fold spread is wide, in line with the variation of the paired subspaces between training sets (\Cref{tab:angles}).
+\textcolor{red}{The paired LDL-C model had its largest fold-averaged coefficients in the 1657, 851, 1721, and 980~\si{\per\centi\metre} windows of the fingerprint block and in the 2890~\si{\per\centi\metre} window of the C--H block (\Cref{fig:weights}). The coefficients varied widely across folds, as did the paired subspaces across training sets (\Cref{tab:angles}).}
 
 \begin{figure}[!htb]
 \centering
@@ -68,26 +71,26 @@ Averaged across folds, the largest fingerprint coefficients of the paired LDL-C 
 \caption{C--H stretching block}
 \label{fig:weights_ch}
 \end{subfigure}
-\caption{Effective paired-model LDL-C coefficients, mean $\pm1$ SD across the five outer folds. Windows as in \Cref{tab:raman_bands}; magnitudes are not comparable between blocks.}
+\caption{\textcolor{red}{Mean effective spectral coefficients for the paired LDL-C model, with $\pm1$ standard deviation across the five outer folds. Shading marks the windows in \Cref{tab:raman_bands}. Compare coefficient magnitudes within each spectral block.}}
 \label{fig:weights}
 \end{figure}
 
 \subsection{Sensitivity analyses}
-Across five covariate settings and four sample subsets, covariates minus paired ranged from $-0.1248$ to $-0.0112$, and selected comparator minus paired from $-0.0439$ to 0.0412 (\Cref{fig:sensitivity}, \Cref{tab:sensitivity_plan}). The three additional participant partitions gave covariates-minus-paired differences of 0.0159, 0.0110, and $-0.0744$ (\Cref{tab:seeds}).
+\textcolor{red}{Across five covariate settings and four sample subsets, the MSE difference for covariates alone minus the paired model ranged from $-0.1248$ to $-0.0112$. The difference for the selected comparator minus the paired model ranged from $-0.0439$ to 0.0412 (\Cref{fig:sensitivity}, \Cref{tab:sensitivity_plan}). For the three additional participant partitions, the covariates-minus-paired differences were 0.0159, 0.0110, and $-0.0744$ (\Cref{tab:seeds}).}
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{sensitivity.pdf}
-\caption{LDL-C sensitivity analyses with bootstrap ranges (participants in parentheses); the three additional partitions (right) have point estimates only. Positive differences favor the paired procedure.}
+\caption{\textcolor{red}{LDL-C prediction sensitivity analyses. Parentheses give participant counts. Bootstrap intervals accompany the covariate and sample subset comparisons. The three additional partitions (right) show point estimates only. Positive MSE differences favor the paired model.}}
 \label{fig:sensitivity}
 \end{figure}
 
 \section{Complete aggregate results}
 \label{sec:supplement}
-All tables below derive from the study results. Scenario performance and simulation targets are different quantities; targets average independent-test risk across fitted replicate models.
+\textcolor{red}{A simulation target averages the difference in prediction error across models fitted to repeated training sets and evaluated on an independent test cohort. Scenario performance summarizes the results for each simulation setting.}
 
 \subsection{Simulation validation}
-The simulation suite comprised 17 scenarios (\Cref{tab:scenario_key}). Primary coverage ranged from 0.935 to 0.998 and comparator coverage from 0.960 to 0.996, and no dataset interval failed (\Cref{tab:simulation_calibration,tab:calibration_diagnostics,tab:comparator_diagnostics}). \Cref{tab:target_se_primary,tab:target_se_comparator} separate training and test-cohort uncertainty of the simulation targets. \Cref{tab:synthetic_scenarios} reports scenario performance at each sample size, and detection across the five simulated signal strengths rose from 0.000 at strength 0 to 0.997 at strength 0.5 (\Cref{tab:mde}).
+\textcolor{red}{Across 17 simulation scenarios (\Cref{tab:scenario_key}), coverage ranged from 0.935 to 0.998 for the primary contrast and from 0.960 to 0.996 for the comparator contrast. Every dataset yielded an interval (\Cref{tab:simulation_calibration,tab:calibration_diagnostics,tab:comparator_diagnostics}). \Cref{tab:target_se_primary,tab:target_se_comparator} distinguish uncertainty due to training from uncertainty due to the test cohort. \Cref{tab:synthetic_scenarios} reports performance by sample size. On a separate five-level signal grid, detection rose from 0.000 at strength 0 to 0.997 at strength 0.5 (\Cref{tab:mde}).}
 
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
 \begingroup\small
@@ -182,7 +185,7 @@ S17 & 0.711 & 0.008 & $-0.018$ & 0.802 & 0.987 & 1.000 \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}lrrrrrr@{}}
-\caption{Comparator targets and interval diagnostics; positive targets favor the paired procedure.}\label{tab:comparator_diagnostics}\\
+\caption{\textcolor{red}{Comparator contrast targets and interval diagnostics. Positive targets favor the paired model.}}\label{tab:comparator_diagnostics}\\
 \toprule
 ID & Target & SE & Bias & Width & Sensitivity & Detect \\
 \midrule\endfirsthead
@@ -212,7 +215,7 @@ S17 & 0.080 & 0.001 & $-0.003$ & 0.264 & 0.983 & 0.253 \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}lrrrrr@{}}
-\caption{Separated target standard errors and tail noncoverage rates for the primary contrast. Training SE is conditional on the shared test cohort; total SE uses the crossed variance estimator.}\label{tab:target_se_primary}\\
+\caption{\textcolor{red}{Target standard errors and tail noncoverage rates for the primary contrast. The training standard error conditions on the shared test cohort. The total standard error uses the crossed variance estimator.}}\label{tab:target_se_primary}\\
 \toprule
 ID & Training SE & Test SE & Total SE & Lower miss & Upper miss \\
 \midrule\endfirsthead
@@ -242,7 +245,7 @@ S17 & 0.001 & 0.008 & 0.008 & 0.007 & 0.003 \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}lrrrrr@{}}
-\caption{Separated target standard errors and tail noncoverage rates for the comparator contrast. Training SE is conditional on the shared test cohort; total SE uses the crossed variance estimator.}\label{tab:target_se_comparator}\\
+\caption{\textcolor{red}{Target standard errors and tail noncoverage rates for the comparator contrast. The training standard error conditions on the shared test cohort. The total standard error uses the crossed variance estimator.}}\label{tab:target_se_comparator}\\
 \toprule
 ID & Training SE & Test SE & Total SE & Lower miss & Upper miss \\
 \midrule\endfirsthead
@@ -272,7 +275,7 @@ S17 & 0.001 & $6.3\times10^{-4}$ & 0.001 & 0.005 & 0.010 \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}lrrrrr@{}}
-\caption{Simulated scenario performance at each sample size. Recovery, $R^2$ of the known simulated factor.}\label{tab:synthetic_scenarios}\\
+\caption{\textcolor{red}{Performance by simulation scenario and sample size. Recovery is the $R^2$ for the known simulated factor.}}\label{tab:synthetic_scenarios}\\
 \toprule
 ID & $N$ & $\Delta_P$ & $\Delta_C$ & Spec.\ ICC & Recovery $R^2$ \\
 \midrule\endfirsthead
@@ -352,7 +355,7 @@ Signal & Target P & Detect P & Cover P & Target C & Detect C \\
 \end{longtable}\endgroup
 
 \subsection{Technical-repeat agreement and representation}
-Paired spectral-contribution ICCs ranged from 0.509 to 0.861 and full-prediction ICCs from 0.888 to 0.973 (\Cref{tab:repeatability_plan}); \Cref{tab:agreement_anova} gives the underlying mean squares. Global top-1 retrieval reached 0.167--0.444 against chance of 0.056--0.059 (\Cref{tab:retrieval}). The paired subspaces of folds 2 and 4 were closely aligned, with a maximum principal angle of $3.11^\circ$ (\Cref{tab:angles}), and \Cref{tab:settings} lists the selected paired settings per fold.
+\textcolor{red}{The paired spectral contribution had ICCs of 0.509 to 0.861 across outer test folds. Full-prediction ICCs ranged from 0.888 to 0.973 (\Cref{tab:repeatability_plan}). \Cref{tab:agreement_anova} gives the underlying mean squares. Global top-1 retrieval was 0.167--0.444, with chance rates of 0.056--0.059 (\Cref{tab:retrieval}). The paired subspaces in folds 2 and 4 had a maximum principal angle of $3.11^\circ$ (\Cref{tab:angles}). \Cref{tab:settings} lists the paired settings selected in each fold.}
 
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
 \begingroup\small
@@ -458,7 +461,7 @@ Fold & Model & Part & Mean diff. & MS participant & MS position & MS error \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}lrrrrrr@{}}
-\caption{Discriminability and bidirectional retrieval per test fold (17 or 18 global candidates; local window of five label ranks).}\label{tab:retrieval}\\
+\caption{\textcolor{red}{Discriminability and bidirectional retrieval by outer test fold. The global search used 17 or 18 candidates. The local search covered up to five sample-label ranks on either side.}}\label{tab:retrieval}\\
 \toprule
 Fold & Model & Discrim. & Top-1 & Chance & Local & Local chance \\
 \midrule\endfirsthead
@@ -491,7 +494,7 @@ Fold & Model & Discrim. & Top-1 & Chance & Local & Local chance \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}lrrrrrr@{}}
-\caption{Principal angles (degrees) between fold subspaces; the maximum covers all shared dimensions.}\label{tab:angles}\\
+\caption{\textcolor{red}{Principal angles between fold subspaces, in degrees. The maximum uses all shared dimensions.}}\label{tab:angles}\\
 \toprule
 Model & Folds & Dims & $\theta_1$ & $\theta_2$ & $\theta_3$ & Maximum \\
 \midrule\endfirsthead
@@ -524,7 +527,7 @@ PCA & 3/4 & 10/15 & 0.454 & 0.723 & 4.444 & 51.682 \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<195pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}lrrrrrr@{}}
-\caption{Selected paired settings and disagreement diagnostics per fold.}\label{tab:settings}\\
+\caption{\textcolor{red}{Paired model settings selected in each fold and measures of technical disagreement.}}\label{tab:settings}\\
 \toprule
 Fold & $k$ & $\lambda$ & $r$ & $\alpha$ & $\mathrm{tr}W/\mathrm{tr}T$ & Shift share \\
 \midrule\endfirsthead
@@ -539,8 +542,8 @@ Fold & $k$ & $\lambda$ & $r$ & $\alpha$ & $\mathrm{tr}W/\mathrm{tr}T$ & Shift sh
 \bottomrule
 \end{longtable}\endgroup
 
-\subsection{Model selection, sensitivity, and secondary endpoints}
-Inner validation selected PCA in four folds and PLS in one (\Cref{tab:inner_selection}). Covariate and subset sensitivities, their model errors, and the additional participant partitions appear in \Cref{tab:sensitivity_plan,tab:sensitivity_errors,tab:seeds}. Relative to covariates alone, paired models reduced MSE by 3.93\% for HDL-C and by 4.86\% for triglycerides (\Cref{tab:secondary}), and the LDL-C-trained spectral contribution was associated with HDL-C after adjustment (partial $r=-0.184$; \Cref{tab:anchors}).
+\subsection[Model selection, sensitivity analyses, and secondary outcomes]{\textcolor{red}{Model selection, sensitivity analyses, and secondary outcomes}}
+\textcolor{red}{Inner validation selected PCA in four folds and PLS in one (\Cref{tab:inner_selection}). \Cref{tab:sensitivity_plan,tab:sensitivity_errors,tab:seeds} report the MSE differences and model errors for alternate covariates, sample subsets, and participant partitions. Adding paired scores to covariates reduced MSE by 3.93\% for HDL-C and 4.86\% for triglycerides (\Cref{tab:secondary}). The LDL-C-trained spectral contribution was associated with HDL-C after adjustment (partial $r=-0.184$, \Cref{tab:anchors}).}
 
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<195pt\newpage\fi
 \begingroup\small
@@ -563,7 +566,7 @@ Fold & Selected & Cov. & Bands & PCA & PLS & Paired \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}p{0.36\textwidth}rrrrr@{}}
-\caption{Covariate and subset sensitivities. P, covariates minus paired; C, selected comparator minus paired; ranges, studentized bootstrap.}\label{tab:sensitivity_plan}\\
+\caption{\textcolor{red}{MSE differences for alternate covariate settings and sample subsets. P compares covariates alone with the paired model. C compares the selected comparator with the paired model. Both subtract the paired model MSE. Intervals use the studentized bootstrap.}}\label{tab:sensitivity_plan}\\
 \toprule
 Setting & $N$ & $\Delta_P$ & P low & P high & $\Delta_C$ \\
 \midrule\endfirsthead
@@ -607,7 +610,7 @@ Three-map-complete samples & 0.916 & 0.933 & 0.925 & 0.918 & 0.946 \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<182pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}lrrrr@{}}
-\caption{Participant-partition results; partition 42 is primary.}\label{tab:seeds}\\
+\caption{\textcolor{red}{Held-out LDL-C results by participant partition. Partition 42 is primary.}}\label{tab:seeds}\\
 \toprule
 Partition & MSE cov. & MSE paired & $\Delta_P$ & $\Delta_C$ \\
 \midrule\endfirsthead
@@ -624,7 +627,7 @@ Partition & MSE cov. & MSE paired & $\Delta_P$ & $\Delta_C$ \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<169pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}lrrrrr@{}}
-\caption{Secondary endpoints, each with its own inner selection.}\label{tab:secondary}\\
+\caption{\textcolor{red}{Prediction of secondary outcomes. Each outcome used separate inner model selection.}}\label{tab:secondary}\\
 \toprule
 Endpoint & MSE cov. & MSE paired & Rel.\ red. & RMSE & $\Delta_C$ \\
 \midrule\endfirsthead
