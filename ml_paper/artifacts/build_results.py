@@ -55,7 +55,7 @@ SETTING_NAMES = {
     "no_label_trend": "No label trend",
     "quadratic_label_trend": "Quadratic label trend",
     "quadratic_age_and_label": "Quadratic age and label",
-    "pre_event_risk_factors": "Pre-event risk factors",
+    "pre_event_risk_factors": "Pre-stroke risk factors",
     "all_eligible": "All eligible samples",
     "paired_only": "Paired participants only",
     "single_sample": "One sample per participant",
@@ -251,9 +251,9 @@ def main():
     )
     tables.append(
         longtable(
-            "Primary-contrast targets and interval diagnostics. Sensitivity is the minimum coverage across the target uncertainty range.",
+            "Primary-contrast targets and interval diagnostics. Min. coverage is the minimum coverage across the target uncertainty range.",
             "tab:calibration_diagnostics",
-            ["ID", "Target", "SE", "Bias", "Width", "Sensitivity", "Detect"],
+            ["ID", "Target", "SE", "Bias", "Width", "Min. coverage", "Detect"],
             [
                 (
                     ids[r.scenario],
@@ -270,9 +270,9 @@ def main():
     )
     tables.append(
         longtable(
-            "Comparator targets and interval diagnostics; positive targets favor the paired procedure.",
+            "Comparator targets and interval diagnostics; positive targets favor the paired model.",
             "tab:comparator_diagnostics",
-            ["ID", "Target", "SE", "Bias", "Width", "Sensitivity", "Detect"],
+            ["ID", "Target", "SE", "Bias", "Width", "Min. coverage", "Detect"],
             [
                 (
                     ids[r.scenario],
@@ -289,7 +289,7 @@ def main():
     )
     tables.append(
         longtable(
-            "Simulated scenario performance at each sample size. Recovery, $R^2$ of the known simulated factor.",
+            "Performance by simulation scenario and sample size. $\\Delta_P$ and $\\Delta_C$ are means over 1,000 repetitions of the dataset-level point estimates of the MSE difference (covariates minus paired, and selected comparator minus paired), not the simulation targets. Recovery is the $R^2$ for the known simulated factor.",
             "tab:synthetic_scenarios",
             ["ID", "$N$", "$\\Delta_P$", "$\\Delta_C$", r"Spec.\ ICC", "Recovery $R^2$"],
             [
@@ -471,9 +471,9 @@ def main():
     )
     tables.append(
         longtable(
-            "Secondary endpoints, each with its own inner selection.",
+            "Prediction of secondary outcomes. Each outcome used separate inner model selection. RMSE is for the paired model.",
             "tab:secondary",
-            ["Endpoint", "MSE cov.", "MSE paired", r"Rel.\ red.", "RMSE", "$\\Delta_C$"],
+            ["Outcome", "MSE cov.", "MSE paired", r"Rel.\ red.", "RMSE", "$\\Delta_C$"],
             [
                 (
                     ENDPOINT_NAMES[r.endpoint],
