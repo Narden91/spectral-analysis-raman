@@ -2,15 +2,13 @@
 
 from __future__ import annotations
 
-import multiprocessing
-import os
-
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 from scipy import special, stats
 
-from src.analysis.paired_lipid._backend import _single_thread_blas
+from src.runtime import _single_thread_blas
+from src.runtime import resolve_parallel_workers as _resolve_parallel_workers
 
 _PARALLEL_MIN_PERMS = 512
 _PERM_CHUNK_SIZE = 128
@@ -18,33 +16,6 @@ _PERM_CHUNK_SIZE = 128
 
 def normalize_n_jobs(n_jobs: int) -> int:
     return 1 if n_jobs == 0 else n_jobs
-
-
-def _resolve_parallel_workers(n_tasks: int, n_jobs: int | None) -> int:
-    if n_tasks <= 1 or n_jobs == 0 or n_jobs == 1:
-        return 1
-    if os.environ.get("_PAIRED_LIPID_IN_BOOTSTRAP_WORKER") == "1":
-        return 1
-    if multiprocessing.parent_process() is not None:
-        return 1
-    try:
-        import joblib.parallel
-
-        active_backend, _ = joblib.parallel.get_active_backend()
-        if getattr(active_backend, "nesting_level", 0) > 0:
-            return 1
-    except Exception:
-        pass
-    cpu_cnt = os.cpu_count() or 1
-    if n_jobs is None or int(n_jobs) == -1:
-        raw = cpu_cnt
-    elif int(n_jobs) < -1:
-        raw = max(1, cpu_cnt + 1 + int(n_jobs))
-    else:
-        raw = int(n_jobs)
-    if raw <= 1:
-        return 1
-    return min(raw, n_tasks)
 
 
 def rank_biserial_effect(

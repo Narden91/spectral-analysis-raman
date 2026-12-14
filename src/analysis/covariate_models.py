@@ -21,6 +21,7 @@ from src.analysis.clinical_feature_associations import (
 )
 from src.analysis.phase_status import STATUS_MISSING_REQUIRED_DATA, PhaseStatus
 from src.analysis.spectral_regions import candidate_region_feature_names
+from src.io_utils import write_csv_atomic
 
 logger = logging.getLogger(__name__)
 
@@ -478,8 +479,8 @@ def run_covariate_region_models(
     availability = pd.DataFrame(availability_rows) if availability_rows else _empty_availability_table()
     models_path = target_dir / "covariate_adjusted_region_models.csv"
     availability_path = target_dir / "covariate_availability_report.csv"
-    models.to_csv(models_path, index=False)
-    availability.to_csv(availability_path, index=False)
+    write_csv_atomic(models, models_path, index=False)
+    write_csv_atomic(availability, availability_path, index=False)
     logger.info("Covariate-adjusted region models written to %s", target_dir)
     return {
         "covariate_adjusted_region_models": models_path,

@@ -25,6 +25,7 @@ from src.analysis.clinical_feature_associations import (
 )
 from src.analysis.spectral_regions import build_candidate_regions
 from src.analysis.statistics import fdr_correction
+from src.io_utils import write_csv_atomic
 from src.statistics.cluster_permutation import apply_binary_cluster_permutation, rank_biserial_effect
 
 logger = logging.getLogger(__name__)
@@ -283,8 +284,8 @@ def run_disease_stratification(
 
     tests_path = target_dir / "stratification_wavenumber_tests.csv"
     candidates_path = target_dir / "stratification_candidate_regions.csv"
-    tests.to_csv(tests_path, index=False)
-    candidate_regions.to_csv(candidates_path, index=False)
+    write_csv_atomic(tests, tests_path, index=False)
+    write_csv_atomic(candidate_regions, candidates_path, index=False)
     _plot_effects(tests, plots_dir)
 
     logger.info("Disease stratification outputs written to %s", target_dir)

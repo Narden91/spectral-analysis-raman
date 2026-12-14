@@ -9,6 +9,7 @@ import pandas as pd
 
 from src import get_run_metadata_dir, resolve_project_path
 from src import resolve_cfg as _cfg
+from src.io_utils import write_csv_atomic, write_json_atomic
 from src.metadata.clinical import _build_master_subject_table, resolve_clinical_csv_path
 from src.metadata.clinical_master import is_clinical_master, load_master_for_linkage
 
@@ -250,6 +251,7 @@ def build_clinical_endpoints(
     cfg: dict[str, Any] | None = None,
     clinical_csv: str | Path | None = None,
     output_dir: str | Path | None = None,
+    subject_inventory: pd.DataFrame | None = None,
 ) -> ClinicalEndpointResult:
     cfg = _cfg(cfg)
     endpoint_cfg = _endpoint_cfg(cfg)
@@ -257,9 +259,12 @@ def build_clinical_endpoints(
 
     data = pd.read_csv(source_path, encoding="utf-8-sig", dtype={"subject_id": "string"})
     if is_clinical_master(data.columns):
-        from src.data_preparation.loaders import load_clinical_subjects
+        if subject_inventory is None:
+            from src.data_preparation.loaders import load_clinical_subjects
 
-        inventory = load_clinical_subjects()
+            inventory = load_clinical_subjects()
+        else:
+            inventory = subject_inventory
         required = ["subject_id", "subject_id_raw", "is_control", "gender", "condition"]
         missing = sorted(set(required).difference(inventory.columns))
         if missing:
@@ -347,11 +352,11 @@ def write_clinical_endpoint_outputs(result: ClinicalEndpointResult) -> dict[str,
     written: dict[str, Path] = {}
     for filename, table in outputs.items():
         path = result.output_dir / filename
-        table.to_csv(path, index=False)
+        write_csv_atomic(table, path, index=False)
         written[filename] = path
 
     column_map_path = result.output_dir / "clinical_column_map.json"
-    column_map_path.write_text(json.dumps(result.clinical_column_map, indent=2), encoding="utf-8")
+    write_json_atomic(column_map_path, result.clinical_column_map)
     written["clinical_column_map.json"] = column_map_path
     return written
 
@@ -361,7 +366,13 @@ def build_and_write_clinical_endpoints(
     cfg: dict[str, Any] | None = None,
     clinical_csv: str | Path | None = None,
     output_dir: str | Path | None = None,
+    subject_inventory: pd.DataFrame | None = None,
 ) -> ClinicalEndpointResult:
-    result = build_clinical_endpoints(cfg=cfg, clinical_csv=clinical_csv, output_dir=output_dir)
+    result = build_clinical_endpoints(
+        cfg=cfg,
+        clinical_csv=clinical_csv,
+        output_dir=output_dir,
+        subject_inventory=subject_inventory,
+    )
     write_clinical_endpoint_outputs(result)
     return result

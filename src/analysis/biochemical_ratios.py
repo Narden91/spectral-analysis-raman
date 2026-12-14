@@ -20,6 +20,8 @@ from src.analysis.clinical_feature_associations import (
     load_subject_bc_feature_matrix,
 )
 from src.analysis.statistics import fdr_correction
+from src.io_utils import write_csv_atomic
+from src.raman_bands import configured_band_windows
 
 logger = logging.getLogger(__name__)
 
@@ -33,12 +35,7 @@ def _ratio_cfg(cfg: dict[str, Any]) -> dict[str, Any]:
 
 
 def _band_windows(cfg: dict[str, Any]) -> dict[str, tuple[float, float]]:
-    bands_cfg = cfg.get("whole_spectra", {}).get("bands", {})
-    windows: dict[str, tuple[float, float]] = {}
-    for band_name, limits in bands_cfg.items():
-        if isinstance(limits, (list, tuple)) and len(limits) == 2:
-            windows[str(band_name)] = (float(limits[0]), float(limits[1]))
-    return windows
+    return configured_band_windows(cfg, strict=False)
 
 
 def _build_band_table(
@@ -223,9 +220,9 @@ def run_biochemical_ratios(
     associations_path = target_dir / "biochemical_ratio_associations.csv"
     bands.insert(0, "subject_id", disease_only["subject_id"].to_numpy())
     ratios.insert(0, "subject_id", disease_only["subject_id"].to_numpy())
-    bands.to_csv(bands_path, index=False)
-    ratios.to_csv(ratios_path, index=False)
-    associations.to_csv(associations_path, index=False)
+    write_csv_atomic(bands, bands_path, index=False)
+    write_csv_atomic(ratios, ratios_path, index=False)
+    write_csv_atomic(associations, associations_path, index=False)
 
     logger.info("Biochemical ratio outputs written to %s", target_dir)
     return {

@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import logging
-import multiprocessing
-import os
 from pathlib import Path
 from typing import Any
 
@@ -22,8 +20,6 @@ from src.analysis.clinical_feature_associations import (
     load_disease_feature_frame,
 )
 from src.analysis.discriminant_spectra import run_subgroup_mean_spectra
-from src.analysis.io_utils import write_csv_atomic
-from src.analysis.paired_lipid._backend import _single_thread_blas
 from src.analysis.phase_status import (
     EVIDENCE_EXPLORATORY_SIGNAL,
     EVIDENCE_NO_SUPPORTED_SIGNAL,
@@ -31,6 +27,10 @@ from src.analysis.phase_status import (
     STATUS_OK,
     PhaseStatus,
 )
+from src.io_utils import write_csv_atomic
+from src.raman_bands import region_feature_columns
+from src.runtime import _single_thread_blas
+from src.runtime import resolve_parallel_workers as _resolve_parallel_workers
 
 logger = logging.getLogger(__name__)
 
@@ -51,20 +51,12 @@ def _load_integrated_candidates(path: str | Path | None) -> pd.DataFrame | None:
 
 
 def _region_feature_names(feature_columns_: list[str], region: pd.Series) -> list[str]:
-    block = str(region["spectral_block"])
-    lower = float(region["start_cm-1"])
-    upper = float(region["end_cm-1"])
-    out: list[str] = []
-    for column in feature_columns_:
-        if not column.startswith(f"{block}__"):
-            continue
-        try:
-            wavenumber = float(column.split("__", 1)[1])
-        except ValueError:
-            continue
-        if lower <= wavenumber <= upper:
-            out.append(column)
-    return out
+    return region_feature_columns(
+        feature_columns_,
+        str(region["spectral_block"]),
+        float(region["start_cm-1"]),
+        float(region["end_cm-1"]),
+    )
 
 
 def _band_mean(
@@ -148,33 +140,6 @@ def _prepare_feature_matrix(features: pd.DataFrame) -> tuple[pd.DataFrame, np.nd
         return numeric, np.empty((len(numeric), 0), dtype=float)
     X = StandardScaler().fit_transform(numeric.to_numpy(dtype=float))
     return numeric, X
-
-
-def _resolve_parallel_workers(n_tasks: int, n_jobs: int | None) -> int:
-    if n_tasks <= 1 or n_jobs == 0 or n_jobs == 1:
-        return 1
-    if os.environ.get("_PAIRED_LIPID_IN_BOOTSTRAP_WORKER") == "1":
-        return 1
-    if multiprocessing.parent_process() is not None:
-        return 1
-    try:
-        import joblib.parallel
-
-        active_backend, _ = joblib.parallel.get_active_backend()
-        if getattr(active_backend, "nesting_level", 0) > 0:
-            return 1
-    except Exception:
-        pass
-    cpu_cnt = os.cpu_count() or 1
-    if n_jobs is None or int(n_jobs) == -1:
-        raw = cpu_cnt
-    elif int(n_jobs) < -1:
-        raw = max(1, cpu_cnt + 1 + int(n_jobs))
-    else:
-        raw = int(n_jobs)
-    if raw <= 1:
-        return 1
-    return min(raw, n_tasks)
 
 
 def _cluster_labels(X: np.ndarray, n_clusters: int) -> np.ndarray:

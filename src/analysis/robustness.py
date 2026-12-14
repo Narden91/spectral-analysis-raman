@@ -12,9 +12,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.analysis._reporting import dataframe_to_markdown
 from src.analysis.statistics import run_pca
+from src.io_utils import write_text_atomic
 from src.preprocessing.pipeline import apply_region_weights
+from src.reporting.markdown import dataframe_to_markdown
 
 logger = logging.getLogger(__name__)
 
@@ -254,4 +255,4 @@ def write_region_influence_report(
         ]
     )
 
-    out_path.write_text("\n".join(lines), encoding="utf-8")
+    write_text_atomic(out_path, "\n".join(lines))

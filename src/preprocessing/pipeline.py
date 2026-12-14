@@ -847,11 +847,12 @@ def smooth_spectra(
     method: Optional[str] = None,
     window_length: Optional[int] = None,
     polyorder: Optional[int] = None,
+    cfg: dict | None = None,
 ) -> np.ndarray:
     arr = np.asarray(spectra, dtype=float)
     if arr.size == 0:
         return arr
-    sm_cfg = _pre_cfg().get("smoothing", {})
+    sm_cfg = _pre_cfg(cfg=cfg).get("smoothing", {})
     chosen_method = str(method if method is not None else sm_cfg.get("method", "savgol")).strip().lower()
     if chosen_method != "savgol":
         raise ValueError(f"Unknown smoothing method: {chosen_method}")
@@ -1091,6 +1092,10 @@ def normalize_spectra(
         ranges[ranges == 0] = 1e-10
         return (arr - mins) / ranges
     if chosen_method == "robust":
+        logger.warning(
+            "Normalization method 'robust' scales across spectra (axis=0); "
+            "do not apply before train/test splitting to avoid cross-subject leakage."
+        )
         med = np.median(arr, axis=0, keepdims=True)
         mad = np.median(np.abs(arr - med), axis=0, keepdims=True)
         mad[mad == 0] = 1e-10
@@ -1494,6 +1499,7 @@ def run_preprocessing(
             method=sm_cfg.get("method"),
             window_length=sm_cfg.get("window_length"),
             polyorder=sm_cfg.get("polyorder"),
+            cfg=cfg,
         )
         if options.keep_stages:
             stage_arrays["smoothed"] = result.copy()

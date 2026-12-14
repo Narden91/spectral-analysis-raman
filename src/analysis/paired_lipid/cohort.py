@@ -13,7 +13,6 @@ from typing import Any, Literal, get_args
 import numpy as np
 import pandas as pd
 
-from src.analysis.raman_bands import RAMAN_BANDS
 from src.metadata.clinical_master import (
     IDENTITY_CONFLICT_FLAGS as IDENTITY_CONFLICT_FLAGS,
 )
@@ -23,6 +22,7 @@ from src.metadata.clinical_master import (
 from src.metadata.clinical_master import (
     load_clinical_master_verified as load_clinical_master_verified,
 )
+from src.raman_bands import RAMAN_BANDS
 
 SubsetMode = Literal["all_eligible", "paired_only", "single_sample", "three_map_complete"]
 SUBSET_MODES: tuple[SubsetMode, ...] = get_args(SubsetMode)

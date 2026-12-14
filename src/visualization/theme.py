@@ -1,7 +1,4 @@
-"""
-Centralized visualization theme for EDA Raman.
-Applies 'algorithmic-art' inspired aesthetics to Matplotlib plots.
-"""
+"""Centralized Matplotlib design tokens and publication themes for Raman plots."""
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
@@ -54,6 +51,23 @@ WHOLE_SPECTRA_RANGE_COLORS = {
 
 WHOLE_SPECTRA_NEUTRAL = "#4B5563"
 
+# Band-category tokens shared across spectral summary and manuscript plots.
+# Drawn as translucent axvspans, so hues sit a step deeper than legend-only pastels.
+BAND_CATEGORY_COLORS = {
+    "nucleic_acids": "#8FC5EC",
+    "proteins": "#96CE9E",
+    "lipids": "#F0BE83",
+    "carotenoids": "#F7E381",
+    "mixed": "#BFBFBF",
+}
+BAND_CATEGORY_LABELS = {
+    "nucleic_acids": "Nucleic acids",
+    "proteins": "Proteins",
+    "lipids": "Lipids",
+    "carotenoids": "Carotenoids",
+    "mixed": "Mixed",
+}
+
 
 def finalize_axis(
     ax: plt.Axes,
@@ -65,17 +79,19 @@ def finalize_axis(
     legend: bool = True,
     grid_alpha: float = 0.4,
 ) -> None:
-    ax.set_xlabel(xlabel, fontsize=12)
-    ax.set_ylabel(ylabel, fontsize=12)
-    ax.set_title(title, fontsize=14)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
     if xlim is not None:
         ax.set_xlim(*xlim)
     if legend:
-        ax.legend(fontsize=10)
-    ax.grid(True, linestyle="--", alpha=grid_alpha)
-    ax.figure.tight_layout()
+        ax.legend(frameon=False)
+    ax.grid(True, linestyle="-", linewidth=0.6, alpha=grid_alpha)
+    if not ax.figure.get_constrained_layout():
+        ax.figure.tight_layout()
 
-# Cluster Color Palette (Up to 8 clusters, algorithmic art inspired)
+
+# Distinct sequential/categorical palette for up to 8 exploratory clusters.
 CLUSTER_COLORS = [
     "#264653",
     "#2a9d8f",
@@ -89,70 +105,61 @@ CLUSTER_COLORS = [
 
 
 def set_gallery_theme():
-    """
-    Sets the global matplotlib rcParams to a clean, gallery-quality theme.
-    Emphasizes algorithmic art aesthetics:
-    - Clean sans-serif fonts
-    - Subtle grid lines
-    - High-quality layout proportions
-    - Removal of heavy borders (spines)
-    """
+    """Apply clean, high-contrast scientific Matplotlib rcParams on white surfaces."""
     mpl.rcParams.update(
         {
             # Figure properties
             "figure.facecolor": "#ffffff",
             "figure.edgecolor": "#ffffff",
+            "savefig.facecolor": "#ffffff",
             "figure.dpi": 150,
             "savefig.dpi": 300,
             "savefig.bbox": "tight",
-            "savefig.pad_inches": 0.1,
+            "savefig.pad_inches": 0.08,
             # Embed TrueType fonts so vector PDFs satisfy journal submission
             # checks rather than shipping Type 3 outlines.
             "pdf.fonttype": 42,
             "ps.fonttype": 42,
-            # Font properties (use system sans-serif like Arial, Helvetica, or DejaVu)
+            # Typography
             "font.family": "sans-serif",
-            "font.size": 11,
-            "axes.labelsize": 12,
-            "axes.titlesize": 14,
-            "axes.titleweight": "bold",
-            "xtick.labelsize": 10,
-            "ytick.labelsize": 10,
-            "legend.fontsize": 10,
-            "legend.title_fontsize": 11,
-            # Axes properties
-            "axes.facecolor": "#fafafa",  # Very light gray background
-            "axes.edgecolor": "#d3d3d3",  # Subtle gray edges
-            "axes.linewidth": 1.0,
+            "font.size": 10,
+            "axes.labelsize": 11,
+            "axes.titlesize": 12,
+            "axes.titleweight": "semibold",
+            "xtick.labelsize": 9.5,
+            "ytick.labelsize": 9.5,
+            "legend.fontsize": 9.5,
+            "legend.title_fontsize": 10,
+            # Axes properties (crisp white surface with 1px-equivalent hairline frame)
+            "axes.facecolor": "#ffffff",
+            "axes.edgecolor": "#cbd5e1",
+            "axes.linewidth": 0.9,
             "axes.grid": True,
-            "axes.axisbelow": True,  # Grid lines behind plots
+            "axes.axisbelow": True,
             "axes.prop_cycle": mpl.cycler(color=CLUSTER_COLORS),
             # Spines (remove top and right borders)
             "axes.spines.top": False,
             "axes.spines.right": False,
             "axes.spines.left": True,
             "axes.spines.bottom": True,
-            # Grid properties
-            "grid.color": "#e0e0e0",
-            "grid.linestyle": "--",
-            "grid.linewidth": 0.7,
+            # Subtle hairline grid
+            "grid.color": "#e2e8f0",
+            "grid.linestyle": "-",
+            "grid.linewidth": 0.6,
             "grid.alpha": 0.7,
             # Tick properties
-            "xtick.color": "#555555",
-            "ytick.color": "#555555",
+            "xtick.color": "#475569",
+            "ytick.color": "#475569",
             "xtick.direction": "out",
             "ytick.direction": "out",
-            "xtick.major.size": 4,
-            "ytick.major.size": 4,
+            "xtick.major.size": 3.5,
+            "ytick.major.size": 3.5,
             # Line properties
             "lines.linewidth": 1.5,
-            "lines.markersize": 6,
+            "lines.markersize": 5.5,
             "lines.antialiased": True,
-            # Legend properties
-            "legend.frameon": True,
-            "legend.framealpha": 0.9,
-            "legend.fancybox": True,
-            "legend.edgecolor": "#e0e0e0",
+            # Frameless legends reduce box clutter on dense spectral axes
+            "legend.frameon": False,
         }
     )
 
@@ -199,14 +206,11 @@ def set_manuscript_theme() -> None:
             "xtick.labelsize": 8.5,
             "ytick.labelsize": 8.5,
             "axes.linewidth": 0.8,
-            # White panels: set_gallery_theme() paints #fafafa, which prints as
-            # a grey block and reads as data shading.
+            # Keep panels strictly white for print fidelity.
             "axes.facecolor": "#ffffff",
             "figure.facecolor": "#ffffff",
             "savefig.facecolor": "#ffffff",
-            # set_gallery_theme() pads 0.1 in on every side, which widens the
-            # saved PDF past \textwidth and reintroduces the scaling this
-            # theme exists to remove.
+            # Tight padding keeps saved PDFs within \textwidth at scale 1.0.
             "savefig.bbox": "tight",
             "savefig.pad_inches": 0.01,
             # TrueType outlines for Elsevier's PDF preflight.

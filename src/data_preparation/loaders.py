@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from src.constants import SPECTRAL_RANGES
+from src.data_preparation._cache_hooks import register_cache_clear_hook
 from src.data_preparation.manifest import load_manifest
 from src.data_preparation.store import DataSource, get_active_data_source, resolve_data_source
 
@@ -33,6 +34,13 @@ def clear_loader_caches() -> None:
     _ARRAY_CACHE.clear()
     _SUMMARY_CACHE.clear()
     _WHOLE_AREA_CACHE.clear()
+
+
+def _clear_loader_caches_hook() -> None:
+    clear_loader_caches()
+
+
+register_cache_clear_hook(__name__, _clear_loader_caches_hook)
 
 
 def _source(data_source: DataSource | None = None) -> DataSource:

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import logging
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,9 +8,11 @@ from typing import Any
 import yaml
 
 from src import resolve_cfg as _cfg
+from src.data_preparation._cache_hooks import notify_store_mutated
 from src.data_preparation.manifest import config_hash, iso_utc_now
 from src.data_preparation.materialize import build_parsed_store, build_preprocessed_store, store_dir
 from src.data_preparation.validation import validate_store
+from src.io_utils import write_json_atomic, write_text_atomic
 
 logger = logging.getLogger(__name__)
 
@@ -65,12 +66,10 @@ def resolve_data_source(
 
     source_path = store_dir(source_name, config)
     if force:
-        from src.data_preparation.loaders import clear_loader_caches
-
         # Clear before rebuilding: cached memmaps hold open file handles, and
         # atomic store replacement (os.replace) fails on Windows while a
         # handle from the *previous* store contents is still live.
-        clear_loader_caches()
+        notify_store_mutated()
         if source_name == "parsed":
             build_parsed_store(config, force=True)
         elif source_name == "preprocessed":
@@ -148,15 +147,6 @@ def write_analysis_provenance(
         "started_at": iso_utc_now(),
         "command": command,
     }
-    (output_path / "run_manifest.json").write_text(
-        json.dumps(run_manifest, indent=2, sort_keys=True),
-        encoding="utf-8",
-    )
-    (output_path / "data_manifest_snapshot.json").write_text(
-        json.dumps(manifest, indent=2, sort_keys=True),
-        encoding="utf-8",
-    )
-    (output_path / "config_snapshot.yaml").write_text(
-        yaml.safe_dump(cfg, sort_keys=True),
-        encoding="utf-8",
-    )
+    write_json_atomic(output_path / "run_manifest.json", run_manifest)
+    write_json_atomic(output_path / "data_manifest_snapshot.json", manifest)
+    write_text_atomic(output_path / "config_snapshot.yaml", yaml.safe_dump(cfg, sort_keys=True))

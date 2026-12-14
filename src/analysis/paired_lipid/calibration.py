@@ -17,7 +17,6 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from src.analysis.io_utils import write_csv_atomic, write_npz_atomic
 from src.analysis.paired_lipid._backend import _single_thread_blas
 from src.analysis.paired_lipid.batched import resolve_array_backend
 from src.analysis.paired_lipid.cohort import CohortDataset, PairedLipidConfig
@@ -34,6 +33,7 @@ from src.analysis.paired_lipid.synthetic import (
     generate_synthetic_cohort,
     generate_synthetic_external_test,
 )
+from src.io_utils import write_csv_atomic, write_npz_atomic
 
 SeedSet = Literal["development", "validation"]
 # Disjoint replicate-seed ranges; the independent test cohort uses base_seed (< 10_000).

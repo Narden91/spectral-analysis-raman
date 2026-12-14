@@ -7,7 +7,7 @@ import pandas as pd
 
 from src.data_preparation.loaders import load_area_summaries, load_spectra, load_whole_area_store
 from src.data_preparation.store import DataSource
-from src.io.file_crawler import disambiguate_subject_ids
+from src.metadata.subject_ids import disambiguate_subject_ids
 
 
 def _normalized_index(frame: pd.DataFrame) -> pd.DataFrame:

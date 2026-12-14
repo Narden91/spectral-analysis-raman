@@ -1,4 +1,4 @@
-﻿"""EDA from prepared Raman spectra for one range or paired whole spectra.
+"""EDA from prepared Raman spectra for one range or paired whole spectra.
 
 Single-range EDA (`1300` or `2850`) writes group comparisons, area-level QC PCA,
 Raman-band tests, and variance summaries. Paired whole-spectrum EDA (`both`)
@@ -14,17 +14,23 @@ from collections.abc import Callable
 from pathlib import Path
 
 import matplotlib
-import matplotlib.figure
 import numpy as np
 import pandas as pd
 
 matplotlib.use("Agg")  # non-interactive backend for batch processing
-import matplotlib.pyplot as plt
 
 from src import (
     config,
     get_eda_phase_dir,
     get_single_range_phase_dirs,
+)
+from src.analysis._eda_helpers import (
+    _estimate_variance_decomposition as _estimate_variance_decomposition_impl,
+)
+from src.analysis._eda_helpers import (
+    _log_phase,
+    _save_fig,
+    _write_pca_pc1_dominance_report,
 )
 from src.analysis.cohort import build_cohort_summary
 from src.analysis.eda_mode import (
@@ -55,6 +61,7 @@ from src.analysis.statistics import (
     run_pca,
 )
 from src.data_preparation.loaders import load_clinical_subjects, load_file_index
+from src.io_utils import write_csv_atomic
 from src.metadata.clinical import merge_index_with_clinical
 from src.preprocessing.pipeline import apply_region_weights
 from src.visualization.advanced_plots import plot_all_bands_raincloud
@@ -80,84 +87,8 @@ def _range_title(spectral_range: str) -> str:
     return "whole spectra" if spectral_range == "both" else f"{spectral_range} cm-1"
 
 
-def _save_fig(fig: matplotlib.figure.Figure, name: str, out_dir: Path):
-
-    path = out_dir / name
-    fig.savefig(path, dpi=300, bbox_inches="tight")
-    plt.close(fig)
-    logger.debug("Saved: %s", path)
-
-
-def _log_phase(title: str) -> None:
-    logger.info("\n  -- %s", title)
-
-
 def _figure_flag(key: str, default: bool = True) -> bool:
     return bool(config.get("analysis", {}).get("figures", {}).get(key, default))
-
-
-def _write_pca_pc1_dominance_report(
-    output_dir: Path,
-    *,
-    model_name: str,
-    model_type: str,
-    pca_result: dict,
-    n_items: int,
-    item_label: str,
-    preprocessing_context: str,
-    score_plot: str,
-    loading_plot: str,
-    wavenumbers: np.ndarray | None = None,
-) -> None:
-    pc1_ratio = float(pca_result.get("pc1_variance_ratio", np.nan))
-    if not np.isfinite(pc1_ratio) or pc1_ratio <= 0.8:
-        return
-
-    ev = np.asarray(pca_result.get("explained_variance_ratio", []), dtype=float)
-    cum = np.asarray(pca_result.get("cumulative_variance", []), dtype=float)
-    top_lines: list[str] = []
-    if wavenumbers is not None and np.asarray(pca_result.get("loadings")).size:
-        pc1_loadings = np.asarray(pca_result["loadings"][0], dtype=float)
-        top_idx = np.argsort(np.abs(pc1_loadings))[-10:][::-1]
-        top_lines = [
-            f"- {float(wavenumbers[idx]):.1f} cm-1: loading {pc1_loadings[idx]:+.4f}"
-            for idx in top_idx
-        ]
-
-    lines = [
-        f"# {model_name} PC1 Dominance Report",
-        "",
-        f"- Model name: {model_name}",
-        f"- Model type: {model_type}",
-        f"- {item_label}: {n_items}",
-        f"- PC1 variance: {pc1_ratio * 100:.1f}%",
-        f"- Cumulative variance (PC1-PC3): {float(cum[min(2, len(cum) - 1)]) * 100:.1f}%" if len(cum) else "- Cumulative variance (PC1-PC3): N/A",
-        f"- Preprocessing context: {preprocessing_context}",
-        f"- Score plot: {score_plot}",
-        f"- Loading plot: {loading_plot}",
-        "",
-        "This is a QC finding. Dominant PC1 may reflect baseline/background structure, normalization effects, concentration differences, technical structure, subject structure, or true broad variance.",
-        "",
-    ]
-    if len(ev):
-        lines.extend(
-            [
-                "## Variance Table",
-                "",
-                "| PC | Explained variance | Cumulative variance |",
-                "|---|---:|---:|",
-            ]
-        )
-        for i in range(min(3, len(ev))):
-            lines.append(f"| PC{i + 1} | {ev[i] * 100:.1f}% | {cum[i] * 100:.1f}% |")
-        lines.append("")
-    if top_lines:
-        lines.extend(["## Top loading wavenumbers", "", *top_lines, ""])
-
-    (output_dir / "pc1_dominance_report.md").write_text("\n".join(lines), encoding="utf-8")
-
-
-
 
 
 def _estimate_variance_decomposition(
@@ -165,97 +96,12 @@ def _estimate_variance_decomposition(
     spectral_range: str,
     groups: dict[str, np.ndarray],
 ) -> tuple[float, float, float]:
-    """
-    ANOVA-style variance decomposition of canonical subject-level means.
-
-    The `groups` dict contains preprocessed (baseline-corrected, smoothed,
-    normalized) subject-mean spectra.  Mixing in raw pixel variance would
-    compare different scales, so we decompose only at the subject-mean level:
-
-        Total = Between-group (SSB/N) + Within-group / Between-subject (SSW/N)
-
-    We also report the fraction of within-group variance attributable to finite
-    technical/spatial sampling (Var(pixel) / n_pixels). Canonical pixel spectra
-    are already preprocessed and must not be preprocessed again here.
-
-    **CRITICAL CAVEAT**: Inter-subject variance conflates biological and unmeasured
-    technical variance (SEC fraction composition, 5x concentration state, column
-    batch/age, lipoprotein contamination, sample volume). Do not interpret this
-    as purely biological variability.
-
-    Returns (measurement_noise_pct, inter_subject_pct, inter_group_pct).
-    """
-    all_mat = np.vstack(list(groups.values()))  # (N, W)
-    N = all_mat.shape[0]
-
-    # Total variance (mean over wavenumbers of the per-wavenumber variance)
-    total_var = np.nanmean(np.nanvar(all_mat, axis=0, ddof=0))
-
-    if not np.isfinite(total_var) or total_var == 0:
-        return (np.nan, 0.0, 0.0)
-
-    # Between-group variance  (weighted by group size)
-    grand_mean = np.nanmean(all_mat, axis=0)
-    inter_group_var = sum(
-        v.shape[0] / N * np.nanmean((np.nanmean(v, axis=0) - grand_mean) ** 2)
-        for v in groups.values()
-    )
-
-    # Within-group / between-subject variance
-    inter_subject_var = total_var - inter_group_var
-
-    if spectral_range == "both":
-        logger.info(
-            "Measurement noise not estimated for whole-spectra: area-level SNV already applied"
-        )
-        return (
-            np.nan,
-            float(max(inter_subject_var, 0.0) / total_var * 100),
-            float(inter_group_var / total_var * 100),
-        )
-
-    # Estimate finite technical/spatial sampling variance from canonical pixels.
-    noise_var = np.nan
-    try:
-        rng = np.random.default_rng(42)
-        sample_sids = rng.choice(
-            df_index["subject_id"].unique(),
-            size=min(
-                int(config.get("analysis", {}).get("noise_sample_subjects", 8)),
-                df_index["subject_id"].nunique(),
-            ),
-            replace=False,
-        )
-        pix_vars: list[float] = []
-        for sid in sample_sids:
-            _, pixel_spectra = load_subject_spectra(df_index, sid, spectral_range)
-            if pixel_spectra.size == 0 or pixel_spectra.shape[0] < 2:
-                continue
-            pix_var = np.nanmean(np.nanvar(pixel_spectra, axis=0, ddof=1))
-            if not np.isfinite(pix_var):
-                continue
-            pix_vars.append(float(pix_var / pixel_spectra.shape[0]))
-        if pix_vars:
-            raw_noise_var = float(np.mean(pix_vars))
-            if not np.isfinite(raw_noise_var):
-                raw_noise_var = np.nan
-            if raw_noise_var > inter_subject_var:
-                logger.warning(
-                    "Estimated measurement noise variance (%.2e) exceeds inter-subject variance (%.2e). "
-                    "Capping noise to inter-subject variance.",
-                    raw_noise_var, inter_subject_var
-                )
-            noise_var = min(raw_noise_var, inter_subject_var)
-    except (OSError, ValueError, KeyError) as exc:
-        logger.warning("Technical/spatial sampling variance unavailable: %s", exc)
-
-    # Partition inter-subject into "biological" + "noise"
-    bio_subject_var = max(inter_subject_var - noise_var, 0.0)
-
-    return (
-        float(noise_var / total_var * 100),
-        float(bio_subject_var / total_var * 100),
-        float(inter_group_var / total_var * 100),
+    """Delegate variance decomposition while preserving ``load_subject_spectra`` lookup on this module."""
+    return _estimate_variance_decomposition_impl(
+        df_index,
+        spectral_range,
+        groups,
+        subject_spectra_loader=load_subject_spectra,
     )
 
 
@@ -292,8 +138,10 @@ def _run_intra_disease_correlation_phase(
             grp = grp.sort_values("wavenumber").reset_index(drop=True)
             smoothed = smooth_correlation_profile(grp["rho"].to_numpy(dtype=float))
             smoothed_by_target[target] = smoothed
-            grp.to_csv(
-                intra_dir / f"intra_disease_corr_{target}_{spectral_range}.csv", index=False
+            write_csv_atomic(
+                grp,
+                intra_dir / f"intra_disease_corr_{target}_{spectral_range}.csv",
+                index=False,
             )
             fig, _ = plot_correlation_spectrum(
                 grp["wavenumber"].to_numpy(dtype=float),
@@ -319,13 +167,18 @@ def _run_intra_disease_correlation_phase(
             _save_fig(fig, f"intra_disease_corr_{target}_{spectral_range}_enhanced.png", intra_dir)
 
         summary_df = summarize_significant_targets(corr_df)
-        summary_df.to_csv(intra_dir / f"intra_disease_summary_{spectral_range}.csv", index=False)
+        write_csv_atomic(
+            summary_df,
+            intra_dir / f"intra_disease_summary_{spectral_range}.csv",
+            index=False,
+        )
         region_summary_df = summarize_correlation_regions(
             corr_df,
             spectral_range=spectral_range,
             biological_regions=biological_regions,
         )
-        region_summary_df.to_csv(
+        write_csv_atomic(
+            region_summary_df,
             intra_dir / f"intra_disease_top_regions_{spectral_range}.csv",
             index=False,
         )
@@ -497,7 +350,7 @@ def _export_area_pca(
             group_ids.get(k, [f"{k}_{i}" for i in range(groups[k].shape[0])])
         )
     pca_df["subject_id"] = all_sids
-    pca_df.to_csv(pca_dir / f"pca_scores_{spectral_range}.csv", index=False)
+    write_csv_atomic(pca_df, pca_dir / f"pca_scores_{spectral_range}.csv", index=False)
 
     pca_cfg = config.get("analysis", {}).get("pca", {})
     top_k = int(pca_cfg.get("top_k_wavenumbers", 20))
@@ -510,10 +363,14 @@ def _export_area_pca(
         columns=[f"PC{i + 1}" for i in range(loadings_matrix.shape[0])],
     )
     loadings_df.index.name = "wavenumber"
-    loadings_df.to_csv(pca_dir / f"pca_loadings_{spectral_range}.csv")
+    write_csv_atomic(loadings_df, pca_dir / f"pca_loadings_{spectral_range}.csv")
 
     top_df = rank_wavenumbers_per_pc(loadings_matrix, wavenumbers, top_k=top_k)
-    top_df.to_csv(pca_dir / f"pca_top_wavenumbers_per_pc_{spectral_range}.csv", index=False)
+    write_csv_atomic(
+        top_df,
+        pca_dir / f"pca_top_wavenumbers_per_pc_{spectral_range}.csv",
+        index=False,
+    )
 
     # Per-component variance table (sliced to exported components)
     variance_df = pd.DataFrame(
@@ -523,7 +380,7 @@ def _export_area_pca(
             "cumulative_variance": pca_result["cumulative_variance"][:loadings_matrix.shape[0]],
         }
     )
-    variance_df.to_csv(pca_dir / f"pca_variance_{spectral_range}.csv", index=False)
+    write_csv_atomic(variance_df, pca_dir / f"pca_variance_{spectral_range}.csv", index=False)
 
     suspect_windows = rw_cfg.get("exclude_windows", []) or rw_cfg.get("downweight_windows", []) or []
     suspect_windows = [[w[0], w[1]] for w in suspect_windows]
@@ -534,7 +391,11 @@ def _export_area_pca(
         suspect_windows=suspect_windows,
         top_k=top_k,
     )
-    interp_df.to_csv(pca_dir / f"pca_loading_interpretation_{spectral_range}.csv", index=False)
+    write_csv_atomic(
+        interp_df,
+        pca_dir / f"pca_loading_interpretation_{spectral_range}.csv",
+        index=False,
+    )
     _write_pca_pc1_dominance_report(
         pca_dir,
         model_name=f"PCA_{spectral_range}_area_level_qc",
@@ -659,8 +520,10 @@ def _run_raman_band_phase(
         all_bands = pd.concat(band_dfs, ignore_index=True)
         band_cols = [c for c in all_bands.columns if c != "group"]
         if band_cols:
-            all_bands.to_csv(
-                band_dir / f"band_intensities_{spectral_range}.csv", index=False
+            write_csv_atomic(
+                all_bands,
+                band_dir / f"band_intensities_{spectral_range}.csv",
+                index=False,
             )
 
             if _figure_flag("emit_band_boxplots", default=False):
@@ -701,8 +564,10 @@ def _run_raman_band_phase(
             band_test_rows.append(pooled_test_df)
 
             band_tests_df = pd.concat(band_test_rows, ignore_index=True)
-            band_tests_df.to_csv(
-                band_dir / f"band_tests_{spectral_range}.csv", index=False
+            write_csv_atomic(
+                band_tests_df,
+                band_dir / f"band_tests_{spectral_range}.csv",
+                index=False,
             )
 
 
@@ -739,16 +604,20 @@ def _run_variance_phase(
     )
     _save_fig(fig, "variance_decomposition.png", var_dir)
 
-    pd.DataFrame(
-        [
-            {
-                "range": spectral_range,
-                "measurement_noise_pct": intra,
-                "inter_subject_pct": inter_subj,
-                "inter_group_pct": inter_grp,
-            }
-        ]
-    ).to_csv(var_dir / "variance_components.csv", index=False)
+    write_csv_atomic(
+        pd.DataFrame(
+            [
+                {
+                    "range": spectral_range,
+                    "measurement_noise_pct": intra,
+                    "inter_subject_pct": inter_subj,
+                    "inter_group_pct": inter_grp,
+                }
+            ]
+        ),
+        var_dir / "variance_components.csv",
+        index=False,
+    )
 
 
 def _run_region_robustness_phase(
@@ -788,11 +657,15 @@ def _run_region_robustness_phase(
                 random_state=rs,
                 n_components=min(3, all_spectra.shape[0] - 1),
             )
-            rob_result["pca_comparison"]["summary"].to_csv(
-                robust_dir / f"robustness_pca_{spectral_range}.csv", index=False
+            write_csv_atomic(
+                rob_result["pca_comparison"]["summary"],
+                robust_dir / f"robustness_pca_{spectral_range}.csv",
+                index=False,
             )
-            rob_result["loading_shift"].to_csv(
-                robust_dir / f"pca_loading_shift_{spectral_range}.csv", index=False
+            write_csv_atomic(
+                rob_result["loading_shift"],
+                robust_dir / f"pca_loading_shift_{spectral_range}.csv",
+                index=False,
             )
             write_region_influence_report(
                 rob_result["pca_comparison"]["summary"],

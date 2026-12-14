@@ -12,14 +12,13 @@ from src import (
     get_whole_spectra_phase_dir,
     whole_spectra_split_index,
 )
-from src.analysis._single_range import (
+from src.analysis._eda_helpers import (
     _estimate_variance_decomposition,
     _log_phase,
     _save_fig,
     _write_pca_pc1_dominance_report,
 )
 from src.analysis.eda_mode import resolve_eda_analysis_mode
-from src.analysis.io_utils import write_json_atomic
 from src.analysis.joint_dr import joint_pca_mfa
 from src.analysis.statistics import (
     run_pca,
@@ -33,6 +32,7 @@ from src.analysis.whole_spectra import (
     regional_snv_residual_variance,
     test_ratios_between_groups,
 )
+from src.io_utils import write_csv_atomic, write_json_atomic
 from src.visualization.eda_plots import (
     plot_band_boxplots,
     plot_correlation_matrix,
@@ -91,7 +91,7 @@ def _run_global_structure_phase(
 
     distance_df = summarize_group_centroid_distances(groups)
     if not distance_df.empty:
-        distance_df.to_csv(structure_dir / "group_distance_matrix_whole.csv")
+        write_csv_atomic(distance_df, structure_dir / "group_distance_matrix_whole.csv")
         fig, _ = plot_group_distance_heatmap(
             distance_df,
             title=f"Group Centroid Distances ({range_title})",
@@ -124,7 +124,7 @@ def _run_global_structure_phase(
     )
     pca_scores_df["group"] = all_labels
     pca_scores_df["subject_id"] = all_sids
-    pca_scores_df.to_csv(structure_dir / "pca_scores_whole.csv", index=False)
+    write_csv_atomic(pca_scores_df, structure_dir / "pca_scores_whole.csv", index=False)
 
     pca_variance_df = pd.DataFrame(
         {
@@ -133,7 +133,7 @@ def _run_global_structure_phase(
             "cumulative_variance": pca_result["cumulative_variance"],
         }
     )
-    pca_variance_df.to_csv(structure_dir / "pca_variance_whole.csv", index=False)
+    write_csv_atomic(pca_variance_df, structure_dir / "pca_variance_whole.csv", index=False)
     _write_pca_pc1_dominance_report(
         structure_dir,
         model_name="PCA_whole_area_level_qc",
@@ -187,16 +187,21 @@ def _run_multiblock_phase(
             )
             mfa_scores_df["group"] = all_labels
             mfa_scores_df["subject_id"] = all_sids
-            mfa_scores_df.to_csv(mfa_dir / "mfa_scores.csv", index=False)
+            write_csv_atomic(mfa_scores_df, mfa_dir / "mfa_scores.csv", index=False)
 
-            pd.DataFrame(
-                {
-                    "component": np.arange(1, len(mfa_result["explained_variance_ratio"]) + 1),
-                    "explained_variance_ratio": mfa_result["explained_variance_ratio"],
-                    "cumulative_variance": mfa_result["cumulative_variance"],
-                }
-            ).to_csv(mfa_dir / "mfa_variance.csv", index=False)
-            mfa_result["block_contributions"].to_csv(
+            write_csv_atomic(
+                pd.DataFrame(
+                    {
+                        "component": np.arange(1, len(mfa_result["explained_variance_ratio"]) + 1),
+                        "explained_variance_ratio": mfa_result["explained_variance_ratio"],
+                        "cumulative_variance": mfa_result["cumulative_variance"],
+                    }
+                ),
+                mfa_dir / "mfa_variance.csv",
+                index=False,
+            )
+            write_csv_atomic(
+                mfa_result["block_contributions"],
                 mfa_dir / "mfa_block_contributions.csv",
                 index=False,
             )
@@ -221,7 +226,7 @@ def _run_global_drivers_phase(
         band_intensity_export = band_intensity_df.copy()
         band_intensity_export.insert(0, "group", all_labels)
         band_intensity_export.insert(0, "subject_id", all_sids)
-        band_intensity_export.to_csv(drivers_dir / "band_intensities.csv", index=False)
+        write_csv_atomic(band_intensity_export, drivers_dir / "band_intensities.csv", index=False)
         write_json_atomic(drivers_dir / "biochemical_feature_metadata.json", {
             "spectral_basis": "pre_normalization", "band_statistic": "mean",
             "ratio_statistic": "ratio_of_band_means", "aggregation_level": "paired_area",
@@ -236,7 +241,7 @@ def _run_global_drivers_phase(
             ratio_export = ratio_df.copy()
             ratio_export.insert(0, "group", all_labels)
             ratio_export.insert(0, "subject_id", all_sids)
-            ratio_export.to_csv(drivers_dir / "cross_region_ratios.csv", index=False)
+            write_csv_atomic(ratio_export, drivers_dir / "cross_region_ratios.csv", index=False)
 
             fig, _ = plot_band_boxplots(
                 ratio_df,
@@ -277,7 +282,7 @@ def _run_global_drivers_phase(
                         )
                     )
                 ratio_test_df = pd.concat(ratio_test_frames, ignore_index=True)
-                ratio_test_df.to_csv(drivers_dir / "ratio_group_tests.csv", index=False)
+                write_csv_atomic(ratio_test_df, drivers_dir / "ratio_group_tests.csv", index=False)
                 fig, _ = plot_ratio_summary(
                     ratio_test_df,
                     title=f"Cross-Region Ratio Summary ({range_title})",
@@ -340,7 +345,7 @@ def _run_variance_context_phase(
                 "percent": [intra, inter_subj, inter_grp],
             }
         )
-    variance_df.to_csv(variance_dir / "variance_summary_whole.csv", index=False)
+    write_csv_atomic(variance_df, variance_dir / "variance_summary_whole.csv", index=False)
     fig, _ = plot_variance_decomposition(
         intra,
         inter_subj,
@@ -359,7 +364,8 @@ def _run_variance_context_phase(
             n_bootstrap=int(correlation_cfg.get("n_bootstrap", 200)),
         )
         for group_name, frame in cross_region_correlations.items():
-            frame.to_csv(
+            write_csv_atomic(
+                frame,
                 variance_dir / f"cross_region_correlation_{group_name}.csv",
                 index=False,
             )
@@ -377,7 +383,8 @@ def _run_variance_context_phase(
         regional_variance_df = regional_snv_residual_variance(subject_spectra, split_index)
         regional_variance_df["subject_id"] = all_sids
         regional_variance_df.insert(1, "group", all_labels)
-        regional_variance_df.to_csv(
+        write_csv_atomic(
+            regional_variance_df,
             variance_dir / "regional_snv_residual_variance.csv",
             index=False,
         )

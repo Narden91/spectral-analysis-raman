@@ -11,6 +11,7 @@ import pandas as pd
 
 from src import get_cross_region_phase_dir
 from src import resolve_cfg as _cfg
+from src.io_utils import write_csv_atomic, write_text_atomic
 
 logger = logging.getLogger(__name__)
 
@@ -357,7 +358,7 @@ def run_candidate_region_detector(
     else:
         combined = _normalize_candidates("clinical_correlation_matrix", pd.DataFrame())
     path = target_dir / "candidate_regions_cluster_corrected.csv"
-    combined.to_csv(path, index=False)
+    write_csv_atomic(combined, path, index=False)
     n_regions = int(len(combined))
     if combined.empty:
         n_supported = 0
@@ -379,7 +380,8 @@ def run_candidate_region_detector(
             .sum()
         )
     provenance_path = target_dir / "candidate_region_provenance.md"
-    provenance_path.write_text(
+    write_text_atomic(
+        provenance_path,
         "\n".join(
             [
                 "# Candidate Region Provenance",
@@ -394,7 +396,6 @@ def run_candidate_region_detector(
                 "",
             ]
         ),
-        encoding="utf-8",
     )
     logger.info("Unified candidate-region table written to %s", path)
     return {"candidate_regions_cluster_corrected": path, "candidate_region_provenance": provenance_path}

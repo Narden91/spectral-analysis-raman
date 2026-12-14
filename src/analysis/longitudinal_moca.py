@@ -17,6 +17,7 @@ from src.analysis.clinical_feature_associations import (
     load_disease_feature_frame,
 )
 from src.analysis.spectral_regions import build_candidate_regions
+from src.io_utils import write_csv_atomic
 from src.statistics.cluster_permutation import apply_binary_cluster_permutation, apply_spearman_cluster_permutation
 
 logger = logging.getLogger(__name__)
@@ -214,8 +215,8 @@ def run_longitudinal_moca(
     association_path = target_dir / "delta_moca_associations.csv"
     candidate_path = target_dir / "delta_moca_candidate_regions.csv"
 
-    combined_results.to_csv(association_path, index=False)
-    candidate_regions.to_csv(candidate_path, index=False)
+    write_csv_atomic(combined_results, association_path, index=False)
+    write_csv_atomic(candidate_regions, candidate_path, index=False)
 
     logger.info("Longitudinal Delta MoCA outputs written to %s", target_dir)
     return {

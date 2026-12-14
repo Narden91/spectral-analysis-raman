@@ -21,6 +21,7 @@ from src.analysis.clinical_feature_associations import (
     load_disease_feature_frame,
 )
 from src.analysis.spectral_regions import build_candidate_regions
+from src.io_utils import write_csv_atomic
 from src.statistics.cluster_permutation import apply_spearman_cluster_permutation
 
 logger = logging.getLogger(__name__)
@@ -202,8 +203,8 @@ def run_clinical_correlation_matrix(
     heatmap_path = target_dir / "clinical_correlation_heatmap.png"
     candidate_path = target_dir / "clinical_correlation_candidate_regions.csv"
 
-    correlations.to_csv(matrix_path, index=False)
-    candidate_regions.to_csv(candidate_path, index=False)
+    write_csv_atomic(correlations, matrix_path, index=False)
+    write_csv_atomic(candidate_regions, candidate_path, index=False)
     _plot_correlation_heatmap(correlations, heatmap_path)
 
     logger.info("Clinical correlation matrix outputs written to %s", target_dir)

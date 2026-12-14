@@ -23,8 +23,6 @@ from __future__ import annotations
 
 import json
 import logging
-import multiprocessing
-import os
 import time
 import warnings
 from collections.abc import Callable, Sequence
@@ -68,12 +66,13 @@ from src.analysis.clinical_feature_associations import (
 )
 from src.analysis.control_vs_disease_ml_report import run_control_vs_disease_ml_report
 from src.analysis.io_utils import write_csv_atomic, write_json_atomic, write_parquet_atomic
-from src.analysis.paired_lipid._backend import _single_thread_blas
 from src.analysis.pls_regression import _calculate_vip
 from src.analysis.sklearn_utils import fit_with_convergence_capture, l1_logistic_model
 from src.analysis.statistics import fdr_correction
 from src.data_preparation import resolve_data_source, write_analysis_provenance
 from src.data_preparation.manifest import config_hash, hash_file
+from src.runtime import _single_thread_blas
+from src.runtime import resolve_parallel_workers as _resolve_parallel_workers
 from src.statistics.cluster_permutation import normalize_n_jobs
 from src.statistics.sequential_permutation import (
     resolve_sequential_stopping_config,
@@ -801,34 +800,6 @@ def _fit_tuned_model(
 # Nested CV — one implementation shared by repeated-CV point estimates and the
 # single-split permutation workhorse.
 # ---------------------------------------------------------------------------
-
-
-def _resolve_parallel_workers(n_tasks: int, n_jobs: int | None) -> int:
-    """Resolve effective worker count while preventing nested-pool oversubscription."""
-    if n_tasks <= 1 or n_jobs == 0 or n_jobs == 1:
-        return 1
-    if os.environ.get("_PAIRED_LIPID_IN_BOOTSTRAP_WORKER") == "1":
-        return 1
-    if multiprocessing.parent_process() is not None:
-        return 1
-    try:
-        import joblib.parallel
-
-        active_backend, _ = joblib.parallel.get_active_backend()
-        if getattr(active_backend, "nesting_level", 0) > 0:
-            return 1
-    except Exception:
-        pass
-    cpu_cnt = os.cpu_count() or 1
-    if n_jobs is None or int(n_jobs) == -1:
-        raw = cpu_cnt
-    elif int(n_jobs) < -1:
-        raw = max(1, cpu_cnt + 1 + int(n_jobs))
-    else:
-        raw = int(n_jobs)
-    if raw <= 1:
-        return 1
-    return min(raw, n_tasks)
 
 
 def _rf_inner_chain_task(

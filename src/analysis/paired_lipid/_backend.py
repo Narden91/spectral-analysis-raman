@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-import contextlib
 from collections.abc import Callable
 from functools import lru_cache
 from typing import Any
 
 import numpy as np
+
+from src.runtime import _get_threadpool_controller, _single_thread_blas
 
 
 @lru_cache(maxsize=1)
@@ -86,25 +87,19 @@ def _get_fused_mfa_gram_kernel() -> Any | None:
         return None
 
 
-@lru_cache(maxsize=1)
-def _get_threadpool_controller() -> Any | None:
-    """Create and memoize one ThreadpoolController per process so DLL enumeration runs once."""
-    try:
-        # Ensure SciPy's OpenBLAS DLL is loaded before enumeration so both NumPy and SciPy pools are controlled.
-        import scipy.linalg  # noqa: F401
-        from threadpoolctl import ThreadpoolController
-
-        return ThreadpoolController()
-    except Exception:
-        return None
-
-
-def _single_thread_blas() -> contextlib.AbstractContextManager[Any]:
-    """Restrict BLAS thread pools to 1 thread for small-matrix CPU loops."""
-    controller = _get_threadpool_controller()
-    if controller is None:
-        return contextlib.nullcontext()
-    return controller.limit(limits=1, user_api="blas")
+# Re-exported from src.runtime for compatibility with existing callers and tests.
+__all__ = [
+    "_cupyx_supports_batched_triangular",
+    "_get_cupyx_linalg",
+    "_get_fused_mfa_gram_kernel",
+    "_get_gpu_xp",
+    "_get_threadpool_controller",
+    "_probe_cupy",
+    "_single_thread_blas",
+    "_to_np",
+    "resolve_array_backend",
+    "suggest_batch_size",
+]
 
 
 def _get_gpu_xp() -> Any | None:

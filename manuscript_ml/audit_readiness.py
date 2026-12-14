@@ -29,12 +29,12 @@ from manuscript_ml import (  # noqa: E402
     write_run_provenance,
 )
 from manuscript_ml.readiness import evaluate_cohort_readiness  # noqa: E402
-from src.analysis.io_utils import write_csv_atomic  # noqa: E402
 from src.analysis.paired_lipid.cohort import (  # noqa: E402
     build_limitations_table,
     load_clinical_master_verified,
     load_paired_cohort_from_store,
 )
+from src.io_utils import write_csv_atomic  # noqa: E402
 
 
 def _audit_clinical_dictionary(

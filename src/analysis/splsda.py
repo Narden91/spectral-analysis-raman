@@ -20,6 +20,7 @@ from src.analysis.clinical_feature_associations import (
 )
 from src.analysis.phase_status import STATUS_NOT_TESTED_GATE, PhaseStatus
 from src.analysis.sklearn_utils import fit_with_convergence_capture, l1_logistic_model
+from src.io_utils import write_csv_atomic
 from src.statistics.cluster_permutation import normalize_n_jobs
 from src.statistics.sequential_permutation import (
     resolve_sequential_stopping_config,
@@ -221,53 +222,61 @@ def run_splsda_classifier(
                     }
                 perf_path = target_dir / "pls_l1da_cv_performance.csv"
                 perm_path = target_dir / "pls_l1da_permutation_results.csv"
-                pd.DataFrame(
-                    [
-                        {
-                            "group_variable": target.get("group_variable"),
-                            "method_label": "PLS-L1DA",
-                            "inference_role": "conditional_exploratory",
-                            "status": "not_tested_gate",
-                        }
-                        for target in gated_targets
-                    ],
-                    columns=[
-                        "group_variable",
-                        "balanced_accuracy",
-                        "roc_auc",
-                        "n_subjects",
-                        "n_per_class",
-                        "selected_n_components",
-                        "selected_C",
-                        "cv_strategy",
-                        "method_label",
-                        "inference_role",
-                        "status",
-                    ]
-                ).to_csv(perf_path, index=False)
+                write_csv_atomic(
+                    pd.DataFrame(
+                        [
+                            {
+                                "group_variable": target.get("group_variable"),
+                                "method_label": "PLS-L1DA",
+                                "inference_role": "conditional_exploratory",
+                                "status": "not_tested_gate",
+                            }
+                            for target in gated_targets
+                        ],
+                        columns=[
+                            "group_variable",
+                            "balanced_accuracy",
+                            "roc_auc",
+                            "n_subjects",
+                            "n_per_class",
+                            "selected_n_components",
+                            "selected_C",
+                            "cv_strategy",
+                            "method_label",
+                            "inference_role",
+                            "status",
+                        ],
+                    ),
+                    perf_path,
+                    index=False,
+                )
                 # No per-feature rows exist here (the gate fires before any band is
                 # ever scored), unlike perf_path/perm_path which carry one legitimate
                 # status row per gated target. Skip the header-only write.
-                pd.DataFrame(
-                    [
-                        {
-                            "group_variable": target.get("group_variable"),
-                            "n_permutations": 0,
-                            "inference_role": "conditional_exploratory",
-                            "status": "not_tested_gate",
-                        }
-                        for target in gated_targets
-                    ],
-                    columns=[
-                        "group_variable",
-                        "observed_balanced_accuracy",
-                        "observed_roc_auc",
-                        "permutation_p_value",
-                        "n_permutations",
-                        "inference_role",
-                        "status",
-                    ]
-                ).to_csv(perm_path, index=False)
+                write_csv_atomic(
+                    pd.DataFrame(
+                        [
+                            {
+                                "group_variable": target.get("group_variable"),
+                                "n_permutations": 0,
+                                "inference_role": "conditional_exploratory",
+                                "status": "not_tested_gate",
+                            }
+                            for target in gated_targets
+                        ],
+                        columns=[
+                            "group_variable",
+                            "observed_balanced_accuracy",
+                            "observed_roc_auc",
+                            "permutation_p_value",
+                            "n_permutations",
+                            "inference_role",
+                            "status",
+                        ],
+                    ),
+                    perm_path,
+                    index=False,
+                )
                 return {
                     "pls_l1da_cv_performance": perf_path,
                     "pls_l1da_permutation_results": perm_path,
@@ -456,7 +465,7 @@ def run_splsda_classifier(
     if perf_rows:
         perf_df = pd.DataFrame(perf_rows)
         perf_path = target_dir / "pls_l1da_cv_performance.csv"
-        perf_df.to_csv(perf_path, index=False)
+        write_csv_atomic(perf_df, perf_path, index=False)
         res["pls_l1da_cv_performance"] = perf_path
 
         # bands_rows/perm_rows are only populated when at least one target
@@ -468,13 +477,13 @@ def run_splsda_classifier(
         if bands_rows:
             bands_df = pd.DataFrame(bands_rows)
             bands_path = target_dir / "pls_l1da_feature_coefficients.csv"
-            bands_df.to_csv(bands_path, index=False)
+            write_csv_atomic(bands_df, bands_path, index=False)
             res["pls_l1da_feature_coefficients"] = bands_path
 
         if perm_rows:
             perm_df = pd.DataFrame(perm_rows)
             perm_path = target_dir / "pls_l1da_permutation_results.csv"
-            perm_df.to_csv(perm_path, index=False)
+            write_csv_atomic(perm_df, perm_path, index=False)
             res["pls_l1da_permutation_results"] = perm_path
 
         logger.info("PLS-L1DA outputs written to %s", target_dir)

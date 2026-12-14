@@ -13,6 +13,7 @@ from src.analysis.eda_mode import resolve_eda_analysis_mode
 from src.clinical.endpoints import build_clinical_endpoints
 from src.data_preparation.loaders import load_clinical_subjects
 from src.data_preparation.store import DataSource, get_active_data_source
+from src.io_utils import write_csv_atomic, write_parquet_atomic
 
 if TYPE_CHECKING:
     from src.analysis.biological_pca import SubjectInputs
@@ -273,10 +274,10 @@ def write_subject_feature_exports(
     if "whole_bc" in matrices:
         paths["whole_bc"] = target_dir / "subject_feature_matrix_whole_bc.parquet"
     for block, path in paths.items():
-        matrices[block].to_parquet(path, index=False)
+        write_parquet_atomic(matrices[block], path, index=False)
 
     provenance_path = target_dir / "subject_feature_provenance.csv"
-    provenance.to_csv(provenance_path, index=False)
+    write_csv_atomic(provenance, provenance_path, index=False)
 
     outputs = {
         "subject_feature_matrix_1300": paths["1300"],

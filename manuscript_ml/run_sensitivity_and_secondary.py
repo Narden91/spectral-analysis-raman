@@ -33,7 +33,6 @@ from manuscript_ml import (  # noqa: E402
     resolve_experiment_dataset,
     write_run_provenance,
 )
-from src.analysis.io_utils import write_csv_atomic  # noqa: E402
 from src.analysis.paired_lipid.cohort import (  # noqa: E402
     COVARIATE_PRESETS,
     SUBSET_MODES,
@@ -50,6 +49,7 @@ from src.analysis.paired_lipid.nested_cv import (  # noqa: E402
     run_multiplicity_bootstrap,
     summarize_anchor_associations,
 )
+from src.io_utils import write_csv_atomic  # noqa: E402
 
 
 def _summarize_strongest_comparator_name(res: Mapping[str, Any]) -> str:

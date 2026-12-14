@@ -7,8 +7,8 @@ import numpy as np
 import pandas as pd
 
 from src import resolve_cfg, resolve_project_path
-from src.io.file_crawler import disambiguate_subject_ids
 from src.metadata.clinical_master import is_clinical_master, load_master_for_linkage
+from src.metadata.subject_ids import disambiguate_subject_ids
 
 logger = logging.getLogger(__name__)
 

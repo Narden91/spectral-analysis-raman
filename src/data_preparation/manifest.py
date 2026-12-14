@@ -6,6 +6,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from src.io_utils import write_json_atomic
+
 MANIFEST_VERSION = 1
 SCHEMA_VERSION = 5
 
@@ -55,7 +57,7 @@ def write_manifest(path: str | Path, manifest: dict[str, Any]) -> dict[str, Any]
     output_path = Path(path)
     payload = dict(manifest)
     payload["manifest_hash"] = hash_manifest(payload)
-    output_path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
+    write_json_atomic(output_path, payload)
     return payload
 
 

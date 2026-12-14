@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import logging
 from pathlib import Path
 
@@ -19,6 +18,7 @@ from src import config, whole_spectra_split_index
 from src.analysis.spectral_loader import build_group_matrix, build_whole_spectra_group_matrices
 from src.data_preparation.loaders import load_clinical_subjects, load_file_index
 from src.data_preparation.store import DataSource, get_active_data_source, resolve_data_source
+from src.io_utils import write_json_atomic
 from src.metadata.clinical import merge_index_with_clinical
 from src.visualization.spectral_summary_plots import (
     COHORT_COLORS,
@@ -533,7 +533,7 @@ def run_spectral_plots(
         "plots_generated": generate_plots,
     }
     manifest_path = base_out / "spectral_plot_manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    write_json_atomic(manifest_path, manifest)
     return {
         "base_output_dir": base_out,
         "qc_dir": qc_root,

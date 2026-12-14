@@ -364,9 +364,15 @@ def get_biological_pca_canonical_dir(model_name: str) -> Path:
 
 def whole_spectra_split_index(wavenumbers) -> int | None:
     """Return the concatenated fingerprint/CH-stretch split index, if detectable."""
-    try:
-        from src.analysis.statistics import infer_concatenated_range_split_index
+    from src.constants import CANONICAL_REGION_BOUNDS, infer_concatenated_range_split_index
 
-        return infer_concatenated_range_split_index(wavenumbers)
+    bounds_cfg = config.get("data", {}).get("spectral_range_bounds", {})
+    default_ch_start = CANONICAL_REGION_BOUNDS["ch_stretch"][0]
+    expected_ch_start = float(bounds_cfg.get("ch_stretch_start", default_ch_start))
+    try:
+        return infer_concatenated_range_split_index(
+            wavenumbers,
+            expected_ch_stretch_start=expected_ch_start,
+        )
     except ValueError:
         return None

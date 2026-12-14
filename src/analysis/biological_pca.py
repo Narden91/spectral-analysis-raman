@@ -25,7 +25,6 @@ from src import (
 )
 from src.analysis.eda_mode import resolve_eda_analysis_mode
 from src.analysis.joint_dr import joint_pca_mfa
-from src.analysis.raman_bands import biochemical_class_map
 from src.analysis.statistics import run_pca
 from src.analysis.subject_features import write_subject_feature_exports
 from src.data_preparation.loaders import (
@@ -34,6 +33,8 @@ from src.data_preparation.loaders import (
     load_file_index,
 )
 from src.data_preparation.store import DataSource, get_active_data_source, resolve_data_source
+from src.io_utils import write_csv_atomic, write_text_atomic
+from src.raman_bands import biochemical_class_map, configured_band_windows
 from src.visualization.eda_plots import plot_scree
 from src.visualization.theme import GROUP_COLORS, GROUP_LABELS
 
@@ -113,18 +114,7 @@ def _biological_cfg(cfg: dict) -> dict:
 
 
 def _band_windows(cfg: dict) -> dict[str, tuple[float, float]]:
-    bands_cfg = cfg.get("whole_spectra", {}).get("bands", {})
-    if not isinstance(bands_cfg, dict) or not bands_cfg:
-        raise ValueError("Missing required config section: whole_spectra.bands")
-    windows: dict[str, tuple[float, float]] = {}
-    for band_name, limits in bands_cfg.items():
-        if not isinstance(limits, (list, tuple)) or len(limits) != 2:
-            raise ValueError(f"Band '{band_name}' must define exactly two limits")
-        lower, upper = float(limits[0]), float(limits[1])
-        if lower >= upper:
-            raise ValueError(f"Band '{band_name}' must satisfy lower < upper")
-        windows[str(band_name)] = (lower, upper)
-    return windows
+    return configured_band_windows(cfg, strict=True)
 
 
 def _band_class_map(bp_cfg: dict) -> dict[str, str]:
@@ -1576,7 +1566,7 @@ def _write_interpretation_md(result: ModelResult, output_dir: Path) -> None:
     lower = text.lower()
     if any(phrase in lower for phrase in FORBIDDEN_INTERPRETATION_PHRASES):
         raise ValueError(f"Forbidden interpretation wording in {result.name} markdown")
-    (output_dir / "conservative_interpretation.md").write_text(text, encoding="utf-8")
+    write_text_atomic(output_dir / "conservative_interpretation.md", text)
 
 
 def _build_pca_whole_block_contributions(result: ModelResult) -> pd.DataFrame:
@@ -1678,7 +1668,7 @@ def _write_pc1_dominance_report(result: ModelResult, output_dir: Path) -> None:
         lines.append(
             f"- {row['region_label']}: {row['relative_absolute_contribution'] * 100:.1f}% of PC1 integrated absolute loading"
         )
-    (output_dir / "pc1_dominance_report.md").write_text("\n".join(lines), encoding="utf-8")
+    write_text_atomic(output_dir / "pc1_dominance_report.md", "\n".join(lines))
 
 
 def _write_biological_pca_summary_markdown(summary_df: pd.DataFrame, output_dir: Path) -> None:
@@ -1694,7 +1684,7 @@ def _write_biological_pca_summary_markdown(summary_df: pd.DataFrame, output_dir:
             f"{row.get('dominant_context') or 'N/A'} | {row.get('top_region_1') or 'N/A'} | "
             f"{row['interpretation_sentence']} |"
         )
-    (output_dir / "biological_pca_summary.md").write_text("\n".join(lines), encoding="utf-8")
+    write_text_atomic(output_dir / "biological_pca_summary.md", "\n".join(lines))
 
 
 def _write_model_readme(output_dir: Path) -> None:
@@ -1708,7 +1698,7 @@ def _write_model_readme(output_dir: Path) -> None:
         "- loadings_pc1_pc2_pc3.png",
         "- loading_regions_pc1_pc2_pc3.png",
     ]
-    (output_dir / "README.md").write_text("\n".join(lines), encoding="utf-8")
+    write_text_atomic(output_dir / "README.md", "\n".join(lines))
 
 
 def _write_measurement_count_sensitivity_markdown(summary_df: pd.DataFrame, target_n: int, n_draws: int, output_dir: Path) -> None:
@@ -1742,7 +1732,7 @@ def _write_measurement_count_sensitivity_markdown(summary_df: pd.DataFrame, targ
             "biological interpretation of any component.",
         ]
     )
-    (output_dir / "measurement_count_sensitivity.md").write_text("\n".join(lines), encoding="utf-8")
+    write_text_atomic(output_dir / "measurement_count_sensitivity.md", "\n".join(lines))
 
 
 def _write_outputs(
@@ -1800,7 +1790,7 @@ def _write_outputs(
         "qc_retention_by_stratum.csv": retention_by_stratum,
     }
     for filename, df in feature_tables.items():
-        df.to_csv(subject_features_dir / filename, index=False)
+        write_csv_atomic(df, subject_features_dir / filename, index=False)
 
     consistency_rows: list[dict[str, object]] = []
     written_paths: dict[str, Path] = {}
@@ -1817,8 +1807,12 @@ def _write_outputs(
             "loading_region_summary.csv": result.loading_region_summary,
         }
         for filename, df in model_tables.items():
-            df.to_csv(model_dir / filename, index=False)
-        pd.DataFrame([result.method_metadata]).to_csv(model_dir / "pca_method_metadata.csv", index=False)
+            write_csv_atomic(df, model_dir / filename, index=False)
+        write_csv_atomic(
+            pd.DataFrame([result.method_metadata]),
+            model_dir / "pca_method_metadata.csv",
+            index=False,
+        )
 
         if result.name == "PCA_whole":
             sensitivity_dir = model_dir / "sensitivity_unscaled"
@@ -1832,29 +1826,43 @@ def _write_outputs(
                 warn_on_high_pc1=False,
             )
             whole_axis = np.concatenate([inputs.axes["1300"], inputs.axes["2850"]])
-            _scores_frame(
-                "PCA_whole_unscaled_sensitivity",
-                inputs.subjects,
-                unscaled["scores"],
-                inputs.subject_spectra,
-            ).to_csv(sensitivity_dir / "scores.csv", index=False)
-            _loadings_frame(
-                "PCA_whole",
-                whole_axis,
-                ["1300", "2850"],
-                unscaled["loadings"],
-                inputs,
-                cfg,
-            ).to_csv(sensitivity_dir / "loadings.csv", index=False)
-            _explained_variance_frame("PCA_whole_unscaled_sensitivity", unscaled).to_csv(
-                sensitivity_dir / "explained_variance.csv", index=False
+            write_csv_atomic(
+                _scores_frame(
+                    "PCA_whole_unscaled_sensitivity",
+                    inputs.subjects,
+                    unscaled["scores"],
+                    inputs.subject_spectra,
+                ),
+                sensitivity_dir / "scores.csv",
+                index=False,
             )
-            pd.DataFrame(
-                [{"method": "unscaled_concatenation_sensitivity", "canonical": False}]
-            ).to_csv(sensitivity_dir / "pca_method_metadata.csv", index=False)
+            write_csv_atomic(
+                _loadings_frame(
+                    "PCA_whole",
+                    whole_axis,
+                    ["1300", "2850"],
+                    unscaled["loadings"],
+                    inputs,
+                    cfg,
+                ),
+                sensitivity_dir / "loadings.csv",
+                index=False,
+            )
+            write_csv_atomic(
+                _explained_variance_frame("PCA_whole_unscaled_sensitivity", unscaled),
+                sensitivity_dir / "explained_variance.csv",
+                index=False,
+            )
+            write_csv_atomic(
+                pd.DataFrame(
+                    [{"method": "unscaled_concatenation_sensitivity", "canonical": False}]
+                ),
+                sensitivity_dir / "pca_method_metadata.csv",
+                index=False,
+            )
             block_contrib = _build_pca_whole_block_contributions(result)
             # Always write so readers can check for block-dominance artefacts.
-            block_contrib.to_csv(model_dir / "pca_whole_block_contributions.csv", index=False)
+            write_csv_atomic(block_contrib, model_dir / "pca_whole_block_contributions.csv", index=False)
             if not block_contrib.empty:
                 for pc_col in [c for c in block_contrib.columns if c.endswith("_var_share")]:
                     dominant = block_contrib.loc[block_contrib[pc_col].idxmax(), "spectral_block"] if not block_contrib.empty else "unknown"
@@ -1895,17 +1903,23 @@ def _write_outputs(
             )
 
     region_consistency = pd.DataFrame(consistency_rows)
-    features.to_csv(summary_dir / "subject_biological_pca_scores.csv", index=False)
-    comparison.to_csv(summary_dir / "pca_comparison_summary.csv", index=False)
-    region_consistency.to_csv(summary_dir / "region_consistency_summary.csv", index=False)
+    write_csv_atomic(features, summary_dir / "subject_biological_pca_scores.csv", index=False)
+    write_csv_atomic(comparison, summary_dir / "pca_comparison_summary.csv", index=False)
+    write_csv_atomic(region_consistency, summary_dir / "region_consistency_summary.csv", index=False)
     _write_biological_pca_summary_markdown(comparison, summary_dir)
 
     if measurement_sensitivity_draws is not None and not measurement_sensitivity_draws.empty:
         sensitivity_summary = summarize_measurement_count_sensitivity(measurement_sensitivity_draws)
-        measurement_sensitivity_draws.drop(columns=[], errors="ignore").to_csv(
-            summary_dir / "measurement_count_sensitivity_draws.csv", index=False
+        write_csv_atomic(
+            measurement_sensitivity_draws.drop(columns=[], errors="ignore"),
+            summary_dir / "measurement_count_sensitivity_draws.csv",
+            index=False,
         )
-        sensitivity_summary.to_csv(summary_dir / "measurement_count_sensitivity_summary.csv", index=False)
+        write_csv_atomic(
+            sensitivity_summary,
+            summary_dir / "measurement_count_sensitivity_summary.csv",
+            index=False,
+        )
         _write_measurement_count_sensitivity_markdown(
             sensitivity_summary,
             target_n=int(measurement_sensitivity_draws.attrs.get("target_measurement_count", 0)),

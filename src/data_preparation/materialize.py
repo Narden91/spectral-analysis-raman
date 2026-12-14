@@ -11,8 +11,6 @@ import contextlib
 import gc
 import hashlib
 import logging
-import multiprocessing
-import os
 import shutil
 import subprocess
 import tempfile
@@ -27,8 +25,8 @@ from joblib import Parallel, delayed
 
 from src import resolve_cfg as _cfg
 from src import resolve_project_path
-from src.analysis.paired_lipid._backend import _single_thread_blas
 from src.constants import SPECTRAL_RANGES
+from src.data_preparation._cache_hooks import notify_store_mutated
 from src.data_preparation.cohorts import build_materialized_cohorts, write_cohort_tables
 from src.data_preparation.manifest import (
     MANIFEST_VERSION,
@@ -40,11 +38,13 @@ from src.data_preparation.manifest import (
     write_manifest,
 )
 from src.data_preparation.validation import validate_store
-from src.io.file_crawler import build_file_index, disambiguate_subject_ids
+from src.io.file_crawler import build_file_index
 from src.io.txt_reader import read_txt_spectrum
 from src.metadata.clinical import _load_raw_clinical_data, load_clinical_data, merge_index_with_clinical
 from src.metadata.clinical_master import clinical_source_paths
+from src.metadata.subject_ids import disambiguate_subject_ids
 from src.preprocessing.pipeline import flatten_spectra_rows, run_preprocessing
+from src.runtime import _single_thread_blas, resolve_parallel_workers
 
 logger = logging.getLogger(__name__)
 ProgressCallback = Callable[[str, int, int], None]
@@ -268,33 +268,10 @@ def _append_reason(values: pd.Series, reason: str, mask: np.ndarray) -> pd.Serie
 
 def _resolve_process_workers(n_maps: int, total_pixels: int, n_jobs: int | None) -> int:
     """Resolve safe worker count for map-level preprocessing parallelism."""
-    if n_maps <= 1 or n_jobs == 0 or n_jobs == 1:
-        return 1
-    if os.environ.get("_PAIRED_LIPID_IN_BOOTSTRAP_WORKER") == "1":
-        return 1
-    if multiprocessing.parent_process() is not None:
-        return 1
-    try:
-        from joblib.parallel import get_active_backend
-
-        backend, _ = get_active_backend()
-        if getattr(backend, "nesting_level", 0) > 0:
-            return 1
-    except Exception:
-        pass
-
     auto_mode = n_jobs is None or int(n_jobs) < 0
     if auto_mode and (n_maps < 4 or total_pixels < 1000):
         return 1
-
-    cpu_cnt = os.cpu_count() or 1
-    if n_jobs is None or int(n_jobs) == -1:
-        raw = cpu_cnt
-    elif int(n_jobs) < -1:
-        raw = max(1, cpu_cnt + 1 + int(n_jobs))
-    else:
-        raw = int(n_jobs)
-    return max(1, min(raw, n_maps))
+    return resolve_parallel_workers(n_maps, n_jobs)
 
 
 def _close_memmap_cache(arrays: dict[str, np.ndarray]) -> None:
@@ -640,9 +617,7 @@ def _atomic_replace(store_dir: Path, writer: Callable[[Path], MaterializedStore]
                 "Atomic store replacement requires staging and the data store to share a filesystem"
             )
         output = writer(staging)
-        from src.data_preparation.loaders import clear_loader_caches
-
-        clear_loader_caches()
+        notify_store_mutated()
         gc.collect()
         if store_dir.exists():
             for attempt in range(5):

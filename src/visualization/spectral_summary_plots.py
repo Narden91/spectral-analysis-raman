@@ -13,8 +13,12 @@ from matplotlib.patches import Patch
 from matplotlib.ticker import FixedLocator
 from scipy.signal import find_peaks
 
-from src.analysis.raman_bands import RAMAN_BANDS, validate_configured_bands
-from src.visualization.theme import GROUP_COLORS
+from src.raman_bands import RAMAN_BANDS, validate_configured_bands
+from src.visualization.theme import (
+    BAND_CATEGORY_COLORS,
+    BAND_CATEGORY_LABELS,
+    GROUP_COLORS,
+)
 
 CONDITION_COLORS = {
     "control": "#0072B2",
@@ -67,24 +71,6 @@ BAND_DISPLAY_LABELS = {
     "ch2_sym_stretch_2853": r"CH$_2$ sym. stretch",
     "ch2_asym_stretch_2890": r"CH$_2$ asym. stretch",
     "ch3_asym_stretch_2937": r"CH$_3$ asym. stretch",
-}
-
-# Drawn as axvspans at raman_band_style.alpha (0.25), so the printed span is
-# far lighter than the swatch itself: these sit a step darker than a
-# legend-only palette would, to stay visible once that alpha is applied.
-BAND_CATEGORY_COLORS = {
-    "nucleic_acids": "#8FC5EC",
-    "proteins": "#96CE9E",
-    "lipids": "#F0BE83",
-    "carotenoids": "#F7E381",
-    "mixed": "#BFBFBF",
-}
-BAND_CATEGORY_LABELS = {
-    "nucleic_acids": "Nucleic acids",
-    "proteins": "Proteins",
-    "lipids": "Lipids",
-    "carotenoids": "Carotenoids",
-    "mixed": "Mixed",
 }
 
 

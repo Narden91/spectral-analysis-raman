@@ -8,8 +8,8 @@ from tempfile import TemporaryDirectory
 
 import pandas as pd
 
-from src.analysis.io_utils import write_json_atomic, write_text_atomic
 from src.data_preparation.manifest import hash_file
+from src.io_utils import write_json_atomic, write_text_atomic
 
 # The exporter is deliberately opt-in: files not named here never cross the
 # private-run/public-bundle boundary, even if they look aggregate after a scan.

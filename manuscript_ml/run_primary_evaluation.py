@@ -34,14 +34,14 @@ from manuscript_ml import (  # noqa: E402
     write_json_atomic,
     write_run_provenance,
 )
-from src.analysis.io_utils import write_csv_atomic  # noqa: E402
-from src.analysis.io_utils import write_npz_atomic as _write_npz_atomic  # noqa: E402
 from src.analysis.paired_lipid.nested_cv import (  # noqa: E402
     INTERVAL_METHODS,
     IntervalMethod,
     evaluate_nested_cohort,
     run_multiplicity_bootstrap,
 )
+from src.io_utils import write_csv_atomic  # noqa: E402
+from src.io_utils import write_npz_atomic as _write_npz_atomic  # noqa: E402
 
 # Role of each model in the comparison family (docs/research_design.md).
 MODEL_ROLES: dict[str, str] = {

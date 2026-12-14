@@ -7,8 +7,8 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
-from src.analysis.io_utils import write_json_atomic
 from src.data_preparation.manifest import hash_file
+from src.io_utils import write_json_atomic
 
 _SNAPSHOT_NAMES = ("config_snapshot.yaml", "data_manifest_snapshot.json", "run_manifest.json")
 

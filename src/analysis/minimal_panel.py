@@ -30,9 +30,10 @@ from src.analysis.clinical_feature_associations import (
     load_disease_feature_frame,
     load_disease_feature_frame_with_bc,
 )
-from src.analysis.io_utils import write_csv_atomic
 from src.analysis.phase_status import STATUS_MISSING_REQUIRED_DATA, STATUS_NOT_TESTED_GATE, PhaseStatus
 from src.analysis.sklearn_utils import fit_with_convergence_capture, l1_logistic_model
+from src.io_utils import write_csv_atomic
+from src.raman_bands import region_feature_columns
 from src.statistics.cluster_permutation import normalize_n_jobs
 from src.statistics.sequential_permutation import (
     resolve_sequential_stopping_config,
@@ -90,31 +91,16 @@ def _load_preregistered_panel_pool(
 
 
 def _region_feature_names(feature_columns: list[str], region: pd.Series) -> list[str]:
-    block = str(region["spectral_block"])
-    lower = float(region["start_cm-1"])
-    upper = float(region["end_cm-1"])
-    out: list[str] = []
-    for column in feature_columns:
-        if not column.startswith(f"{block}__"):
-            continue
-        _, raw = column.split("__", 1)
-        try:
-            wavenumber = float(raw)
-        except ValueError:
-            continue
-        if lower <= wavenumber <= upper:
-            out.append(column)
-    return out
+    return region_feature_columns(
+        feature_columns,
+        str(region["spectral_block"]),
+        float(region["start_cm-1"]),
+        float(region["end_cm-1"]),
+    )
 
 
 def _band_feature(frame: pd.DataFrame, feature_names: list[str], block: str, lower: float, upper: float) -> pd.Series:
-    columns: list[str] = []
-    for feature_name in feature_names:
-        if not feature_name.startswith(f"{block}__"):
-            continue
-        wavenumber = float(feature_name.split("__", 1)[1])
-        if lower <= wavenumber <= upper:
-            columns.append(feature_name)
+    columns = region_feature_columns(feature_names, block, lower, upper)
     if not columns:
         return pd.Series(np.nan, index=frame.index, dtype=float)
     return frame[columns].mean(axis=1)

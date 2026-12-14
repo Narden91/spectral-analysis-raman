@@ -25,7 +25,6 @@ from manuscript_ml import (  # noqa: E402
     print_stage_outputs,
     write_run_provenance,
 )
-from src.analysis.io_utils import write_csv_atomic  # noqa: E402
 from src.analysis.paired_lipid.nested_cv import INTERVAL_METHODS, IntervalMethod  # noqa: E402
 from src.analysis.paired_lipid.simulation import (  # noqa: E402
     CALIBRATION_SEED_RANGES,
@@ -38,6 +37,7 @@ from src.analysis.paired_lipid.simulation import (  # noqa: E402
     generate_synthetic_cohort,
     run_synthetic_scenario_suite,
 )
+from src.io_utils import write_csv_atomic  # noqa: E402
 
 __all__ = [
     "IntervalMethod",

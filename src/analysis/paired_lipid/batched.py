@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import contextlib
-import multiprocessing
 import os
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -88,6 +87,7 @@ from src.analysis.paired_lipid._gram_cache import (
     _precompute_division_constants as _precompute_division_constants,
 )
 from src.analysis.paired_lipid.cohort import CohortDataset, PairedLipidConfig
+from src.runtime import BOOTSTRAP_WORKER_ENV_VAR, resolve_parallel_workers
 
 
 @dataclass(slots=True)
@@ -163,30 +163,9 @@ def _resolve_cpu_bootstrap_workers(
     min_parallel_draws: int = 256,
 ) -> int:
     """Resolve safe CPU worker count for draw-chunk parallelism with nested-pool protection."""
-    if n_jobs == 1 or n_sub < min_parallel_draws:
+    if n_sub < min_parallel_draws:
         return 1
-    if os.environ.get("_PAIRED_LIPID_IN_BOOTSTRAP_WORKER") == "1":
-        return 1
-    if multiprocessing.parent_process() is not None:
-        return 1
-    try:
-        import joblib.parallel
-
-        active_backend, _ = joblib.parallel.get_active_backend()
-        if getattr(active_backend, "nesting_level", 0) > 0:
-            return 1
-    except Exception:
-        pass
-    cpu_cnt = os.cpu_count() or 1
-    if n_jobs is None or int(n_jobs) == -1:
-        raw = cpu_cnt
-    elif int(n_jobs) < -1:
-        raw = max(1, cpu_cnt + 1 + int(n_jobs))
-    else:
-        raw = int(n_jobs)
-    if raw <= 1:
-        return 1
-    return max(1, min(raw, n_sub // 16))
+    return resolve_parallel_workers(max(1, n_sub // 16), n_jobs)
 
 
 def _compute_spec_traj_batch(
@@ -311,16 +290,16 @@ def _build_cpu_spec_traj_chunk_worker(
     batch_size: int,
 ) -> list[tuple[list[SpectralDivisionTrajectory], SpectralDivisionTrajectory]]:
     """Top-level picklable worker building CPU spectral trajectories for one draw chunk."""
-    prev_env = os.environ.get("_PAIRED_LIPID_IN_BOOTSTRAP_WORKER")
-    os.environ["_PAIRED_LIPID_IN_BOOTSTRAP_WORKER"] = "1"
+    prev_env = os.environ.get(BOOTSTRAP_WORKER_ENV_VAR)
+    os.environ[BOOTSTRAP_WORKER_ENV_VAR] = "1"
     try:
         with _single_thread_blas():
             return _build_spec_trajs_chunk_core(np, fold_spec_dconsts, M_chunk, cfg, batch_size)
     finally:
         if prev_env is None:
-            os.environ.pop("_PAIRED_LIPID_IN_BOOTSTRAP_WORKER", None)
+            os.environ.pop(BOOTSTRAP_WORKER_ENV_VAR, None)
         else:
-            os.environ["_PAIRED_LIPID_IN_BOOTSTRAP_WORKER"] = prev_env
+            os.environ[BOOTSTRAP_WORKER_ENV_VAR] = prev_env
 
 
 def _empty_spectral_division_trajectory(
@@ -1019,8 +998,8 @@ def _run_cpu_draw_chunk_worker(
     spectral_trajectories_chunk: list[tuple[list[SpectralDivisionTrajectory], SpectralDivisionTrajectory]] | None = None,
 ) -> tuple[tuple[np.ndarray, np.ndarray] | dict[str, np.ndarray], set[int]]:
     """Top-level picklable worker evaluating a CPU bootstrap draw chunk under single-thread BLAS."""
-    prev_env = os.environ.get("_PAIRED_LIPID_IN_BOOTSTRAP_WORKER")
-    os.environ["_PAIRED_LIPID_IN_BOOTSTRAP_WORKER"] = "1"
+    prev_env = os.environ.get(BOOTSTRAP_WORKER_ENV_VAR)
+    os.environ[BOOTSTRAP_WORKER_ENV_VAR] = "1"
     try:
         with _single_thread_blas():
             return _run_draws_chunk_core(
@@ -1040,9 +1019,9 @@ def _run_cpu_draw_chunk_worker(
             )
     finally:
         if prev_env is None:
-            os.environ.pop("_PAIRED_LIPID_IN_BOOTSTRAP_WORKER", None)
+            os.environ.pop(BOOTSTRAP_WORKER_ENV_VAR, None)
         else:
-            os.environ["_PAIRED_LIPID_IN_BOOTSTRAP_WORKER"] = prev_env
+            os.environ[BOOTSTRAP_WORKER_ENV_VAR] = prev_env
 
 
 def _run_batched_multiplicity_draws(

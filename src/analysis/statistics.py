@@ -16,8 +16,13 @@ from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
 from src import config
-from src.analysis.raman_bands import RAMAN_BANDS as BAND_REGISTRY
-from src.constants import CANONICAL_REGION_BOUNDS
+from src.constants import (
+    CANONICAL_REGION_BOUNDS,
+)
+from src.constants import (
+    infer_concatenated_range_split_index as _infer_concatenated_range_split_index,
+)
+from src.raman_bands import RAMAN_BANDS as BAND_REGISTRY
 
 logger = logging.getLogger(__name__)
 
@@ -230,35 +235,12 @@ def fdr_correction(
 
 
 def infer_concatenated_range_split_index(wavenumbers: np.ndarray) -> int:
-    """Infer the boundary between concatenated spectral ranges.
-
-    Whole-spectrum mode concatenates the fingerprint and CH-stretch regions,
-    which creates one much larger gap than the within-range channel spacing.
-    """
-    wavenumbers = np.asarray(wavenumbers, dtype=float)
-    if wavenumbers.ndim != 1 or wavenumbers.size < 3:
-        raise ValueError("wavenumbers must be a 1D array with at least 3 values")
-    if not np.all(np.diff(wavenumbers) > 0):
-        raise ValueError("wavenumbers must be strictly increasing")
-
-    gaps = np.diff(wavenumbers)
-    max_gap_index = int(np.argmax(gaps))
-    max_gap = float(gaps[max_gap_index])
-    typical_gap = float(np.nanmedian(np.abs(gaps)))
-    if not np.isfinite(typical_gap) or typical_gap <= 0:
-        raise ValueError("Could not determine typical wavenumber spacing")
-    if max_gap <= typical_gap * 5.0:
-        raise ValueError("No concatenated spectral-range boundary detected")
-
+    """Infer the boundary between concatenated spectral ranges."""
     _, expected_ch_stretch_start = _expected_whole_spectra_boundary()
-    split_index = max_gap_index + 1
-    if abs(float(wavenumbers[split_index]) - expected_ch_stretch_start) >= 200.0:
-        raise ValueError(
-            "Detected concatenated spectral-range boundary is implausibly far from the "
-            "expected CH-stretch start"
-        )
-
-    return split_index
+    return _infer_concatenated_range_split_index(
+        wavenumbers,
+        expected_ch_stretch_start=expected_ch_stretch_start,
+    )
 
 
 def summarize_group_centroid_distances(

@@ -21,8 +21,8 @@ import pandas as pd
 
 from src import get_confirmatory_panel_dir, get_cross_region_phase_dir
 from src import resolve_cfg as _cfg
-from src.analysis._reporting import dataframe_to_markdown
-from src.analysis.io_utils import load_csv_or_empty, write_csv_atomic, write_text_atomic
+from src.io_utils import load_csv_or_empty, write_csv_atomic, write_text_atomic
+from src.reporting.markdown import dataframe_to_markdown
 
 logger = logging.getLogger(__name__)
 

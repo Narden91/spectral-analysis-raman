@@ -32,8 +32,8 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from manuscript_ml import ensure_output_dir, print_stage_outputs, write_json_atomic  # noqa: E402
-from src.analysis.io_utils import write_text_atomic as _write_text_atomic  # noqa: E402
-from src.analysis.raman_bands import RAMAN_BANDS  # noqa: E402
+from src.io_utils import write_text_atomic as _write_text_atomic  # noqa: E402
+from src.raman_bands import RAMAN_BANDS  # noqa: E402
 
 _PREVIEW_BANNER = "SYNTHETIC PREVIEW — NOT COHORT EVIDENCE"
 _PREVIEW_BANNER_TEX = "SYNTHETIC PREVIEW --- NOT COHORT EVIDENCE"

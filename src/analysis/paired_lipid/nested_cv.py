@@ -69,7 +69,7 @@ from src.analysis.paired_lipid.splits import (
 from src.analysis.paired_lipid.splits import (
     make_participant_splits as make_participant_splits,
 )
-from src.analysis.raman_bands import RAMAN_BANDS
+from src.raman_bands import RAMAN_BANDS
 
 _outer_test_repeatability = outer_test_repeatability
 

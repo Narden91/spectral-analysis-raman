@@ -30,7 +30,6 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.analysis.io_utils import write_json_atomic  # noqa: E402
 from src.analysis.paired_lipid.cohort import (  # noqa: E402
     COVARIATE_PRESETS,
     PRE_EVENT_RISK_FACTORS,
@@ -42,7 +41,8 @@ from src.analysis.paired_lipid.cohort import (  # noqa: E402
 )
 from src.analysis.paired_lipid.nested_cv import INTERVAL_METHODS  # noqa: E402
 from src.analysis.paired_lipid.synthetic import generate_synthetic_cohort  # noqa: E402
-from src.analysis.raman_bands import RAMAN_BANDS  # noqa: E402
+from src.io_utils import write_json_atomic  # noqa: E402
+from src.raman_bands import RAMAN_BANDS  # noqa: E402
 
 FROZEN_SPECTRAL_GRID_BOUNDS: dict[str, Any] = {
     "block_1300_cm1": [734, 1788],

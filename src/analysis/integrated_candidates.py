@@ -19,9 +19,9 @@ import pandas as pd
 from src import get_classification_phase_dir, get_cross_region_phase_dir
 from src import resolve_cfg as _cfg
 from src.analysis.clinical_feature_associations import load_subject_feature_matrix
-from src.analysis.io_utils import load_csv_or_empty
 from src.analysis.phase_status import STATUS_MISSING_REQUIRED_DATA, PhaseStatus
-from src.analysis.raman_bands import biochemical_class_map
+from src.io_utils import load_csv_or_empty, write_csv_atomic
+from src.raman_bands import biochemical_class_map, configured_band_windows, region_feature_columns
 from src.statistics.multiple_testing import holm_adjust_series
 
 logger = logging.getLogger(__name__)
@@ -78,21 +78,12 @@ def _load_table_if_exists(path: str | Path | None) -> pd.DataFrame | None:
 
 
 def _region_feature_names(feature_columns: list[str], region: pd.Series) -> list[str]:
-    block = str(region["spectral_block"])
-    lower = float(region["start_cm-1"])
-    upper = float(region["end_cm-1"])
-    out: list[str] = []
-    for column in feature_columns:
-        if not column.startswith(f"{block}__"):
-            continue
-        _, raw = column.split("__", 1)
-        try:
-            wavenumber = float(raw)
-        except ValueError:
-            continue
-        if lower <= wavenumber <= upper:
-            out.append(column)
-    return out
+    return region_feature_columns(
+        feature_columns,
+        str(region["spectral_block"]),
+        float(region["start_cm-1"]),
+        float(region["end_cm-1"]),
+    )
 
 
 def _annotate_covariate_persistence(
@@ -224,12 +215,7 @@ def _annotate_biological_pca_overlap(
 
 
 def _band_windows(cfg: dict[str, Any]) -> dict[str, tuple[float, float]]:
-    bands_cfg = cfg.get("whole_spectra", {}).get("bands", {})
-    out: dict[str, tuple[float, float]] = {}
-    for band_name, limits in bands_cfg.items():
-        if isinstance(limits, (list, tuple)) and len(limits) == 2:
-            out[str(band_name)] = (float(limits[0]), float(limits[1]))
-    return out
+    return configured_band_windows(cfg, strict=False)
 
 
 def _band_class_map(cfg: dict[str, Any]) -> dict[str, str]:
@@ -452,6 +438,6 @@ def run_integrated_candidates(
     candidates = candidates.loc[:, ordered].reset_index(drop=True)
 
     out_path = target_dir / "integrated_candidate_regions.csv"
-    candidates.to_csv(out_path, index=False)
+    write_csv_atomic(candidates, out_path, index=False)
     logger.info("Integrated candidate table written to %s", out_path)
     return {"integrated_candidate_regions": out_path}

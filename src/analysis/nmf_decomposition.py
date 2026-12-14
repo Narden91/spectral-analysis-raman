@@ -14,8 +14,6 @@ for the 1525 cm⁻¹ region per the conservative claim-boundary rule.
 from __future__ import annotations
 
 import logging
-import multiprocessing
-import os
 import warnings
 from dataclasses import dataclass
 from pathlib import Path
@@ -36,10 +34,11 @@ from src.analysis.clinical_feature_associations import (
     filter_disease_subjects,
     load_subject_feature_matrix,
 )
-from src.analysis.io_utils import write_csv_atomic
-from src.analysis.paired_lipid._backend import _single_thread_blas
 from src.analysis.preregistered_panel import panel_cfg
-from src.analysis.raman_bands import RAMAN_BANDS
+from src.io_utils import write_csv_atomic
+from src.raman_bands import RAMAN_BANDS
+from src.runtime import _single_thread_blas
+from src.runtime import resolve_parallel_workers as _resolve_parallel_workers
 
 logger = logging.getLogger(__name__)
 
@@ -116,33 +115,6 @@ def _matched_component_stability(reference: np.ndarray, components: list[np.ndar
         ordered[row_idx] = similarity[row_idx, col_idx]
         matched_scores.append(ordered)
     return np.median(np.vstack(matched_scores), axis=0)
-
-
-def _resolve_parallel_workers(n_tasks: int, n_jobs: int | None) -> int:
-    if n_tasks <= 1 or n_jobs == 0 or n_jobs == 1:
-        return 1
-    if os.environ.get("_PAIRED_LIPID_IN_BOOTSTRAP_WORKER") == "1":
-        return 1
-    if multiprocessing.parent_process() is not None:
-        return 1
-    try:
-        import joblib.parallel
-
-        active_backend, _ = joblib.parallel.get_active_backend()
-        if getattr(active_backend, "nesting_level", 0) > 0:
-            return 1
-    except Exception:
-        pass
-    cpu_cnt = os.cpu_count() or 1
-    if n_jobs is None or int(n_jobs) == -1:
-        raw = cpu_cnt
-    elif int(n_jobs) < -1:
-        raw = max(1, cpu_cnt + 1 + int(n_jobs))
-    else:
-        raw = int(n_jobs)
-    if raw <= 1:
-        return 1
-    return min(raw, n_tasks)
 
 
 def _fit_single_nmf_seed(
