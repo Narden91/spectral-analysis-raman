@@ -251,7 +251,7 @@ As exploratory checks using alternative spectral summaries, we computed non-nega
 \section{Assessment of measurement-count imbalance}
 \label{sec:measurement_imbalance}
 
-Controls generally contributed fewer mapped-area measurements per spectral block than stroke participants. Two-stage median aggregation gave each participant one spectrum per block, but unequal measurement counts could affect its precision. We therefore downsampled each participant's measurements to the cohort-wide minimum of two per block (one participant had an excluded area), recomputed participant medians, and refitted the three participant-level PCA models across 500 seeded draws. Canonical and mean resampled PC1 variance were 75.8\% and 74.2\% for the fingerprint block (95\% resampling range 70.6--77.6\%), 67.1\% and 68.6\% for C--H (65.8--71.0\%), and 62.5\% and 59.3\% for the whole spectrum (56.3--62.4\%). Cosine similarity between resampled and canonical PC1 loadings ranged from 0.992 to 1.000 across the models. The dominant PC1 pattern persisted after matching measurement counts; this check does not address effects on classification, univariate band comparisons, clinical associations, or PC2/PC3 ordering.
+Controls generally contributed fewer mapped-area measurements per spectral block than stroke participants. Two-stage median aggregation gave each participant one spectrum per block, but unequal measurement counts could affect its precision. We therefore downsampled each participant's measurements to the cohort-wide minimum of two per block (one participant had an excluded area), recomputed participant medians, and refitted the three participant-level PCA models across 500 seeded draws. Canonical and mean resampled PC1 variance were 75.8\% and 74.2\% for the fingerprint block (95\% resampling range 70.6--77.6\%), 67.1\% and 68.6\% for C--H (65.8--71.0\%), and 62.5\% and 59.3\% for the whole spectrum (56.3--62.4\%). Cosine similarity between resampled and canonical PC1 loadings ranged from 0.992 to 1.000 across the models. The dominant PC1 pattern persisted after matching measurement counts; this \textcolor{red}{two-area downsampling }check does not address effects on clinical associations or PC2/PC3 ordering\textcolor{red}{, whereas matched single-sample sensitivity analyses for univariate band comparisons and primary PLS-DA classification are reported in Section~S12}.
 
 
 \section{\textcolor{red}{Post-hoc prevalence of the 21 curated Raman windows}}
@@ -375,6 +375,111 @@ High-FP (1140--1788~\si{\per\centi\metre}, re-norm.\ SNV) & 649 & 0.659 \mbox{(0
 Buffer-free (High-FP SNV + C--H) & 1,396 & 0.664 \mbox{(0.526--0.763)} & 0.722 \mbox{(0.543--0.825)} & 0.696 (0.005) & 0.667 / 0.734 \\
 Non-glycerol/PO$_4$ FP (re-norm.\ SNV) & 527 & 0.652 \mbox{(0.521--0.757)} & 0.718 \mbox{(0.563--0.834)} & 0.648 (0.005) & 0.679 / 0.769 \\
 Six-band raw bio.\ composition & 6 & 0.686 \mbox{(0.541--0.790)} & 0.746 \mbox{(0.600--0.864)} & 0.711 (0.005) & 0.712 / 0.796 \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+
+\section{\textcolor{red}{Sample accounting, hierarchical variance decomposition, and matched single-sample sensitivity}}
+\label{sec:variance_hierarchy}
+
+\textcolor{red}{Across the 147 participants, 95 stroke participants contributed two paired technical-replicate samples from a single blood collection, 2 stroke participants contributed one sample, and all 50 controls contributed one sample (242 prepared samples in total: 192 stroke and 50 control; \cref{tab:sample_accounting}). Every sample carried a unique numeric sample identifier and one acquisition mode, and each was mapped across three 5$\times$5 coffee-ring areas (75 spectra per sample and block) for a total of 726 acquired mapped areas and 18,150 acquired spectra per block (1,452 area records and 36,300 spectra across both blocks). Quality control retained 17,725 fingerprint spectra (97.7\%; 14,020 stroke, 3,705 control) across 721 mapped areas (572/576 stroke, 149/150 control; one control lost one area, which fixed the cohort-wide minimum at two areas in Section~S8) and 17,201 C--H spectra (94.8\%; 13,524 stroke, 3,677 control) across 717 mapped areas (567/576 stroke, 150/150 control; minimum three areas per participant in both groups). All 95 paired stroke participants retained two quality-controlled samples in both blocks, and median retention per retained area was 25 pixels (IQR 25--25) in both groups and blocks. Individual blood-draw timestamps and per-stage replication records (indicating whether upstream plasma aliquoting, SEC elution, ultrafiltration, droplet deposition, or measurement sessions were independently repeated) were not available in the study metadata; numeric sample identifiers are therefore not treated as verified processing order.}
+
+\begin{table}[htbp]
+\centering
+{\color{red}
+\caption{Complete acquired and quality-controlled (QC) sample, mapped-area, and spectrum accounting by cohort ($n=147$ participants). All 242 samples had three acquired mapped areas of 25 positions per block (75 spectra per sample and block); all 95 paired stroke participants retained two QC-valid samples in both blocks, and median retention per retained area was 25 pixels (IQR 25--25) across all cohorts and blocks.}
+\label{tab:sample_accounting}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X r r r@{}}
+\toprule
+Metric (per acquisition block unless noted) & Stroke & Controls & Total \\
+\midrule
+Participants (paired / single-sample) & 97 (95 / 2) & 50 (0 / 50) & 147 (95 / 52) \\
+Prepared EV-enriched samples & 192 & 50 & 242 \\
+Mapped areas acquired (3 per sample) & 576 & 150 & 726 \\
+Spectra acquired (25 per area) & 14,400 & 3,750 & 18,150 \\
+\addlinespace
+Fingerprint QC-retained areas (min/participant) & 572 (3) & 149 (2) & 721 (2) \\
+Fingerprint QC-retained spectra (\%) & 14,020 (97.4\%) & 3,705 (98.8\%) & 17,725 (97.7\%) \\
+Fingerprint spectra/participant, med.\ (IQR; min) & 150 (148--150; 73) & 75 (75--75; 50) & 148 (75--150; 50) \\
+\addlinespace
+C--H QC-retained areas (min/participant) & 567 (3) & 150 (3) & 717 (3) \\
+C--H QC-retained spectra (\%) & 13,524 (93.9\%) & 3,677 (98.1\%) & 17,201 (94.8\%) \\
+C--H spectra/participant, med.\ (IQR; min) & 150 (144--150; 22) & 75 (75--75; 57) & 143 (75--150; 22) \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\textcolor{red}{To partition spatial, technical, and between-participant variability, we applied an unbalanced nested ANOVA method-of-moments (MoM) variance decomposition (zero negative variance estimates; sum-of-squares reconstruction error $\le 1.4\times 10^{-16}$) across four nested levels in the 95 paired stroke participants (participants $P$, paired samples within participants $S$, mapped areas within samples $A$, and pixels within areas $E$) and across three levels in the 50 single-sample controls (combined participant-plus-sample $P+S$, areas $A$, and pixels $E$; \cref{tab:variance_hierarchy}). Nested linear mixed-effects restricted maximum likelihood (REML) models converged on all 10 cross-checked scalar features and matched MoM within 1.8 percentage points on nine features (for example, fingerprint PC1: 52.0/29.5/8.8/9.7\% REML vs.\ 51.9/30.0/8.5/9.6\% MoM; 1440~\si{\per\centi\metre}: 55.7/28.8/6.8/8.7\% vs.\ 55.2/29.3/6.8/8.6\%); larger differences on C--H PC1 (53.0/19.8/12.9/14.3\% REML vs.\ 41.0/24.2/14.5/20.3\% MoM) and 2853~\si{\per\centi\metre} (55.6/26.9/5.3/12.2\% vs.\ 50.8/29.6/5.6/14.1\%) reflect higher QC-driven area and pixel imbalance in the C--H block. Because controls contributed one sample per participant, control $(P+S)$ combines participant and sample variance and matches the stroke $P+S$ sum on leading components (86.9\% vs.\ 81.9\% for fingerprint PC1; 61.4\% vs.\ 65.1\% for C--H PC1; 87.6\% vs.\ 85.2\% for MFA PC1), whereas between-area ($A$) and pixel ($E$) shares are directly comparable between cohorts. After collapsing 25 pixels into area medians in stroke, multivariate three-level trace shares were 52.8\% $P$, 26.1\% $S$, and 21.0\% $A$ in the fingerprint block and 51.1\% $P$, 21.3\% $S$, and 27.6\% $A$ in C--H stretching. Within-sample area-to-area reliability (one-way random-effects $\mathrm{ICC}(1,1)$ to $\mathrm{ICC}(1,k)$ for $k_0\approx 3$ areas per sample) was high in both cohorts: fingerprint PC1 rose from 0.893 to 0.961 in stroke ($k_0=2.98$, 192 samples) and from 0.917 to 0.971 in controls ($k_0=2.98$, 50 samples), while C--H PC1 rose from 0.812 to 0.927 in stroke ($k_0=2.95$) and from 0.784 to 0.916 in controls ($k_0=3.00$). Across the 95 paired stroke participants, unbiased cross-sample root-mean-square spectral distance (comparing a subset from one replicate against the independent paired replicate's full median) fell from 0.2392 SNV units (1 pixel) to 0.1373 (1 area, $-42.6\%$) and 0.1240 (1 sample of three areas, $-48.2\%$; between-participant pairwise median 0.2002) in the fingerprint block, and from $3.872\times 10^{-4}$ $L_1$-area units to $2.632\times 10^{-4}$ ($-32.0\%$) and $2.414\times 10^{-4}$ ($-37.7\%$; between-participant pairwise median $4.042\times 10^{-4}$) in C--H stretching; this reduction quantifies the precision gain of multi-area averaging across coffee-ring heterogeneity \cite{filik2007,esmondewhite2014}. Systematic order offset between higher- and lower-numbered paired stroke replicates (Sample~B minus Sample~A) was negligible: 0.97\% of multivariate pair mean squared difference in the fingerprint block and 1.26\% in C--H stretching, with $|d_z|=0.019$--0.122 (all Wilcoxon $p\ge 0.59$) across all five PCs and $|d_z|\le 0.229$ (all $p\ge 0.074$) across all 12 tested curated windows (nominal $p=0.031$, $d_z=+0.258$, 6.3\% of pair MSD on 1744/1440~\si{\per\centi\metre}). Two-way mixed-effects absolute-agreement reliability across paired stroke sample medians ($\mathrm{ICC}(A,1)$ single-sample; $\mathrm{ICC}(A,2)$ two-sample average; one-way $\mathrm{ICC}(1,1)$ agreed within 0.002 on PCs and within 0.010 across all features) was moderate for one sample (0.579--0.704 on PCs, 0.475--0.719 across 12 windows, 0.390--0.670 on strictly biological pre-normalization ratios) and rose to 0.734--0.826, 0.645--0.836, and 0.562--0.802 when averaging paired replicates (\cref{tab:variance_hierarchy}).}
+
+\begin{table}[htbp]
+\centering
+{\color{red}
+\caption{Hierarchical variance decomposition (unbalanced nested ANOVA method of moments) and paired-sample absolute-agreement reliability in 95 paired stroke participants ($P$: participant, $S$: paired sample, $A$: mapped area, $E$: pixel) and 50 single-sample controls ($P+S$: combined participant and sample, $A$: area, $E$: pixel). $\mathrm{ICC}(A,1)$ and $\mathrm{ICC}(A,2)$ report single-sample and two-sample-average two-way mixed-effects absolute agreement across paired stroke sample medians. $^\dagger$Strictly biological pre-normalization ratios report three-level area-median variance shares ($P / S / A$) in stroke to avoid unstable pixel-level ratio division, alongside sample-median $\mathrm{ICC}(A,1)$ / $\mathrm{ICC}(A,2)$.}
+\label{tab:variance_hierarchy}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X c c c@{}}
+\toprule
+Spectral domain or feature & Stroke: $P / S / A / E$ (\%) & Controls: $(P+S) / A / E$ (\%) & Stroke $\mathrm{ICC}(A,1) / (A,2)$ \\
+\midrule
+Canonical FP trace (1,055 ch, SNV) & 27.4 / 13.3 / 7.0 / 52.3 & 56.3 / 7.6 / 36.1 & --- \\
+Canonical C--H trace (747 ch, $L_1$-area) & 7.8 / 4.0 / 4.3 / 83.9 & 13.9 / 3.8 / 82.2 & --- \\
+Buffer-free High-FP (649 ch, re-norm.) & 26.9 / 12.7 / 5.1 / 55.2 & 53.5 / 5.7 / 40.7 & --- \\
+Non-glycerol/PO$_4$ FP (527 ch, re-norm.) & 20.3 / 7.8 / 2.8 / 69.2 & 35.7 / 4.1 / 60.2 & --- \\
+\addlinespace[3pt]
+Fingerprint PC1 & 51.9 / 30.0 / 8.5 / 9.6 & 86.9 / 7.1 / 6.1 & 0.579 / 0.734 \\
+Fingerprint PC2 & 54.8 / 10.4 / 17.8 / 17.0 & 52.1 / 28.9 / 18.9 & 0.704 / 0.826 \\
+C--H PC1 & 41.0 / 24.2 / 14.5 / 20.3 & 61.4 / 14.3 / 24.3 & 0.649 / 0.787 \\
+C--H PC2 & 36.4 / 13.1 / 20.6 / 29.9 & 59.3 / 16.9 / 23.8 & 0.626 / 0.770 \\
+Joint MFA PC1 (paired pixels) & 52.8 / 32.4 / 6.3 / 8.5 & 87.6 / 5.8 / 6.6 & 0.616 / 0.762 \\
+\addlinespace[3pt]
+980~\si{\per\centi\metre} (matrix/PO$_4$-overlap) & 48.6 / 20.1 / 9.2 / 22.2 & 77.5 / 7.7 / 14.8 & 0.641 / 0.781 \\
+1060~\si{\per\centi\metre} (matrix/PO$_4$-overlap) & 30.1 / 16.9 / 15.7 / 37.3 & 66.8 / 15.3 / 18.0 & 0.475 / 0.645 \\
+1465~\si{\per\centi\metre} (matrix-overlap) & 47.4 / 13.8 / 8.9 / 29.9 & 73.1 / 8.4 / 18.4 & 0.719 / 0.836 \\
+2937~\si{\per\centi\metre} (matrix-overlap) & 21.6 / 8.0 / 18.5 / 51.9 & 14.2 / 23.5 / 62.3 & 0.631 / 0.774 \\
+1156~\si{\per\centi\metre} (carotenoid) & 20.0 / 15.0 / 9.5 / 55.5 & 65.9 / 8.6 / 25.5 & 0.483 / 0.651 \\
+1301~\si{\per\centi\metre} (lipid CH$_2$ twist) & 42.0 / 28.8 / 11.9 / 17.3 & 81.4 / 8.4 / 10.2 & 0.521 / 0.685 \\
+1440~\si{\per\centi\metre} (lipid CH$_2$/CH$_3$) & 55.2 / 29.3 / 6.8 / 8.6 & 87.1 / 6.8 / 6.1 & 0.602 / 0.752 \\
+1525~\si{\per\centi\metre} (carotenoid) & 32.1 / 23.4 / 11.3 / 33.1 & 78.9 / 8.6 / 12.5 & 0.519 / 0.684 \\
+1657~\si{\per\centi\metre} (lipid C=C / amide~I) & 57.0 / 22.9 / 8.0 / 12.1 & 85.9 / 6.3 / 7.8 & 0.650 / 0.788 \\
+1744~\si{\per\centi\metre} (lipid ester C=O) & 24.6 / 8.8 / 11.1 / 55.5 & 50.1 / 15.9 / 34.0 & 0.556 / 0.715 \\
+2853~\si{\per\centi\metre} (lipid CH$_2$ sym.) & 50.8 / 29.6 / 5.6 / 14.1 & 77.8 / 4.8 / 17.4 & 0.640 / 0.781 \\
+\addlinespace[3pt]
+1156/1440~\si{\per\centi\metre} (pre-norm.)$^\dagger$ & 28.8 / 36.3 / 34.9 / --- & --- & 0.601 / 0.751 \\
+1525/1440~\si{\per\centi\metre} (pre-norm.)$^\dagger$ & 60.4 / 18.0 / 21.5 / --- & --- & 0.670 / 0.802 \\
+1744/1440~\si{\per\centi\metre} (pre-norm.)$^\dagger$ & 22.6 / 21.6 / 55.8 / --- & --- & 0.390 / 0.562 \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\textcolor{red}{To assess whether the six-versus-three mapped-area acquisition imbalance inflated case-control separation, we matched every participant to one sample (three acquired mapped areas) by retaining the lower-numbered paired stroke replicate (Sample~A), the higher-numbered replicate (Sample~B), or one randomly selected replicate per paired stroke participant alongside the 2 single-sample stroke participants and all 50 single-sample controls ($n=147$). Across the 21 canonical normalized windows (Benjamini--Hochberg $q<0.05$), 19/21 remained significant for Sample~A, 20/21 for Sample~B, and a median of 19/21 (range 18--20, mean 19.3) across 200 random single-sample draws. All 18 fingerprint windows (17/18 in 100.0\% of draws; 1721~\si{\per\centi\metre} in 98.5\%) and 2853~\si{\per\centi\metre} (100.0\%, mean $r=-0.453$ vs.\ canonical $-0.460$) remained stable; only the two borderline C--H closure windows frequently rose above $q=0.05$ (2890~\si{\per\centi\metre}: mean $r=-0.161$ vs.\ $-0.209$, significant in 9.5\% of draws; 2937~\si{\per\centi\metre}: mean $r=+0.172$ vs.\ $+0.202$, significant in 18.0\% of draws). Refitting the primary nested cross-validation PLS-DA protocol (Section~S3) under matched single-sample aggregation produced modest expected reliability attenuation while retaining above-chance discrimination (\cref{tab:single_sample_plsda}): Sample~A reached balanced accuracy 0.626 and ROC--AUC 0.688, Sample~B reached 0.649 and 0.694 (both sex-stratified $p=0.005$, $B=200$), and 20 random draws averaged $0.631\pm 0.020$ (range 0.592--0.670) and $0.685\pm 0.017$ (range 0.647--0.718), with female-only models averaging 0.672 and 0.724. Buffer-free single-sample PLS-DA models (1,396 channels, re-normalized high-fingerprint SNV plus C--H stretching) likewise retained sex-stratified significance ($p=0.010$ for Sample~A; $p=0.020$ for Sample~B). These single-sample checks do not extend to within-stroke clinical models or secondary nonlinear classifiers and do not exclude clinical, demographic, or session-level confounding.}
+
+\begin{table}[htbp]
+\centering
+{\color{red}
+\caption{Matched single-sample case-control PLS-DA sensitivity ($n=97$ stroke vs.\ $n=50$ controls; one sample of three acquired mapped areas per participant), fitted under the primary nested cross-validation protocol of Section~S3. Intervals in rows 1--3 are 1,000-resample participant-level out-of-bag bootstrap 95\% CIs; row 4 reports mean $\pm$ SD with min--max range across 20 random single-sample draws (female-only ranges: BA 0.642--0.701, ROC--AUC 0.692--0.761). Locked BA ($p$) gives the locked five-fold partition statistic and sex-stratified permutation $p$-value ($B=200$ draws in rows 1--3 and 5; $B=400$ in row 6). Across 200 random single-sample draws, 19/21 (range 18--20) curated univariate windows remained significant at Benjamini--Hochberg $q<0.05$.}
+\label{tab:single_sample_plsda}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth} >{\centering\arraybackslash}X >{\centering\arraybackslash}X c c@{}}
+\toprule
+Representation (1 sample / participant) & Balanced acc.\ (95\% CI / range) & ROC--AUC (95\% CI / range) & Locked BA ($p$) & Female BA / AUC \\
+\midrule
+Whole spectrum (canonical, 2-sample stroke; \cref{tab:cvd_ml}) & 0.655 \mbox{(0.538--0.771)} & 0.711 \mbox{(0.550--0.823)} & 0.656 (0.005) & 0.645 / 0.712 \\
+Whole spectrum, Sample~A only (1,802 ch) & 0.626 \mbox{(0.505--0.736)} & 0.688 \mbox{(0.514--0.810)} & 0.630 (0.005) & 0.659 / 0.707 \\
+Whole spectrum, Sample~B only (1,802 ch) & 0.649 \mbox{(0.526--0.740)} & 0.694 \mbox{(0.533--0.808)} & 0.632 (0.005) & 0.708 / 0.753 \\
+Whole spectrum, 20 random draws (mean $\pm$ SD) & 0.631 $\pm$ 0.020 \mbox{(0.592--0.670)} & 0.685 $\pm$ 0.017 \mbox{(0.647--0.718)} & --- & 0.672 / 0.724 \\
+Buffer-free (1,396 ch), Sample~A only & 0.632 & 0.684 & 0.645 (0.010) & 0.676 / 0.743 \\
+Buffer-free (1,396 ch), Sample~B only & 0.645 & 0.697 & 0.615 (0.020) & 0.712 / 0.769 \\
 \bottomrule
 \end{tabularx}
 }
