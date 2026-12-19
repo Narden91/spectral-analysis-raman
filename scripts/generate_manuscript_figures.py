@@ -34,11 +34,11 @@ from src.analysis.io_utils import load_csv_or_empty
 from src.analysis.journal_figures import _plot_block_panel
 from src.analysis.raman_bands import RAMAN_BANDS
 from src.data_preparation.manifest import hash_file
-from src.reporting.candidate_region_report import _classify_candidate
 from src.visualization.spectral_summary_plots import (
     BAND_CATEGORY_COLORS,
     BAND_CATEGORY_LABELS,
     CONDITION_COLORS,
+    REGION_COLORS,
     _add_raman_band_spans,
     _annotate_peaks,
     _set_spectrum_limits,
@@ -905,11 +905,9 @@ def _draw_clinical_association_panels() -> None:
     if candidates.empty or correlations.empty:
         return
 
-    # Candidate-region classes come from each recorded evidence status.
+    # Color and marker shape jointly distinguish the two spectral blocks
+    # (all fallback candidate regions were unsupported after multiplicity control).
     fig, ax = _clinical_panel_axes()
-    candidates = candidates.assign(
-        report_class=candidates.apply(_classify_candidate, axis=1)
-    )
     for block, marker in (("1300", "o"), ("2850", "^")):
         block_df = candidates.loc[candidates["spectral_block"].astype(str) == block]
         ax.scatter(
@@ -917,7 +915,7 @@ def _draw_clinical_association_panels() -> None:
             block_df["max_abs_effect"].to_numpy(dtype=float),
             s=12,
             marker=marker,
-            color=block_df["report_class"].map({"exploratory": "#E9C46A", "unsupported": "#F4A261"}),
+            color=REGION_COLORS[block],
             edgecolors="white",
             linewidths=0.3,
             label=f"{block} block",

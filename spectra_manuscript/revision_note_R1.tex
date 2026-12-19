@@ -1,0 +1,210 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Encoding & font ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+% Preserve the reviewer's original Unicode punctuation and symbols in the source.
+\DeclareUnicodeCharacter{FF1A}{\makebox[1em][c]{:}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\DeclareUnicodeCharacter{00B1}{\ensuremath{\pm}}
+\DeclareUnicodeCharacter{00B2}{\textsuperscript{2}}
+\DeclareUnicodeCharacter{00F7}{\ensuremath{\div}}
+\DeclareUnicodeCharacter{2013}{--}
+\usepackage{lmodern}
+
+% --- Layout ---
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{parskip}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+
+% --- Color & boxes ---
+\usepackage{xcolor}
+\usepackage[framemethod=TikZ]{mdframed}
+
+% --- Hyperlinks ---
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+% =========================================================
+%   STYLE: Comment / Reply blocks
+% =========================================================
+\definecolor{commentbg}{RGB}{240,240,245}
+\definecolor{commentframe}{RGB}{100,100,140}
+
+\newmdenv[
+  backgroundcolor=commentbg,
+  linecolor=commentframe,
+  linewidth=0.5pt,
+  innertopmargin=8pt,
+  innerbottommargin=8pt,
+  innerleftmargin=10pt,
+  innerrightmargin=10pt,
+  roundcorner=4pt,
+  skipabove=8pt,
+  skipbelow=4pt
+]{commentbox}
+
+% Counter for comments, reset at each Reviewer
+\newcounter{revcomment}[section]
+\renewcommand{\therevcomment}{\arabic{section}.\arabic{revcomment}}
+
+\newcommand{\rcomment}[1]{%
+  \refstepcounter{revcomment}%
+  \begin{commentbox}
+  \textbf{Comment \therevcomment.} {\itshape #1}
+  \end{commentbox}
+}
+
+\newcommand{\rreply}[1]{%
+  \noindent\textbf{Reply.} #1\par\vspace{2\baselineskip}
+}
+
+% Editor comments, kept separate from reviewer comment numbering
+\newcounter{editorcomment}
+
+\newcommand{\ecomment}[1]{%
+  \refstepcounter{editorcomment}%
+  \begin{commentbox}
+  \textbf{Comment \arabic{editorcomment}.} {\itshape #1}
+  \end{commentbox}
+}
+
+\newcommand{\rgeneral}[1]{%
+  \begin{commentbox}
+  \textbf{General comment.} {\itshape #1}
+  \end{commentbox}
+}
+
+\newcommand{\reviewer}{%
+  \ifnum\value{section}>0\clearpage\fi
+  \stepcounter{section}
+  \section*{Reviewer \#\arabic{section}}
+}
+
+\title{Response to Reviewers -- Revision 1 (R1)\\[0.5em]
+  \normalsize Journal: Spectrochimica Acta Part A: Molecular and Biomolecular Spectroscopy\\[0.25em]
+  Manuscript ID: \texttt{SAA-D-26-06582} \quad Decision: Minor Revision\\[0.5em]
+  \textit{Participant-level Raman spectroscopy of circulating EV-enriched fractions reveals distributed spectral differences in ischemic stroke patients}}
+\author{\normalsize Emanuele Nardone, Nikita Belko\textsuperscript{*}, Tuomas Kilpel\"{a}inen, Olga Neustroeva, Agnieszka S{\l}owik,\\
+  \normalsize Nikolaus Plesnila, Aurel Popa-Wagner, Jacopo Zini, Francesco Piga, Saara Zini,\\
+  \normalsize Pia Damlin, Emma Gribchenko, Tarja Malm, Polina Kuzhir\\[0.25em]
+  \small \textsuperscript{*}Corresponding author (\texttt{nikita.belko@uef.fi})}
+\date{\normalsize\today}
+
+\begin{document}
+\maketitle
+
+% =========================================================
+%   REVIEWER 1 (Initial submission, 15/12/2026)
+% =========================================================
+\reviewer
+
+\rgeneral{Review on manuscript entitled\\
+Participant-level Raman spectroscopy of circulating EV-enriched fractions reveals distributed spectral differences in ischemic stroke patients
+
+The study presents a relevant and methodologically considered investigation of Raman spectroscopy as a label-free approach for characterizing extracellular-vesicle (EV)-enriched biofluid fractions in ischemic stroke. The use of participant-level spectral aggregation, whereby quality-controlled, region-normalized spectra were summarized into a single median spectrum per participant, however, is a methodological refinement, but it should not be presented as the first application of sample-level spectral aggregation in this research area (\href{https://doi.org/10.1016/j.redox.2025.103841}{\texttt{10.1016/j.redox.2025.103841}}, e.g., where 10 spectra were collected from 1 sample).
+
+Obviously, by using 97 stroke participants and 50 controls as the independent analytical units, the study provides a clinically meaningful assessment of interindividual spectral variation.
+
+An important finding is the predominance of lipid-associated spectral regions in the principal component analysis, with PC1 accounting for 75.8\% and 67.1\% of the normalized interparticipant variance in the fingerprint and C–H stretching regions, respectively. The persistence of this pattern within the stroke cohort suggests that lipid-related spectral variation is a major source of biochemical heterogeneity, rather than simply a consequence of differences between stroke and control groups. Nevertheless, high variance explained by the first principal component does not establish disease specificity or biological relevance. It may also reflect differences in sample composition, lipid abundance, lipoprotein contamination, or preanalytical variability. The predominance of lipid-associated signals was already reported in the Parkinson's disease studies, which identified prominent lipid contributions in the C–H stretching region. Therefore, the novelty lies more in the systematic participant-level characterization of these signals in stroke than in identifying lipid dominance itself.
+
+The correlated increases and decreases across normalized spectral domains are potentially informative, but they also warrant careful interpretation. Because the spectra were region-normalized, relative changes in one biochemical domain may partly arise from changes elsewhere in the spectrum. Thus, the observed differences should not automatically be interpreted as absolute increases or decreases in specific molecular constituents. Moreover, the unmatched and sex-imbalanced study population introduces potential confounding, limiting the extent to which the spectral differences can be attributed specifically to ischemic stroke.
+
+The main positive aspect of the present study is that it does not demonstrate a convincing prognostic relationship between Raman profiles and cognitive outcomes. The negative cross-validated R² values for MoCA endpoints are important because they prevent the authors from equating biochemical group differences with clinical prediction. This is scientifically appropriate and provides a useful assessment of the limitations of Raman-based classification.}
+
+\rreply{
+
+}
+
+\rcomment{The authors used region-normalized spectra. This is a reasonable analytical choice, but it introduces an interpretational limitation: relative spectral changes do not necessarily represent absolute biochemical concentration changes. The authors should clarify whether normalization could explain some of the correlated increases and decreases observed across the 21 spectral windows.}
+
+\rreply{
+
+}
+
+\rcomment{Could the Raman signal originating from the buffer potentially influence the measured spectra and, consequently, the interpretation of the results? This is an important methodological issue that deserves clarification from the authors.}
+
+\rreply{
+
+}
+
+\rcomment{The variability between different measurement spots within the same sample, and the variability between independently prepared samples, should be distinguished from genuine biological variability between participants. If only one spot from one dried EV-enriched sample was examined using a coffee-ring preparation, the authors may be underestimating an important source of technical and spatial variability.}
+
+\rreply{
+
+}
+
+\subsection*{Additional comments}
+\vspace{4pt}
+\begin{commentbox}
+{\itshape My recommendation: minor revision. A well-written, well-structured manuscript. However, the method, the experimental design and the outcomes are not new; its novelty lies solely in its application to ischemic disease.}
+\end{commentbox}
+
+\rreply{
+
+}
+
+% Note: Source PDF lists "Attached file: Review on manuscript entitle1.docx" under Reviewer 1.
+
+% =========================================================
+%   REVIEWER 2 (Initial submission, 19/12/2026)
+% =========================================================
+\reviewer
+
+\rgeneral{The authors present a Raman spectroscopy study of SEC-derived EV-enriched plasma fractions in which all spectra from each participant were aggregated into a single median spectrum, and participant-level principal component analysis, case–control classification and within-stroke clinical association analyses were performed, with nested cross-validation, permutation testing and FDR correction used to control statistical risk. The study is well designed and the analytical workflow is reasonably complete, and the negative findings are discussed candidly. However, several issues should be addressed before the manuscript can be considered for publication.
+
+Suggestion: Minor revision}
+
+\rreply{
+
+}
+
+\rcomment{The graphical abstract labels the control group as ``Healthy controls (n = 50)'', whereas Section 2.2 reports only ``50 controls (40 female, 10 male)'' and does not state whether the controls were healthy individuals or provide their age and eligibility criteria. The authors should define the control group and report its basic characteristics.}
+
+\rreply{
+
+}
+
+\rcomment{Both the final paragraph of Section 2.2 and the statement ``Ethics Approval and Consent to Participate'' indicate only that ``All stroke participants provided written informed consent'', with no mention of consent or ethical approval for the 50 controls. Please clarify.}
+
+\rreply{
+
+}
+
+\rcomment{The sample size is not consistent across sections. Section 2.4 states that three areas were mapped per sample in each acquisition block, each as a 5×5 grid of 25 positions, ``giving 75 spectra per sample and block'', while Section 3.1 reports 18,150 spectra and 726 mapped areas. These figures imply 18,150 ÷ 75 = 242 samples and 242 × 3 = 726 areas, which are internally consistent and correspond to approximately 192 stroke samples after subtracting the 50 controls, whereas Section 2.3 reports ``n = 100 samples'', roughly half this estimate. Please check these values.}
+
+\rreply{
+
+}
+
+\rcomment{No criterion is given for the ``reproducibly observed'' bands. The Abstract refers to ``21 reproducible Raman bands and shoulders'' and Section 2.7 states that the 21 windows were curated around ``all reproducibly observed bands and shoulders'', yet no quantitative threshold for reproducibility is provided. The authors should specify this criterion.}
+
+\rreply{
+
+}
+
+\rcomment{In Figure 5A, ``1300 block'' and ``2850 block'' are both plotted in the same orange and differ only in marker shape. Two distinguishable colours should be used.}
+
+\rreply{
+We revised Figure~5A (Section~3.6) so that the two spectral blocks are distinguished by both color and marker shape using a colorblind-safe palette: the ``1300 block'' (fingerprint) is now plotted as blue circles (\texttt{\#0072B2}) and the ``2850 block'' (C--H stretch) as orange triangles (\texttt{\#E69F00}), with matching legend symbols. Because the Figure~5 caption does not refer to marker colors, no text change was required in the caption.
+}
+
+\rcomment{The entries for references [14], [15] and [17] are incomplete. References [14] and [15] have no DOI, whereas the remaining 28 do; reference [17] lacks a volume number and has no space between the page number and the DOI . Please complete these entries and make the format consistent.}
+
+\rreply{
+We completed and standardized references [14], [15], and [17] in the bibliography (\texttt{References}; updated in \texttt{cas-refs.bib} and regenerated in the revised manuscript) and harmonized journal-title and proper-noun capitalization across the remaining cited entries so that all 30 references include valid DOIs and follow a uniform format. Specifically:
+\begin{itemize}
+\item \textbf{Reference [14]}: added the missing DOI (\texttt{10.2307/1942661}) and capitalized the journal title: \emph{``S. H. Hurlbert, Pseudoreplication and the design of ecological field experiments, Ecological Monographs 54 (2) (1984) 187--211. doi:10.2307/1942661.''}
+\item \textbf{Reference [15]}: replaced the erroneous bibliographic metadata (\emph{Frontiers in Neurology} 1:130) with the published article by Lazic (2010) on pseudoreplication in neuroscience: \emph{``S. E. Lazic, The problem of pseudoreplication in neuroscientific studies: is it affecting your analysis?, BMC Neuroscience 11 (1) (2010) 5. doi:10.1186/1471-2202-11-5.''}
+\item \textbf{Reference [17]}: added the missing volume number (\texttt{86}), which restored the standard punctuation and spacing before the DOI in the \texttt{elsarticle-num} bibliography output, and preserved capitalization of ``Parkinson's'': \emph{``A. Gualerzi, M. Gerli, A. Mangolini, et al., Circulating particles carotenoids are associated with rehabilitation recovery in Parkinson's disease, Redox Biology 86 (2025) 103841. doi:10.1016/j.redox.2025.103841.''}
+\end{itemize}
+Because these corrections occur in the bibliography database and the in-text citation keys remain unchanged, they appear directly in the regenerated References list of the revised manuscript.
+}
+
+\end{document}
