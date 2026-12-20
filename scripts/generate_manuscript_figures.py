@@ -680,7 +680,7 @@ def make_biopca_loading_figure() -> None:
     _save_exact(fig, "biopca_loadings")
 
 
-# The SI float assembles the severity contrast from one PDF per panel, two per
+# The SI float assembles the baseline MoCA contrast from one PDF per panel, two per
 # row at 0.48 of the text block, so LaTeX supplies the panel letters.
 DIFFERENCE_PANEL_FRACTION = 0.48
 DIFFERENCE_PANEL_HEIGHT_IN = 1.9
@@ -691,7 +691,7 @@ DIFFERENCE_BLOCK_STEMS = {
 
 
 def make_difference_spectrum_figure() -> None:
-    """The severity extreme-group contrast, one standalone PDF per panel.
+    """The baseline MoCA contrast, one standalone PDF per panel.
 
     Panel content comes from the production ``_plot_block_panel`` so the SI
     panels stay identical to the pipeline figure; it writes into a (mean,
@@ -701,23 +701,28 @@ def make_difference_spectrum_figure() -> None:
     diff = _load_source_csv_or_empty(DIFFERENCE_SPECTRUM)
     if diff.empty or "wavenumber" not in diff.columns or "block" not in diff.columns:
         return
-    contrast = (
-        diff["contrast_name"].iloc[0] if "contrast_name" in diff.columns else "unknown"
-    )
+    # The archived contrast names refer to baseline MoCA, not stroke severity.
+    contrast = "severity_extreme"
+    labels = {"severe": "Lower MoCA", "mild": "Higher MoCA"}
 
     for block in sorted(diff["block"].unique().tolist()):
         stem = DIFFERENCE_BLOCK_STEMS.get(str(block))
         if stem is None:
             continue
-        sub = diff[diff["block"] == block]
-        if "contrast_name" in sub.columns:
-            sub = sub[sub["contrast_name"] == contrast]
+        sub = diff[(diff["block"] == block) & (diff["contrast_name"] == contrast)].copy()
         if sub.empty:
             continue
+        for group in ("group_a", "group_b"):
+            label = labels[sub[group].iloc[0]]
+            sub[group] = f"{label} (n={int(sub[f'n_{group}'].iloc[0])})"
 
         fig_mean, ax_mean = _difference_panel_axes()
         fig_effect, ax_effect = _difference_panel_axes()
         _plot_block_panel((ax_mean, ax_effect), sub, block, contrast)
+        # Reserve space above the peaks for both group labels.
+        bottom, top = ax_mean.get_ylim()
+        ax_mean.set_ylim(bottom, top + 0.34 * (top - bottom))
+        ax_mean.legend(loc="upper center", fontsize=7, borderaxespad=0.1)
         # _plot_block_panel labels the shared x axis on the effect axes only,
         # which leaves the mean panel unlabelled once the two are separate
         # floats; the block title moves to the subcaption for the same reason.
@@ -737,7 +742,7 @@ def make_difference_spectrum_figure() -> None:
 
 
 def _difference_panel_axes():
-    """One axes sized for a quarter of the assembled SI severity float."""
+    """One axes sized for a quarter of the assembled SI MoCA float."""
     return plt.subplots(
         figsize=(
             panel_width_in(DIFFERENCE_PANEL_FRACTION),
