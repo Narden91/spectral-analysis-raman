@@ -179,3 +179,132 @@ Decision: Minor Revision (Reviewer 1: 2026-12-15; Reviewer 2: 2026-12-19)
   - Table 3 row `851` (`L295`): trimmed `\citenum{gualerzi2017, grenier2025, buchan2025}` to `\citenum{gualerzi2017, grenier2025}` (retaining `buchan2025` in row 821, Section 1, and Section 3.2).
   - Section 3.2 (`L373`): split `\cite{imanbekova2021, kaminska2022, gualerzi2019, buchan2025}` into cellular EV preparations (`\cite{gualerzi2019, imanbekova2021}`) and biofluid EV isolates (`\cite{kaminska2022, buchan2025}`).
 - **Verification:** Recompiled `main_R1_red.tex` (`pdflatex` + `bibtex` + `pdflatex` x2) cleanly (`0` errors, `0` undefined refs/citations, `0` body/table overfull hboxes, `41` BBL entries with identical `[1]--[41]` numbering); automated scan confirmed `0` citation blocks of $\ge 3$ in `main_R1_red.tex` and `18/18` verbatim quote parity; visual check confirmed Page 7 (Table 1) and Page 15 (Figure 1) both retain body prose (zero float-only pages).
+
+
+---
+
+## 2026-12-22 — Glycerol background and biological signal (violet round)
+
+- **Comments:** R1 General, 1.1, 1.2, 1.3; R2 2.1, 2.3, 2.4, 2.5, 2.6. Requested by Emanuele after the co-author email exchange with Nikita.
+- **Decision:** Keep Nikita's current `main_R1_red.tex` as the base, including the 12-row Table 3. Add the glycerol evidence in violet. Lead with detection in unsubtracted spectra. Keep the C--H block but draw no molecular conclusion from it. Cite only values that `scripts/analyze_glycerol_r1.py` reproduces.
+- **Why:** Glycerol accounts for a median 90.0% of positive fingerprint area, so the earlier wording ("trace glycerol", masking as evidence against a matrix effect) understated it. Rejected: removing the C--H block after review (it would change the primary 1,802-channel analysis); using glycerol as an internal standard (the fitted scale differs by acquisition mode); claiming altered EV composition (the adjusted result depends on the model).
+- **Where:** `main_R1_red.tex` (Abstract, Sections 2.4, 2.7, 3.2--3.5, 3.7, 3.8, 4; Table 3 caption; new Figure 2 and Equation 1), `SI.tex` (Sections S9--S13; Table S4; new Section S14 with Tables S12--S13 and Figure S4), `revision_note_R1.tex` (replies listed above), `REVISION_RULE.md`, `../scripts/analyze_glycerol_r1.py`, `glycerol_analysis_report/glycerol_r1_results.json`, `figures/glycerol_biological_signal.pdf`, `figures/glycerol_residuals.pdf`.
+- **What was done:**
+  - At least one of four bands without a glycerol peak is detected without subtraction in 129/147 participants.
+  - The biological-to-glycerol ratio separates cohorts (ROC--AUC 0.718) and stays lower in stroke after adjustment for age, sex, mode, hypertension, diabetes, and statin use.
+  - Glycerol-subtracted PLS-DA reaches ROC--AUC 0.743 (p = 0.005). Its association after adjustment for signal strength holds for the tuned model (p = 8.6e-4) but not with two fixed components (p = 0.084).
+  - Old Figures 2--5 are now Figures 3--6. The 21 windows are defined in Table S4. The list has 40 references because `talari2015` is no longer cited.
+- **Corrected during the check:** ages for the five sex-discordant stroke participants are missing in the store, so the script reads them from `data/clinical_master.csv` (n = 144).
+- **Not cited because not reproduced:** C--H cosine 0.975 and VIF 20.1, all 3006 cm^-1 results, and C--H load-adjusted p-values.
+- **Open:** co-authors must state what acquisition modes FP and SS are (blue note in Section 2.4).
+- **Review additions:** the 358 fingerprint channels give ROC--AUC 0.737 without subtraction and 0.743 with it, so separation does not depend on the subtraction. Older sentences that conflicted with a dominant glycerol background were qualified in Sections 3.2, 3.4, 3.7, and 4. The Table 3 body (Nikita's rows, unchanged) is now marked violet.
+- **Verification:** compiled `main_R1_red.tex` (39 pp), `SI.tex` (34 pp), and `revision_note_R1.tex` (9 pp) with no undefined references. Abstract 242 words; 40 bibliography entries; 19 of 19 manuscript quotes in the note match (the other 3 quotes are bibliography entries); no nested or unclosed colour commands; line endings preserved. The script reruns in about 60 s, reproduces all earlier values, and passes `ruff`. No test file was written for it.
+
+---
+
+## 2026-12-23 — Consistency round: decisions, two archived checks, Figure 1 labels
+
+- **Comments:** R1 1.2; R2 2.1, 2.3, 2.4. Requested by Emanuele.
+- **Decision:** (1) Nikita's 12-row Table 3 is the correct assignment, so Table S4 and the text will follow it. (2) Relabel Figure 1. (3) Archive two checks in the glycerol script. The statement "FP is used" stays open, because the store holds both FP and SS spectra.
+- **Why:** The abstract said "comorbidities" while the model held only hypertension, diabetes, and statin use. The claim that the 21 windows largely reflect the ratio had no direct test. Figure 1 named biological assignments on glycerol-dominated peaks.
+- **Where:** `../scripts/analyze_glycerol_r1.py`, `../scripts/generate_manuscript_figures.py`, `glycerol_analysis_report/glycerol_r1_results.json`, `figures/global_fingerprint.pdf`, `R1_VIOLET_PLAN.md` (Section 7).
+- **What was done:** With all shared covariates and mode, the ratio stays lower in stroke (r = -0.286, p = 8.9e-4, n = 144). After adjustment for the ratio, 0 of 21 windows remain associated with stroke; this cannot show unchanged composition, because the ratio uses four of them. Figure 1 now shows 851, 925, and 1060 cm^-1. No `.tex` file was edited.
+- **Verification:** All earlier JSON values are unchanged; `ruff` passes; 23 figure tests pass. The 57 planned tex edits compiled on a scratch copy with 19 of 19 quotes matching.
+
+---
+
+## 2026-12-23 — Consistency edits applied; mode names removed; Figures 1 and 4 follow Table 3
+
+- **Comments:** R1 1.1, 1.2; R2 2.1, 2.3, 2.4. Requested by Emanuele ("Avoid specify FP or SS"; "Make sure everything is aligned and review-proof").
+- **Decision:** Do not name the acquisition modes in the paper. Still state that two modes were pooled, give the participant counts per mode, and keep the mode adjustment. This closes the "Open" item of 2026-12-22 about the FP and SS modes and removes its blue note.
+- **Why:** The fitted glycerol scale differs between modes (medians 0.53 and 1.25), so a reader needs to know that spectra were pooled. Rejected: leaving out the modes entirely.
+- **Where:** `main_R1_red.tex`, `SI.tex`, `revision_note_R1.tex`, `../scripts/generate_manuscript_figures.py`, `figures/global_fingerprint.pdf`, `figures/global_ch_stretch.pdf`, `figures/case_control_band_effects_landscape.pdf`.
+- **What was done:**
+  - Applied 56 of the 57 edits in Section 7.4 of `R1_VIOLET_PLAN.md`. S11 named a mode and was replaced.
+  - Section 2.4 now reads: "Spectra were acquired in two instrument acquisition modes and were pooled (28 controls and 41 stroke participants in one mode; 22 and 56 in the other)."
+  - SI Section S14 reports the per-mode results as "first" and "second" mode and states that one stroke participant had spectra in both.
+  - Sections 3.2--3.4 use the Table 3 names (CH2 bending; no C--O/C--N assignment near 1051 cm^-1).
+  - Figure 1 band colours follow Table 3, with a "Not classified" class for windows outside it. Figure 4 labels show the position only for 786, 821--1112, and 1721 cm^-1. Both captions were rewritten. The shared band registry in `src/raman_bands.py` was not changed.
+  - Table S12: "Full set" is now "Extended set", because Section S14 also reports a larger covariate set.
+- **Verification:** clean builds of `main_R1_red.tex` (39 pp), `SI.tex` (35 pp), and `revision_note_R1.tex` (10 pp) give no errors and no undefined references. Abstract 247 words; no nested colours; 19 of 19 manuscript quotes in the note match (the other 3 quotes are bibliography entries). Figure 4 values agree with Table S5 for all 21 windows (largest difference 0.0005, rounding). `ruff` passes and 23 figure tests pass. The numbers in SI Sections S10--S13 were not recomputed.
+- **Open:** co-authors must confirm the blue statements (control eligibility, sex labels, shared preparation). Nikita must confirm PBS or DPBS for the reference salts. `main_R1_black.tex` is not generated yet.
+
+---
+
+## 2026-12-23 — Review pass after the relabel
+
+- **Comments:** R1 1.1, 1.2; R2 2.1, 2.4. Requested by Emanuele ("Make sure everything is aligned and review-proof").
+- **Decision:** Correct the statements that the new assignments made inconsistent, and label Figure S3 by position.
+- **Why:** 1089 cm^-1 is no longer a lipid band, so it could not support the sentence on lipid-assigned bands. The Conclusions named nucleic-acid and carbohydrate features that Section 3.2 calls unverifiable. The Figure S3 caption gave the contrast in the opposite order to the plotted sign.
+- **Where:** `main_R1_red.tex` (Sections 3.2, 3.4, 3.5, 3.7, 4; Figure 4 caption), `SI.tex` (Section S9, Table S8, Figure S3 caption), `revision_note_R1.tex` (reply 2.1), `../scripts/generate_manuscript_figures.py`, `figures/panel_effect_sizes.pdf`.
+- **What was done:**
+  - Section 3.4 contrasts 1721 cm^-1 with the lower CH2 and 1744 cm^-1 regions, and treats 1089 cm^-1 separately.
+  - The Conclusions keep only protein- and carotenoid-associated features. Section 3.7 no longer attributes the mixed directions to glycerol overlap.
+  - Figure S3 names each feature by position and states "decline - recovery" (25 participants each). Its data were not changed.
+- **Verification:** clean builds with no errors or undefined references; 19 of 19 quotes match; abstract 247 words; `ruff` and 23 figure tests pass.
+
+---
+
+## 2026-12-23 — Recomputation of SI Sections S10--S13; glycerol PLS-DA folds aligned
+
+- **Comments:** R1 1.1, 1.2; R2 2.1, 2.2, 2.3. Requested by Emanuele ("recompute the numbers in SI Sections S10--S13"; "yes, go ahead with all of it and finish").
+- **Decision:** (1) Refit the Section S14 PLS-DA models with outer folds stratified by cohort and sex, as in the primary analysis. (2) Correct the nine-covariate likelihood-ratio count. (3) Correct the q values for the sex and diabetes associations within stroke. (4) State three omitted method details. This supersedes the 2026-12-23 note that S10--S13 were not recomputed, and the ROC--AUC values 0.743 and 0.737 logged on 2026-12-22.
+- **Why:** The glycerol script stratified folds by cohort only, but the text called this the primary validation protocol. The 8/21 count came from fits that did not converge or a different test; every converged fit gives 19/21. The printed q = 0.043 fits a family of 30 tests, not the 54 stated. Rejected: describing the glycerol models as a second protocol.
+- **Where:** `../scripts/analyze_glycerol_r1.py` (`nested_cv`), `glycerol_analysis_report/glycerol_r1_results.json`, `main_R1_red.tex` (Abstract, Section 3.5), `revision_note_R1.tex` (glycerol reply), `SI.tex` (Sections S3, S10--S14; Tables S5, S8, S10, and the glycerol PLS-DA table), `../scripts/check_si_s10_s13/` (new).
+- **What was done:**
+  - ROC--AUC: 358 channels 0.733 with and 0.741 without glycerol subtraction; laboratory glycerol 0.758; 192 channels 0.645; two components 0.682. Adjusted for signal strength, r = 0.260 (p = 0.0020), 0.097 (p = 0.25, two components), and 0.014 (p = 0.87, 192 channels). Locked accuracies, permutation p-values, and all non-classifier values are unchanged. The conclusions are unchanged.
+  - Nine-covariate count is now 19/21, and the separation explanation is removed. Excluding the 13 anticoagulant users also gives 19/21.
+  - Within-stroke sex and diabetes associations are now nominal (q = 0.077 across 54 tests).
+  - Added: swapped normalization uses participant medians; ratios over 1657 use n = 142; Table S8 ratio rows keep 93 of 95 pairs; fold stratification in Section S3. Block-mean r corrected from -0.203 to -0.202.
+- **Verification:** about 790 printed values compared with the stored spectra. All permutation p-values and out-of-bag intervals of Tables S6, S9, and S11 were rerun, except the six-band model and the interval for the 20 random draws. S6 and S9 p-values match, and 12 of 13 intervals match. Clean builds have no errors or undefined references.
+- **Open:**
+  - The "raw local-baseline" definition is not recorded and 165 tested definitions did not give positive 1440 cm^-1 heights in all participants. The raw values in S11 and S13 and the six-band model (main Sections 3.5 and 3.7; note) are not reproduced.
+  - Table S11: the n = 110 and 1:1 matched rows differ slightly from the recomputed values. The age strata of the permutation test are not recorded; with a median split within sex, all p-values are 0.005--0.040 (SI 0.005--0.035).
+  - Joint MFA PC1 in Table S8: recomputed 52.4 / 32.8 against 52.8 / 32.4. The canonical out-of-bag interval was not reproduced with seeds 42--44. The members of the 17-ratio family are not recorded.
+  - Not checked: pixel spike rates, 2733 and phenylalanine values, Huber and Theil--Sen fits, and the 0.986 score correlation.
+
+---
+
+## 2026-12-23 — Raw valley baseline defined; six-band model and Table S11 recomputed; pre-submission check
+
+- **Comments:** R1 1.2; R2 2.1. Requested by Emanuele ("define one baseline in the SI and recompute the six-band values"; "Make sure the reviewers comment are addressed completely"; "make sure that the manuscript is safe").
+- **Decision:** Replace the unrecorded "raw local-baseline" with one stated rule. Band height is the window mean above a straight line joining the two nearest valleys of the pooled median raw spectrum. The final rule was fixed before any case-control result on it was computed. Case-control results for many similar chords had already been seen in the earlier baseline search, so the choice was not blind to the outcome. The valleys come from the pooled spectrum, and cohort labels were not used to find the valleys. This closes the first four "Open" items of the previous entry.
+- **Why:** The old definition was not recorded, and 165 tested alternatives did not reproduce it. Rejected: choosing the definition closest to the old values, and removing the model.
+- **Where:** `SI.tex` (Sections S11--S13; Tables S6, S8, S11), `main_R1_red.tex` (Sections 2.2, 3.5; Table 1 age range), `revision_note_R1.tex` (reply 2.1), `../scripts/check_si_s10_s13/` (`raw_valley_baseline.py`, `t11_subsets.py`, `t11_rows.py`).
+- **What was done:**
+  - Six-band model: balanced accuracy 0.658, ROC--AUC 0.703, p = 0.015 (was 0.686, 0.746, 0.005). Women: 0.647 and 0.726 (default class-stratified folds, as in the other female values of Table S6; a first run on the locked cohort-by-sex folds gave 0.644 and 0.736 and was replaced). It does not exceed the permutation reference in the two female-only subsets with recorded age (p = 0.059 and 0.110). The text states this. Seven spaces lost at text-colour changes were also restored (main Section 3.5; SI Sections S10, S11 and S13), with no wording change.
+  - Raw 1156/1440, 1525/1440, and 1744/1440 stay lower in stroke (r = -0.378, -0.359, -0.247). The 989 cm^-1 excess stays (r = 0.268, p = 0.0079).
+  - Table S11: matching order and permutation strata are now stated, and the affected values were recomputed. Matched subset: whole spectrum 0.684 / 0.715 (p = 0.010); high-fingerprint plus C--H 0.695 / 0.717 (p = 0.010); six-band 0.669 / 0.699 (p = 0.025); age plus sex 0.569 / 0.557.
+  - q values of the six carotenoid and ester ratios now use the nine ratios listed in the text.
+  - The 2853 cm^-1 intercept is 30% of the median, so it is no longer called near zero. Spike and phenylalanine criteria are stated. The untraced 2733 cm^-1 signal-to-noise values were removed.
+  - Joint MFA PC1 shares corrected to 52.4 / 32.8. The maximum stroke age is given as "over 89" to protect privacy.
+- **Verification:** Table S8 and Table S11 checks give no differences (270 of 270 and 62 of 62 values). The canonical out-of-bag interval matches the stored pipeline output. Huber and Theil--Sen fits agree with the reported pattern, and the score correlation is 0.986. Clean builds have no errors or undefined references; 19 of 19 quotes match; abstract 247 words.
+- **Open:** blue statements (control eligibility, sex labels, shared preparation); PBS or DPBS for the reference salts (Nikita); declaration on generative AI use; `main_R1_black.tex`.
+
+---
+
+## 2026-12-23 — Windows named by position; Table 3 checked after glycerol subtraction; folder tidied
+
+- **Comments:** R1 1.2; R2 2.4. Decided by Emanuele after Nikita's reply ("keep the 21 windows and add the Table 3 column"; "Drop the FR, SS wording narrative"; "The reference is salts PBS").
+- **Decision:** (1) Keep the 21 windows as descriptors of the unsubtracted spectra, named by position only. (2) Base biochemical assignments on Table 3, with a new column for bands that remain after glycerol subtraction. (3) Do not discuss the acquisition tags. Keep one Methods sentence and the covariate. The text now says "acquisition group" instead of "instrument acquisition mode", because the meaning of the tags is not established. (4) The reference salts are PBS; this closes that open item.
+- **Why:** Nikita noted that the assignments in Table S4 were incorrect and that assignments should follow glycerol subtraction. The covariate stays because the fitted glycerol scale differs about 2.3-fold between the two settings and reported results are adjusted for it. Rejected: removing the windows, because the band screen, two classifiers, and several SI checks use them.
+- **Where:** `main_R1_red.tex` (Abstract, Sections 2.7, 3.2--3.4, 3.6--3.8, 4; Table 3; Figures 1 and 4), `SI.tex` (Sections S3--S7, S9--S14; Tables S4, S8, S13), `revision_note_R1.tex` (replies 1.2 and 2.4), `../scripts/analyze_glycerol_r1.py`, `../scripts/generate_manuscript_figures.py`, `graphical_abstract/`.
+- **What was done:**
+  - Table 3 result: six ranges "Yes", four "Partly" (1002, 1126, 1258, 1555 cm^-1), two "No" (810--900 and 1058--1100 cm^-1). The rule was written after an exploratory check, so it is descriptive. New Table S13 gives the values; the glycerol PLS-DA table is now Table S14. This replaces the exploratory 7/3/2 split in `R1_FINAL_PLAN.md`.
+  - Section 3.4 now starts with the biological-to-glycerol ratio, then the four glycerol-free bands, then the 21 windows.
+  - The glycerol share is "about 90%" in the Abstract and Conclusions. S14 also reports the laboratory value (median 101.7%).
+  - Main Section 3.3: joint MFA PC1 corrected to 52.4 / 32.8, as in Table S8.
+  - Nikita's wording edits from the Overleaf SI were ported by hand. The older Overleaf numbers were not.
+  - Figures 1 and 4 and the graphical abstract use position labels and glycerol colors. The graphical abstract has a new closing sentence.
+  - Older versions, plans, drafts, and build files moved to `archive/`; nothing was deleted. `to_nikita_2312/` holds the version to send.
+- **Verification:** all earlier values in `glycerol_r1_results.json` are unchanged and a rerun gives the same file; `ruff` and 23 figure tests pass; all three documents build in the send folder without errors or undefined references; manuscript quotes in the note match; abstract 250 words; 40 references.
+- **Open:** Nikita's agreement on the Table 3 column; blue statements (control eligibility, sex labels, shared preparation); declaration on generative AI use; `main_R1_black.tex`.
+
+---
+
+## 2026-12-23 — Folder root reduced to the Overleaf files
+
+- **Comments:** none. Requested by Emanuele ("in main root ... the file I need to upload to overleaf"; "avoid duplicated").
+- **Decision:** The root of `spectra_manuscript/` holds only the files to upload to Overleaf. `to_nikita_2312/` was removed because it was an identical copy.
+- **Where:** notes are now in `notes/`, PDFs in `pdf_to_send/`, and the original submission in `archive/original_submission/`. Paths in earlier entries refer to the old locations. Links to `main.tex` in `docs/ml_hierarchy_plan.md` and two `ml_paper/` files were updated.
+- **Verification:** the root files compile on their own in a separate folder without errors or undefined references.

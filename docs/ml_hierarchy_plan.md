@@ -18,11 +18,11 @@ If the train and test sets contain spectra from the same participant, sample or 
 |---|---|---|
 | Cohort size | 92 eligible stroke participants (88 with samples A and B), 50 controls; 147 participants with spectra | `data/preprocessed/manifest.json`, `ml_paper/` |
 | Data volume | 726 maps; 17,725 (fingerprint) and 17,201 (C–H) retained pixel spectra | Store manifest |
-| Stroke versus control, PLS-DA | Balanced accuracy 0.655, AUC 0.711 (95% CI 0.550–0.823) | `spectra_manuscript/main.tex` |
+| Stroke versus control, PLS-DA | Balanced accuracy 0.655, AUC 0.711 (95% CI 0.550–0.823) | `spectra_manuscript/archive/original_submission/main.tex` |
 | Sex-only model | Balanced accuracy 0.668, AUC 0.634 | Same source |
 | LDL-C, paired spectral model | MSE 1.051 versus 0.970 for covariates only; no gain | `ml_paper/main.tex` |
 | Repeatability of the spectral part | ICC 0.509–0.861 per fold; learned directions change between folds | `ml_paper/main.tex` |
-| Clinical scores (MoCA, age) | No feature passed multiple-test correction | `spectra_manuscript/main.tex` |
+| Clinical scores (MoCA, age) | No feature passed multiple-test correction | `spectra_manuscript/archive/original_submission/main.tex` |
 
 These results show three facts. Technical and demographic variation is large. The clinical signal is weak. A sample of 92–147 participants is too small to show the benefit of a new model.
 

@@ -1,6 +1,6 @@
 # Cohort, Wet-Lab, Acquisition, and Preprocessing Reference for the ML Manuscript
 
-This document consolidates the experimental, clinical, and spectroscopic facts from [spectra_manuscript/main.tex](../spectra_manuscript/main.tex) and reconciles them with the audited clinical master ([data/clinical_master.csv](../data/clinical_master.csv), [data/clinical_master_notes.md](../data/clinical_master_notes.md)) and the active study design ([docs/research_design.md](../docs/research_design.md)).
+This document consolidates the experimental, clinical, and spectroscopic facts from [spectra_manuscript/archive/original_submission/main.tex](../spectra_manuscript/archive/original_submission/main.tex) and reconciles them with the audited clinical master ([data/clinical_master.csv](../data/clinical_master.csv), [data/clinical_master_notes.md](../data/clinical_master_notes.md)) and the active study design ([docs/research_design.md](../docs/research_design.md)).
 
 ---
 
@@ -22,9 +22,9 @@ This document consolidates the experimental, clinical, and spectroscopic facts f
 
 ## 2. Reconciled Cohort Counts & Crucial Documentation Corrections
 
-When drafting the new manuscript, **do not copy outdated statements** from `spectra_manuscript/main.tex` where they conflict with the verified clinical audit in `data/clinical_master_notes.md` and `AGENT_LEARNINGS.md`:
+When drafting the new manuscript, **do not copy outdated statements** from `spectra_manuscript/archive/original_submission/main.tex` where they conflict with the verified clinical audit in `data/clinical_master_notes.md` and `AGENT_LEARNINGS.md`:
 
-| Topic | Statement in `spectra_manuscript/main.tex` | Verified Status for `ml_paper` (`docs/research_design.md` & `data/clinical_master.csv`) |
+| Topic | Statement in `spectra_manuscript/archive/original_submission/main.tex` | Verified Status for `ml_paper` (`docs/research_design.md` & `data/clinical_master.csv`) |
 |---|---|---|
 | **Stroke participant linkage** | Reports 97 stroke participants (45 female, 52 male) using folder-derived sex labels. | **97 stroke participants** have spectral folders, but **5 records have `SEX_FOLDER_CONFLICT`** (`spectral_link_status = identity_review_required`). Excluding unresolved identity conflicts leaves **92 identity-verified stroke participants** (**90 with paired technical sample labels**, **2 with a single sample label**). After map QC (at least two retained maps per spectral block), **88 have two eligible technical samples and 4 have one**: pixel QC rejected two of three C–H maps in one sample of each of two participants. |
 | **Meaning of paired stroke samples** | Section 2.3 states blood was collected longitudinally within 6 h and at 3 months post-stroke ($n=100$ samples). | Investigator confirmation recorded on 21 October 2026 states that the **paired stroke samples are technical replicates from a single collection**, not longitudinal visits. Never infer longitudinal change from sample pairs; explicitly document which preparation/acquisition stages were independently repeated. |
@@ -76,7 +76,7 @@ When drafting the new manuscript, **do not copy outdated statements** from `spec
 
 ## 5. Frozen Preprocessing Pipeline & Curated 21-Band Registry
 
-### Preprocessing Sequence (`docs/preprocessing.md` & `spectra_manuscript/main.tex` Table 1)
+### Preprocessing Sequence (`docs/preprocessing.md` & `spectra_manuscript/archive/original_submission/main.tex` Table 1)
 1. **Dead / saturated pixel screen**: Minimum spectral SD $= 1.0$; saturation threshold $= 65{,}000$.
 2. **Positive cosmic-ray correction**: Spatial-neighbor $z$-threshold $= 8$, maximum width $= 3$ channels, 8 neighbors, half-window $= 10$, maximum corrected fraction $= 0.02$.
 3. **Edge trimming & frozen-grid linear interpolation**: $\sim 15\text{ cm}^{-1}$ edge trim; linear interpolation onto $734\text{--}1788\text{ cm}^{-1}$ and $2451\text{--}3197\text{ cm}^{-1}$ ($1\text{ cm}^{-1}$ step) with zero extrapolation.

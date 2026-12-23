@@ -1,11 +1,11 @@
 # ML Paper Authoring Directory (`ml_paper/`)
 
-This directory contains the completed results manuscript, source-linked cohort and experimental descriptions extracted from [spectra_manuscript/main.tex](../spectra_manuscript/main.tex), and reconciled methodological specifications from [docs/research_design.md](../docs/research_design.md) and [data/clinical_master_notes.md](../data/clinical_master_notes.md).
+This directory contains the completed results manuscript, source-linked cohort and experimental descriptions extracted from [spectra_manuscript/archive/original_submission/main.tex](../spectra_manuscript/archive/original_submission/main.tex), and reconciled methodological specifications from [docs/research_design.md](../docs/research_design.md) and [data/clinical_master_notes.md](../data/clinical_master_notes.md).
 
 ## Contents
 
 1. [cohort_and_acquisition_description.md](cohort_and_acquisition_description.md):
-   - Extracted wet-lab, instrument, preprocessing, and cohort parameters from [spectra_manuscript/main.tex](../spectra_manuscript/main.tex).
+   - Extracted wet-lab, instrument, preprocessing, and cohort parameters from [spectra_manuscript/archive/original_submission/main.tex](../spectra_manuscript/archive/original_submission/main.tex).
    - Explicit reconciliation of discrepancies between the earlier manuscript text and the verified standalone clinical master ([data/clinical_master.csv](../data/clinical_master.csv)).
 2. [main.tex](main.tex):
    - LaTeX results manuscript structured for biomedical data science / computational biology venues (*IEEE Journal of Biomedical and Health Informatics* or *PLOS Computational Biology*).

@@ -25,6 +25,7 @@ These rules govern every change made to the manuscript in response to reviewer c
 ## Markup conventions
 
 - Wrap new or changed text in `\textcolor{red}{...}`.
+- Mark the glycerol/biological-signal revision of 2026-12-22 with `\textcolor{violet}{...}`. Do not nest it inside red. Blue marks open questions for co-authors.
 - Do not put a paragraph break inside `\textcolor{red}{...}`. Use one `\textcolor` per paragraph.
 - For floats, tables and long environments, use `{\color{red} ...}` inside the environment.
 - Delete removed text. Do not keep it struck through. Report the deletion in the reply.

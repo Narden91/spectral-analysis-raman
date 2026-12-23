@@ -1,0 +1,182 @@
+\documentclass[8pt,twocolumn,a4paper]{extarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[left=1.28cm,right=1.28cm,top=1.08cm,bottom=1.10cm,columnsep=0.50cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{10375C}
+\definecolor{muted}{HTML}{4A5568}
+
+\pagestyle{empty}
+\raggedbottom
+\setcounter{topnumber}{1}
+\linespread{1.03}
+\setlength{\parindent}{0.85em}
+\setlength{\parskip}{1.6pt plus 0.3pt minus 0.2pt}
+\setlength{\textfloatsep}{6pt plus 1pt minus 1pt}
+\DeclareCaptionFont{capsize}{\fontsize{7.5}{8.9}\selectfont}
+\captionsetup{font=capsize,labelfont={bf,color=accent},skip=2.5pt,hypcap=false}
+
+\titleformat{\section}{\normalfont\fontsize{8.9}{10.5}\selectfont\bfseries\color{accent}}{\thesection.}{0.35em}{}
+\titlespacing*{\section}{0pt}{5.8pt plus 1pt minus 0.8pt}{2.2pt}
+
+\makeatletter
+\renewcommand{\@biblabel}[1]{[#1]}
+\renewenvironment{thebibliography}[1]
+  {\vspace{3pt}{\color{accent}\hrule height 0.45pt}\vspace{2.5pt}\nopagebreak[4]
+   \noindent{\fontsize{8.4}{9.8}\selectfont\bfseries\color{accent}References}\par\nopagebreak[4]\vspace{1.5pt}\nopagebreak[4]
+   \list{\@biblabel{\@arabic\c@enumiv}}%
+        {\settowidth\labelwidth{\@biblabel{#1}}%
+         \leftmargin\labelwidth\advance\leftmargin\labelsep
+         \setlength{\itemsep}{1.0pt}\setlength{\parsep}{0pt}\setlength{\topsep}{0pt}%
+         \fontsize{7.3}{8.6}\selectfont
+         \usecounter{enumiv}\let\p@enumiv\@empty
+         \renewcommand\theenumiv{\@arabic\c@enumiv}}}
+  {\endlist}
+\makeatother
+
+\begin{document}
+
+\twocolumn[{%
+  \begin{center}
+    {\fontsize{12.4}{14.2}\selectfont\bfseries\color{accent}
+    Glycerol background and residual biological signal in plasma EV Raman spectra}\\[2pt]
+    {\fontsize{7.8}{9.2}\selectfont\color{muted}
+    Preprocessed cohort ($n = 147$ participants: 97 stroke, 50 controls; 242 samples; 17,725 fingerprint and 17,201 C--H pixels) $\cdot$ December 2026}
+  \end{center}
+  \vspace{-6pt}
+  {\color{accent}\hrule height 0.75pt}
+  \vspace{4.5pt}
+  \begin{center}
+    \includegraphics[width=\textwidth]{glycerol_decomposition.pdf}
+  \end{center}
+  \vspace{-7pt}
+  \captionof{figure}{Spectral decomposition of participant-level pre-normalization Raman medians ($n = 97$ stroke, orange; $n = 50$ controls, blue) and laboratory reference spectra. (a)~Cohort fingerprint medians (734--1788~cm$^{-1}$) with the empirical floor $\tilde{\alpha} G(\tilde{\nu})$ (dashed gray) and detector-transferred reference glycerol (green; $r = 0.978$). (b)~Empirical glycerol-subtracted residuals $R(\tilde{\nu})$ with shaded biological (blue) and carotenoid (tan) windows. (c)~Reference glycerol (green) and PBS buffer (purple, $\times 20$) with ambient lamp lines and 2750--3550~cm$^{-1}$ inset. (d)~Fingerprint glycerol area shares with group medians.}\label{fig:decomp}
+  \vspace{5.5pt}
+}]
+
+\section{Origin, linear model, and reference spectra}
+
+\noindent Preprocessed Raman spectra from plasma extracellular vesicle (EV) concentrates match glycerol across most of the fingerprint range [Fig.~\ref{fig:decomp}(a)]. Vesicle bands emerge only after glycerol subtraction [Fig.~\ref{fig:decomp}(b)]. Size-exclusion fractions were concentrated through Amicon Ultra-4 regenerated-cellulose filters (10~kDa cut-off, UFC8010) and dried ($1.5~\mu\mathrm{L}$ on CaF$_2$ at $\le 30~^\circ\mathrm{C}$). Manufacturers coat these membranes with glycerol as a humectant; because glycerol boils at $290~^\circ\mathrm{C}$, unrinsed residue stays on the dried film~\cite{bonnier2014}.
+
+To separate this background from vesicle scattering, we model each participant's pre-normalization median spectrum $S_i(\tilde{\nu})$ (detector counts versus wavenumber $\tilde{\nu}$ in cm$^{-1}$) as
+\setlength{\abovedisplayskip}{3.5pt}
+\setlength{\belowdisplayskip}{3.5pt}
+\begin{equation}
+  S_i(\tilde{\nu}) = \alpha_i G(\tilde{\nu}) + R_i(\tilde{\nu}),
+  \label{eq:decomp}
+\end{equation}
+where $G(\tilde{\nu})$ (counts) is a fixed background template, $\alpha_i$ (dimensionless) is one fitted scale per participant, and $R_i(\tilde{\nu})$ (counts) is the residual. We built an empirical template $G(\tilde{\nu})$ from the median of the 15 participants (12 stroke, 3 controls) with the lowest biological-to-matrix ratio $(I_{1657}+I_{1301})/(I_{851}+I_{1060}) \in [0.016, 0.026]$. Negative values were clipped to zero, and 1142--1175 and $\ge 1515~\mathrm{cm}^{-1}$ were zeroed because pure glycerol has no Raman bands there~\cite{mendelovici2000}. Fitting $\alpha_i$ by least squares on four glycerol bands (812--870, 905--938, 1042--1075, and 1104--1122~cm$^{-1}$) avoids absorbing biological peaks above 1200~cm$^{-1}$.
+
+To check $G(\tilde{\nu})$ against laboratory standards, we examined two in-house reference spectra from a WITec 785~nm spectrometer ($-29.2$ to $3598.6~\mathrm{cm}^{-1}$, step $1.760~\mathrm{cm}^{-1}$). They cover phosphate-buffered saline (PBS, \texttt{buffer 10s.txt}, 10~s, 2000 rows) and glycerol on quartz (\texttt{glycerine 10s\_10\_quarts.txt}, $10\times 10$~s, 1999 rows after skipping corrupted line~137 at $271.0~\mathrm{cm}^{-1}$). In the reference buffer [Fig.~\ref{fig:decomp}(c)], the Rayleigh line sits at $-3.4~\mathrm{cm}^{-1}$ and the 1800--2000~cm$^{-1}$ dark level averages $493.4 \pm 0.8$~counts. Ten narrow lines (FWHM 3.9--7.9~cm$^{-1}$) match ambient fluorescent-lamp Ar~I, Kr~I, and Hg~I emission at 785.103~nm excitation, led by Hg~I 1013.976~nm at 2877.2~cm$^{-1}$ (611.7 net counts). After a 15-point median despike across 600--1850~cm$^{-1}$, the PBS continuum stays within $+6.3$~counts of dark ($+2.7$ at 975--1000, $+1.8$ at 1070--1085, and $+5.5$ at 1200--1300~cm$^{-1}$); that scan shows no broad buffer background. At 785.103~nm excitation, O--H stretching (3150--3550~cm$^{-1}$) falls at 1043--1089~nm near the $\sim 1100$~nm silicon CCD bandgap. Quantum efficiency (QE) roll-off therefore holds O--H counts to $-0.2$ in buffer and $+2.4$ in reference glycerol [Fig.~\ref{fig:decomp}(c), inset].
+
+In reference glycerol, skeletal bands at 412.0, 483.7 (overlapping fused quartz), 547.4, and 670.4~cm$^{-1}$ sit below the 734~cm$^{-1}$ cohort cutoff. Baseline-corrected reference glycerol (asymmetric reweighted penalized least squares, $\lambda = 10^5$) matches $G(\tilde{\nu})$ after linear wavenumber offsets of $+4.2~\mathrm{cm}^{-1}$ in the fingerprint range (780--1140~cm$^{-1}$; $r$ rises from 0.939 to 0.973) and $+8.5~\mathrm{cm}^{-1}$ in the C--H range (2680--3050~cm$^{-1}$; $r$ rises from 0.956 to 0.988). Adding a one-slope linear CCD QE factor across 820--1466~cm$^{-1}$ (0.887 to 1.292, ratio $1.46\times$) lifts full-fingerprint agreement with $G(\tilde{\nu})$ to $r = 0.978$ and cosine $0.980$ [Fig.~\ref{fig:decomp}(a)].
+
+\section{Glycerol dominance and surviving EV bands}
+
+Both $G(\tilde{\nu})$ and reference glycerol match published glycerol bands~\cite{mendelovici2000}: 820 (relative height 0.56 in reference vs.\ 0.41 in $G$), 852 (1.00), 924 (0.37 vs.\ 0.35), 980 (0.14 vs.\ 0.21--0.28), 1056 (0.84 vs.\ 1.04), 1089 shoulder (0.60 vs.\ 0.64), 1111 (0.55 vs.\ 0.62), 1255 (0.25 vs.\ 0.15), and 1466~cm$^{-1}$ (0.61 vs.\ 0.78). Pure glycerol has zero intensity at 1156, 1525, 1657, and 1744~cm$^{-1}$. Its C--H peaks at 2877.2 (284.9 net counts) and 2935.3~cm$^{-1}$ match cohort bands at 2733, 2890, and 2942~cm$^{-1}$.
+
+Across all 147 participants, empirical $\alpha_i G(\tilde{\nu})$ accounts for a median 90.0\% of positive fingerprint area (IQR 75.4--95.7\%; range 43.0--105.3\%), with $R^2 = 94.9\%$ (IQR 81.2--98.1\%) and cosine 0.980. In the C--H range (2451--3197~cm$^{-1}$), the empirical floor explains 84.0\% of positive area (IQR 71.5--92.0\%; cosine 0.988). Refitting Eq.~\eqref{eq:decomp} with QE-transferred reference glycerol gives median 103.4\% of positive fingerprint area (IQR 86.9--110.0\%; controls 91.8\%, stroke 106.7\%) and $R^2 = 91.0\%$ (controls 81.8\%, stroke 92.8\%). Un-transferred reference glycerol gives 96.3\% area and $R^2 = 88.8\%$ (cosine 0.954). Small curvature residuals remain at 1466 ($+81.9$ controls, $+48.8$ stroke), 1060 ($+25.3$, $+22.6$), and 989~cm$^{-1}$ ($+21.0$, $+36.8$) from quartz and lipid overlap. Contamination affects nearly every slide: 240 of 242 samples reach median 851~cm$^{-1}$ intensity $\ge 50$~counts (medians 276.1 controls, 281.1 stroke). In 236 of 242 samples (44/50 controls, 192/192 stroke), 851~cm$^{-1}$ exceeds the biological 1657~cm$^{-1}$ height.
+
+Subtracting glycerol flattens 800--1120~cm$^{-1}$ near zero and uncovers EV and lipoprotein peaks above 1150~cm$^{-1}$ [Fig.~\ref{fig:decomp}(b); trailing noise SD 1.78~counts at 1765--1788~cm$^{-1}$]. Residual bands appear at 1156 (carotenoid), 1266 ($=$CH/Amide~III), 1299 (CH$_2$ twist; SNR $> 5$ in 94.0\% controls, 75.3\% stroke), 1438 (CH$_2$/CH$_3$ scissor; 88.0\%, 78.4\%), 1527 (carotenoid C$=$C), 1658 (C$=$C/Amide~I; 94.0\%, 86.6\%), and 1742~cm$^{-1}$ (ester C$=$O). In the C--H range, subtraction isolates lipid bands at 2851 and 3006~cm$^{-1}$. Across 718 dried $5\times 5$ pixel maps, the two deposits separate spatially: 851 and 1060~cm$^{-1}$ vary tightly together (median Spearman $\rho = 0.951$, CV 0.14--0.16), whereas 851 and 1657~cm$^{-1}$ decouple ($\rho = 0.238$; biological 1440 vs.\ 1657 gives $\rho = 0.496$, CV 0.25--0.37).
+
+\begin{table}[t]
+\centering
+\caption{Cohort contrast for glycerol scale, dilution ratio, and residual $R_i$ local-baseline ratios (rank-biserial or partial Spearman $r$, with $p$ in parentheses, or ROC--AUC).}\label{tab:summary}
+\fontsize{7.1}{8.4}\selectfont
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Observable & All ($n=147$) & Hi-Bio ($n=90$) & Adj.\ ($n=87$)$^*$ \\
+\midrule
+Glycerol $\alpha_i$ & AUC 0.473 (.60) & -- & $-0.084$ (.31)$^\dagger$ \\
+EV/glycerol ratio & AUC 0.719 & -- & $-0.348$ ($1.9\!\times\!10^{-5}$)$^\dagger$ \\
+1156 / 1657 & $-0.246$ (.015) & $-0.379$ (.002) & $-0.117$ (.28) \\
+1301 / 1657 & $-0.220$ (.030) & $-0.277$ (.026) & $-0.235$ (.029) \\
+1440 / 1657 & $-0.187$ (.064) & $-0.215$ (.085) & $-0.148$ (.17) \\
+1525 / 1657 & $-0.099$ (.33) & $-0.379$ (.002) & $-0.152$ (.16) \\
+1744 / 1657 & $+0.061$ (.54) & $-0.164$ (.19) & $-0.167$ (.12) \\
+\bottomrule
+\end{tabular}
+\\[2pt]
+\begin{minipage}{\columnwidth}
+\fontsize{6.5}{7.6}\selectfont\color{muted}
+$^*$Partial Spearman in Hi-Bio (1657 height $\ge 30$, 1440 height $\ge 40$~counts) adjusted for $\log(1+p_{1657})$, $\alpha_i$, age, and sex ($n = 87$ with age). $^\dagger$Adjusted for age and sex across $n = 144$ age-recorded participants.
+\end{minipage}
+\end{table}
+
+\section{Cohort separation and load-adjustment sensitivity}
+
+Glycerol scale did not differ between study groups under any template. Empirical $\alpha_i$ and QE-transferred $\alpha_{\text{qe}}$ give a stroke-to-control median ratio of 1.076 ($p = 0.60$, ROC--AUC 0.473; age- and sex-adjusted $r = -0.084$, $p = 0.31$), and un-transferred $\alpha_{\text{lab}}$ gives 1.075 ($p = 0.60$). Biological scattering, by contrast, dropped by roughly half in stroke across every residual band (ratios 0.301--0.462 over 1156--1744~cm$^{-1}$, $p \le 0.001$; adjusted 1657~cm$^{-1}$ height $r = -0.301$, $p = 2.4\times 10^{-4}$). Because glycerol stayed flat while vesicle counts fell, glycerol reached 92.7\% (IQR 83.6--96.9\%) of fingerprint area in stroke versus 80.0\% (IQR 65.2--92.7\%) in controls [Fig.~\ref{fig:decomp}(d)]. As a result, 44/97 stroke cases (45.4\%) versus 13/50 controls (26.0\%) fall below the high-SNR cut-off (Hi-Bio: 1657 $\ge 30$, 1440 $\ge 40$~counts; $n = 90$).
+
+This dilution ratio explains most whole-spectrum separation. The scalar $(I_{1657}+I_{1301})/(I_{851}+I_{1060})$ reaches ROC--AUC 0.719, close to whole-spectrum PLS-DA (0.711; Table~\ref{tab:summary}). Earlier unsubtracted ratios looked steeper because glycerol's 1466~cm$^{-1}$ wing added $\sim 38$~counts at 1440~cm$^{-1}$ while weak bands sat on negative baseline valleys. Local linear baselines on $R_i(\tilde{\nu})$ eliminate 1525/1657 and 1744/1657 across all 147 participants ($p \ge 0.33$). In 40 pairs matched on equal 1657 height and $\alpha_i$, all six ratios vanish (paired Wilcoxon $p = 0.051$--0.93). Inside adjusted Hi-Bio, only 1301/1657 stays nominal ($r = -0.235$, $p = 0.029$; Table~\ref{tab:summary}).
+
+We next tested glycerol-free biological windows (1288--1446 and 1625--1765~cm$^{-1}$) plus two carotenoid bands (1144--1168 and 1508--1540~cm$^{-1}$) using SNV scaling and two-component PLS-DA (10 repeats of 5-fold splits; Table~\ref{tab:windows}). On $R_{\text{qe}}$, biological windows give AUC 0.650 across all 147 participants and 0.679 in Hi-Bio. Adding the two carotenoid bands keeps all-cohort AUC at 0.651 and lifts Hi-Bio AUC to 0.739; adding SNV-scaled C--H bands (2838--2866 and 2995--3025~cm$^{-1}$) raises Hi-Bio AUC to 0.758. Across age-recorded participants ($n = 144$ all; $n = 87$ Hi-Bio), out-of-fold biological-plus-carotenoid scores hold after age and sex adjustment ($r = +0.272$, $p = 9.8\times 10^{-4}$ all; $r = +0.374$, $p = 3.7\times 10^{-4}$ Hi-Bio).
+
+Even inside those glycerol-free windows, signal load still dominates the score. Out-of-fold PLS scores track the EV-to-glycerol ratio tightly ($\rho = -0.62$; Table~\ref{tab:windows}). Adding $\log(1 + p_{1657})$ and $\alpha_{\text{qe}}$ (or $\alpha_{\text{lab}}$) alongside age and sex drops the partial Spearman association to $r = +0.075$ ($p = 0.37$, $n = 144$) across all age-recorded participants and $r = +0.177$ ($p = 0.10$, $n = 87$) in Hi-Bio.
+
+\newpage
+\noindent\begin{minipage}{\columnwidth}
+\centering
+\captionof{table}{Two-component PLS-DA out-of-fold AUC across glycerol-free residual windows (10 repeats, 5-fold, SNV) and covariate-adjusted partial Spearman rank tests ($r$, $p$ in parentheses).}\label{tab:windows}
+\fontsize{6.8}{8.1}\selectfont
+\setlength{\tabcolsep}{1.8pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Window set / covariate model & All ($n=147$) & Hi-Bio ($n=90$) & $\rho_{\text{EV/glyc}}$ \\
+\midrule
+Pre-norm.\ bio & 0.619 & 0.705 & $-0.65$ \\
+Pre-norm.\ bio + carot & 0.620 & 0.719 & $-0.72$ \\
+$R_{\text{qe}}$ bio & 0.650 & 0.679 & $-0.70$ \\
+$R_{\text{qe}}$ bio + carot & 0.651 & 0.739 & $-0.62$ \\
+$R_{\text{qe}}$ bio + carot + C--H$^*$ & 0.651 & 0.758 & $-0.62$ \\
+\midrule
+OOF bio+carot adj.\ age, sex$^\dagger$ & $+0.272$ ($9.8\!\times\!10^{-4}$) & $+0.374$ ($3.7\!\times\!10^{-4}$) & -- \\
+OOF adj.\ $\log(1\!+\!p_{1657})$, $\alpha$, age, sex$^\dagger$ & $+0.075$ (.37) & $+0.177$ (.10) & -- \\
+\bottomrule
+\end{tabular}
+\\[2pt]
+\parbox{\columnwidth}{\fontsize{6.5}{7.6}\selectfont\color{muted}
+$^*$Biological (1288--1446, 1625--1765), carotenoid (1144--1168, 1508--1540), and SNV-scaled pre-normalization C--H (2838--2866, 2995--3025~cm$^{-1}$); $\rho_{\text{EV/glyc}}$ is Spearman rank association between out-of-fold (OOF) score and EV-to-glycerol ratio. $^\dagger$OOF scores from $R_{\text{qe}}$ bio + carot across $n = 144$ age-recorded participants ($n = 87$ Hi-Bio); $\alpha_{\text{qe}}$ and $\alpha_{\text{lab}}$ give identical rounded $p$.}
+\end{minipage}
+\vspace{4pt}
+
+\section{Manuscript framing options}
+
+Three revision paths match these evidence bounds for Round~R1 review:
+\begin{itemize}[label=\textcolor{accent}{\scriptsize$\bullet$},leftmargin=1.0em,labelsep=0.40em,itemsep=1.3pt,topsep=2.0pt,parsep=0pt]
+  \item \textbf{Option 1 (recommended primary):} Disclose the group-invariant glycerol floor (90.0\% area, $p = 0.60$) openly and frame separation through the $\sim 2\times$ lower EV/lipoprotein signal in stroke (EV/glycerol AUC 0.719). Keep surviving EV peaks, spatial decoupling, and absence of within-stroke clinical links intact, and state load attenuation ($p = 0.37$ and $0.10$) and 40-pair collapse ($p = 0.051$--0.93) directly. This carries the lowest rejection risk and answers closure and matrix comments on the Minor Revision timeline.
+  \item \textbf{Option 2 (bounded secondary only):} Report glycerol-free biological plus carotenoid windows (AUC 0.651 all, 0.739--0.758 Hi-Bio; age- and sex-adjusted $p \le 9.8\times 10^{-4}$) strictly beside Option~1's caveats ($\rho = -0.62$ with EV/glycerol, 45.4\% stroke Hi-Bio exclusion, and load attenuation). Pitching Option~2 alone risks pushback on post hoc selection and dilution bias.
+  \item \textbf{Option 3 (pause R1 for lab checks):} Hold resubmission until Amicon UFC8010 blanks on CaF$_2$, NanoSight NTA counts, and CaF$_2$ glycerol plus NIST SRM~2241 standards are recorded. This minimizes long-term technical uncertainty but delays review and risks thawing-cycle limits across archived samples.
+\end{itemize}
+\noindent For immediate resubmission, combining Option~1 as the main stance with Option~2 as a bounded secondary check stays safest; if rapid spectrometer time is available, run the two plasma-free reference scans (UFC8010 blanks and CaF$_2$/NIST standards) first.
+
+\section{Limits and immediate checks}
+
+The laboratory reference spectra confirm the glycerol floor across all 147 participants, identify the ambient lamp lines and O--H detector roll-off, and show no broad buffer continuum in the PBS scan. Three limits remain: no dried Amicon filter blank accompanied the cohort, reference glycerol was recorded on quartz with a separate spectrometer instead of CaF$_2$ on the cohort instrument, and biological-window scores remain sensitive to vesicle load.
+
+\begin{itemize}[label=\textcolor{accent}{\scriptsize$\square$},leftmargin=1.1em,labelsep=0.42em,itemsep=1.4pt,topsep=2.2pt,parsep=0pt]
+  \item Spin 0.2~$\mu$m-filtered DPBS through unrinsed and water-rinsed Amicon UFC8010 filters, dry 1.5~$\mu$L on CaF$_2$, record 785~nm blank spectra, and check wet-lab rinsing logs.
+  \item Inspect NanoSight NS300 NTA particle counts to test whether stroke concentrates carried half the vesicle concentration of controls.
+  \item Record a quartz-free CaF$_2$ 785~nm glycerol standard and NIST SRM~2241 intensity standard on the cohort spectrometer to replace the one-slope QE transfer and resolve minor 989, 1060, and 1466~cm$^{-1}$ curvature.
+  \item Use these filter-blank and NTA checks to decide between Option~3 re-acquisition with pre-rinsed filters and Option~1/2 transparent reporting.
+\end{itemize}
+
+\begin{thebibliography}{2}
+\bibitem{bonnier2014} F.~Bonnier, M.~J.~Baker, and H.~J.~Byrne, \emph{Anal.\ Methods} \textbf{6}(14), 5155--5160 (2014).
+\bibitem{mendelovici2000} E.~Mendelovici, R.~L.~Frost, and T.~Kloprogge, \emph{J.\ Raman Spectrosc.}\ \textbf{31}(12), 1121--1126 (2000).
+\end{thebibliography}
+
+\end{document}

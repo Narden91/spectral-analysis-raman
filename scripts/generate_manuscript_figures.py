@@ -35,11 +35,8 @@ from src.analysis.journal_figures import _plot_block_panel
 from src.analysis.raman_bands import RAMAN_BANDS
 from src.data_preparation.manifest import hash_file
 from src.visualization.spectral_summary_plots import (
-    BAND_CATEGORY_COLORS,
-    BAND_CATEGORY_LABELS,
     CONDITION_COLORS,
     REGION_COLORS,
-    _add_raman_band_spans,
     _annotate_peaks,
     _set_spectrum_limits,
     _upper_envelope,
@@ -209,29 +206,8 @@ BAND_LABELS = {
     "ch3_asym_stretch_2937": r"CH$_3$ asymmetric stretch (2937)",
 }
 
-BAND_SHORT_LABELS = {
-    "cytosine_786": "Cyt 786",
-    "o_p_o_821": "O–P–O 821",
-    "tyrosine_851": "Tyr 851",
-    "c_o_c_sugar_925": "C–O–C 925",
-    "beta_sheet_980": r"$\beta$-sheet 980",
-    "c_o_c_n_1060": "C–O/C–N 1060",
-    "lipid_cc_1089": "Lip C–C 1089",
-    "po2_cn_1112": r"PO$_2^-$ 1112",
-    "carotenoid_1156": "Carot 1156",
-    "amide_iii_1258": "Am III 1258",
-    "ch2_twist_1301": r"CH$_2$ tw 1301",
-    "ch2_ch3_scissor_1440": r"CH$_2$/CH$_3$ sc 1440",
-    "ch2_ch3_bend_1465": r"CH$_2$/CH$_3$ bd 1465",
-    "carotenoid_1525": "Carot 1525",
-    "tryptophan_1555": "Trp 1555",
-    "amide_i_1657": "Am I 1657",
-    "lipid_carbonyl_1721": "Lip C=O 1721",
-    "lipid_ester_1744": "Lip ester 1744",
-    "ch2_sym_stretch_2853": r"CH$_2$ sym 2853",
-    "ch2_asym_stretch_2890": r"CH$_2$ asym 2890",
-    "ch3_asym_stretch_2937": r"CH$_3$ asym 2937",
-}
+# The windows describe unsubtracted spectra, so figures name their position, not a biochemical assignment.
+BAND_SHORT_LABELS = {key: str(band.peak) for key, band in RAMAN_BANDS.items()}
 
 BAND_WINDOWS = {key: band.bounds for key, band in RAMAN_BANDS.items()}
 
@@ -309,6 +285,16 @@ GLOBAL_PEAK_LABEL_PT = 6.8
 # upright label would run into both of their labels, so it stays rotated in its
 # own narrow column.
 GLOBAL_ROTATED_PEAK_LABELS = frozenset({"c_o_c_sugar_925"})
+# Glycerol overlap of each window, from Table S4. Windows without an entry contain a glycerol peak.
+GLYCEROL_CLASS_COLORS = {"peak": "#9A9A9A", "partial": "#E3B7D0", "none": "#8FCF9B"}
+GLYCEROL_CLASS_LABELS = {
+    "peak": "Glycerol peak", "partial": "Partial glycerol overlap", "none": "No glycerol band",
+}
+GLYCEROL_CLASSES = dict.fromkeys(RAMAN_BANDS, "peak") | dict.fromkeys(
+    ("cytosine_786", "lipid_cc_1089", "ch2_twist_1301", "ch2_ch3_scissor_1440", "ch2_sym_stretch_2853"), "partial",
+) | dict.fromkeys(
+    ("carotenoid_1156", "carotenoid_1525", "tryptophan_1555", "amide_i_1657", "lipid_carbonyl_1721", "lipid_ester_1744"), "none",
+)
 GLOBAL_BLOCKS = (
     ("1300__", "global_fingerprint"),
     ("2850__", "global_ch_stretch"),
@@ -358,7 +344,6 @@ def make_global_spectra_figures() -> None:
         ("control", CONTROL, "Control"),
         ("disease", DISEASE, "Ischemic stroke"),
     )
-    categories = list(dict.fromkeys(band.category for band in RAMAN_BANDS.values()))
 
     for prefix, stem in GLOBAL_BLOCKS:
         carries_legend = stem == GLOBAL_BLOCKS[-1][1]
@@ -393,14 +378,12 @@ def make_global_spectra_figures() -> None:
         # _fit_annotations grows the axis to whatever the labels actually
         # measure; reserving more up front just pushes the traces down.
         _set_spectrum_limits(ax, [wavenumbers], display, top_pad=0.18)
-        _add_raman_band_spans(ax, wavenumbers, plot_cfg)
-        # _add_raman_band_spans attaches a per-axes legend listing only this
-        # block's categories; the assembled figure carries one legend instead.
-        # Removed before annotating, not after: _annotate_peaks lowers its
-        # label ceiling to clear a legend, and on a tight axis that ceiling
-        # would drag a label down onto the trace.
-        if ax.get_legend() is not None:
-            ax.get_legend().remove()
+        for name, (left, right) in BAND_WINDOWS.items():
+            if left >= wavenumbers[0] and right <= wavenumbers[-1]:
+                ax.axvspan(
+                    left, right, color=GLYCEROL_CLASS_COLORS[GLYCEROL_CLASSES[name]],
+                    alpha=float(plot_cfg["raman_band_style"].get("alpha", 0.25)), linewidth=0, zorder=0,
+                )
         _annotate_peaks(
             ax,
             wavenumbers,
@@ -413,6 +396,11 @@ def make_global_spectra_figures() -> None:
             clip_text=True,
             horizontal_bands=frozenset(plot_cfg["bands"]) - GLOBAL_ROTATED_PEAK_LABELS,
         )
+        for text in ax.texts:
+            # Two bands can share a display name, so the label comes from the annotated position.
+            position = text.xy[0]
+            nearest = min(RAMAN_BANDS.values(), key=lambda band: abs(band.peak - position))
+            text.set_text(rf"{nearest.peak} cm$^{{-1}}$")
 
         ax.set_xlabel(r"Raman shift (cm$^{-1}$)")
         # "(a.u.)" is redundant here: the caption states the axis is
@@ -429,15 +417,15 @@ def make_global_spectra_figures() -> None:
             fig.legend(
                 trace_handles
                 + [
-                    Patch(facecolor=BAND_CATEGORY_COLORS[category], alpha=0.8)
-                    for category in categories
+                    Patch(facecolor=color, alpha=0.8)
+                    for color in GLYCEROL_CLASS_COLORS.values()
                 ],
                 trace_labels
-                + [BAND_CATEGORY_LABELS[category] for category in categories],
+                + list(GLYCEROL_CLASS_LABELS.values()),
                 # "outside" is the only placement constrained_layout reserves
                 # space for; a negative bbox anchor lands on the x-label.
                 loc="outside lower center",
-                ncol=3,
+                ncol=2,
                 frameon=False,
                 handlelength=1.8,
                 columnspacing=1.6,
@@ -554,8 +542,8 @@ def make_band_effect_figure_landscape(result: pd.DataFrame) -> None:
             capsize=2.0,
         )
     ax.axhline(0, color=NEUTRAL, linestyle="--", linewidth=0.9)
-    # Full assignments live in Table 3; rotated ticks are as tall as they
-    # are long, so abbreviating them is what buys the height reduction.
+    for index, band in enumerate(result["band"]):
+        ax.axvspan(index - 0.5, index + 0.5, color=GLYCEROL_CLASS_COLORS[GLYCEROL_CLASSES[band]], alpha=0.25, linewidth=0, zorder=0)
     ax.set_xticks(
         x,
         [BAND_SHORT_LABELS[band] for band in result["band"]],
@@ -568,6 +556,11 @@ def make_band_effect_figure_landscape(result: pd.DataFrame) -> None:
     # The two-line arrow label is taller than this shorter panel allows;
     # the direction is given in the caption instead.
     ax.set_ylabel("Rank-biserial correlation")
+    ax.set_xlabel(r"Window position (cm$^{-1}$)")
+    fig.legend(
+        [Patch(facecolor=color, alpha=0.8) for color in GLYCEROL_CLASS_COLORS.values()],
+        list(GLYCEROL_CLASS_LABELS.values()), loc="outside lower center", ncol=3, frameon=False,
+    )
     ax.spines[["top", "right", "bottom"]].set_visible(False)
     ax.tick_params(axis="x", length=0)
     ax.grid(axis="y", color="#D9D9D9", linewidth=0.6)
@@ -752,6 +745,20 @@ def _difference_panel_axes():
     )
 
 
+PANEL_POSITION_LABELS = {
+    "membrane_integrity_index": "2885/1721 ratio",
+    "oxidative_index": "1525/1721 ratio",
+    "tyrosine_environment_index": "851/821 ratio",
+    "lipid_carbonyl_1721": "1721",
+    "carotenoid_cc_1156": "1156",
+    "carotenoid_1525": "1525",
+    "protein_1555": "1555",
+    "tyrosine_851": "851",
+    "tyrosine_821": "821",
+    "ch_bulk_2885": "2885",
+}
+
+
 def make_panel_effect_sizes_figure() -> None:
     """Redraw the post-hoc biochemical panel effect-size forest plot as a PDF.
 
@@ -765,7 +772,10 @@ def make_panel_effect_sizes_figure() -> None:
     ok = contrasts.loc[contrasts["status"] == "ok"].copy()
     if ok.empty or "cliffs_delta" not in ok.columns:
         return
-    features = ok["feature_name"].astype(str).str.replace("_", " ", regex=False)
+    # Positions only: several stored names carry assignments that Table 3 does not support.
+    features = ok["feature_name"].map(PANEL_POSITION_LABELS)
+    if features.isna().any():
+        raise ValueError("A panel feature has no position label")
     # Every row shares one contrast, so prefixing each label with it repeats
     # the same string ten times and squeezes out the feature names.
     contrasts_present = ok["contrast_name"].astype(str).nunique()
@@ -791,7 +801,7 @@ def make_panel_effect_sizes_figure() -> None:
     ax.axvline(0.0, color="#333333", linewidth=1)
     ax.set_yticks(y)
     ax.set_yticklabels(ok["label"])
-    ax.set_xlabel("Cliff's delta (group A - group B)")
+    ax.set_xlabel("Cliff's delta (decline - recovery)")
     ax.set_title("Fixed post hoc panel effect sizes", loc="left", fontweight="bold")
 
     for stem in ("panel_effect_sizes",):
