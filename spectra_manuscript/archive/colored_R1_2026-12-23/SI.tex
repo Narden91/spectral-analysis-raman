@@ -1,0 +1,656 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage{amssymb} \usepackage{amsmath} \usepackage{lineno} \usepackage{subcaption} \usepackage{hyperref} \usepackage{cleveref} \usepackage{booktabs} \usepackage{tabularx} \usepackage{array} \usepackage{siunitx} \usepackage{xcolor} \usepackage{placeins}
+
+% Absorb the few unbreakable long tokens (siunitx units, hyphenated
+% compounds) that otherwise overhang the 390pt text block.
+\emergencystretch=2em
+
+% Panel labels are typeset by LaTeX rather than baked into the figure files,
+% so they match the document font and stay referenceable. Kept identical to
+% the main text so both documents label panels the same way.
+\renewcommand\thesubfigure{\Alph{subfigure}}
+\captionsetup[subfigure]{labelformat=simple, labelsep=space, labelfont=bf,
+                         justification=centering, skip=2pt}
+
+% With no abstract or keywords, retain only the closing frontmatter rule.
+\makeatletter
+\let\si@pprintMaketitle\pprintMaketitle
+\renewcommand{\pprintMaketitle}{%
+  \begingroup
+  \let\si@hrule\hrule
+  \def\hrule{\let\hrule\si@hrule}%
+  \si@pprintMaketitle
+  \endgroup
+}
+\makeatother
+
+\journal{Spectrochimica Acta Part A: Molecular and Biomolecular Spectroscopy}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Supporting information for: \\ Participant-level Raman spectroscopy of circulating EV-enriched fractions reveals distributed spectral differences in ischemic stroke patients}
+
+
+\end{frontmatter}
+
+
+% --- Supplementary numbering (Figure S1, Table S1, section titles ...)
+\renewcommand{\thefigure}{S\arabic{figure}}
+\setcounter{figure}{0}
+\renewcommand{\thetable}{S\arabic{table}}
+\setcounter{table}{0}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thesubsection}{S\arabic{section}.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{S\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}
+\setcounter{section}{0}
+
+
+\section{Clinical outcome availability}
+
+We compared stroke participants with observed and missing outcome data to assess potential selection bias in the clinical analyses (\cref{tab:cohortB}). Age comparisons used Mann--Whitney tests; sex and lesion-side comparisons used Fisher exact tests, as described in Section~2.2 of the main text. Missing baseline MoCA and $\Delta$MoCA data were more frequent among participants with left-sided lesions. These comparisons describe differences in outcome availability; they do not establish the cause of missingness.
+
+\begin{table}[htbp]
+\centering
+\caption{Stroke participants with observed and missing data for each clinical endpoint. Age entries are medians; percentages use the observed or missing subgroup as the denominator. $p$-values are unadjusted two-sided Mann--Whitney $U$ tests for age and Fisher exact tests for sex and lesion side. MoCA: Montreal Cognitive Assessment; $\Delta$MoCA: 3-month minus baseline MoCA; RBANS: Repeatable Battery for the Assessment of Neuropsychological Status (3 months); ASPECTS: Alberta Stroke Program Early Computed Tomography Score.}
+\label{tab:cohortB}
+
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\centering\arraybackslash}p{0.07\textwidth}>{\centering\arraybackslash}p{0.07\textwidth}>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X@{}}
+\toprule
+Endpoint & $n$ obs. & $n$ miss. & Age, obs./miss.\ ($p$) & \% female, obs./miss.\ ($p$) & \% left lesion, obs./miss.\ ($p$) \\
+\midrule
+Baseline MoCA & 72 & 25 & 66/68 (0.225) & 47/44 (0.820) & 31/76 ($<$0.001) \\
+3-month MoCA & 92 & 5 & 67/66 (0.683) & 48/20 (0.369) & 40/80 (0.159) \\
+$\Delta$MoCA & 71 & 26 & 66/68 (0.347) & 48/42 (0.653) & 31/73 ($<$0.001) \\
+RBANS total & 62 & 35 & 67/66 (0.581) & 42/54 (0.291) & 40/46 (0.671) \\
+ASPECTS & 87 & 10 & 67/70 (0.934) & 46/50 (1.000) & 45/20 (0.183) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\section{Loading-interval definition for the participant-level PCA}
+\label{sec:loading_intervals}
+
+We examined the first three principal components. Candidate loading intervals used the 90th percentile of absolute loading magnitude; intervals separated by less than 6~\si{\per\centi\metre} were merged, and intervals narrower than 8~\si{\per\centi\metre} were excluded. Published Raman assignments provided tentative biochemical annotations \cite{kaminska2022,imanbekova2021,czamara2015}. We repeated the analysis within the 97-participant stroke subset as a sensitivity check on the same cohort.
+
+
+\section{Classification validation and permutation testing}
+
+Scaling, hyperparameter selection, and probability-threshold determination were restricted to training data within a nested cross-validation procedure (five outer folds repeated ten times; four inner folds). \textcolor{violet}{For case-control models, outer folds were stratified by cohort and sex (by cohort only in female-only models).} Model performance was evaluated using balanced accuracy, sensitivity, specificity, Matthews correlation coefficient (MCC), and ROC--AUC. \textcolor{red}{We report the central 95\% of out-of-bag (OOB) scores from 1,000 participant-level bootstrap fits. We evaluated each fit on participants excluded from its training sample. These percentiles describe variation among individual OOB fits. They do not estimate the uncertainty of the repeated cross-validation mean directly. We selected the 21 windows after inspecting cohort means, before cross-validation. Performance and adjusted tests for this exploratory panel may therefore reflect feature selection.}
+
+Permutation tests used a fixed five-fold partition for both the observed and permuted statistics. The primary permutation distribution was generated by permuting case-control labels within sex strata, while unrestricted permutations were used as a secondary approach. Sequential Monte Carlo testing \cite{besag1991} was conducted with a maximum of 1,000 permutations, a minimum of 200, and a 99\% Clopper--Pearson stopping interval. The actual number of draws per model is reported in \cref{tab:cvd_ml}. Reported $p$-values correspond to the locked-partition statistic, while the primary performance estimate is the mean across repeated nested folds. Benjamini--Hochberg correction was applied across the six model--representation combinations.
+
+We assessed potential confounding by sex using a female-only refit of the primary PLS-DA model \textcolor{red}{(spectral sex labels, 45 stroke participants and 40 controls)} and a sex-only logistic regression baseline. These checks assess discrimination within one sex and \textcolor{red}{discrimination based solely on sex}; they do not establish a sex-independent disease effect. \textcolor{red}{Age adjustment was omitted from the primary models because control ages were not included in the primary analysis dataset; post hoc demographic, covariate-adjusted, and 1:1 age-and-sex-matched sensitivity analyses using the linked clinical records (47/50 controls) are presented in Section~S13.} A separate geometric diagnostic compared whole-spectrum PLS discriminant directions for sex and disease status using cosine similarity and residualized projections (Section~S6.2). This diagnostic \textcolor{red}{used a different component selection procedure than the primary nested classifier}.
+
+
+\section{Supplementary clinical association and prediction analyses}
+
+We calculated Spearman correlations at each of the 1,802 normalized spectral channels for baseline MoCA, 3-month MoCA, $\Delta$MoCA, 3-month RBANS, ASPECTS, and age. Benjamini--Hochberg false-discovery-rate (FDR) correction was applied separately to each endpoint--spectral-block family. Maximum cluster-mass permutation tests used contiguous channels with two-sided channel-wise $p<0.05$ and 1,000 endpoint-label permutations. We required both channel-wise FDR and cluster-level support before reporting a supported region; uncorrected fallback candidate intervals served only as exploratory output. Holm adjustment controlled multiplicity across phase-level summaries.
+
+Partial least squares (PLS) regression predicted baseline MoCA, 3-month MoCA, and $\Delta$MoCA from the fused spectrum. Component counts from 1 to 5 were selected within the training folds of five-fold nested cross-validation. Performance measures were cross-validated $R^2$, root mean squared error (RMSE), and mean absolute error (MAE). Endpoint-label permutation tests used adaptive stopping (minimum 200, maximum 1,000 draws), with Holm adjustment across the three endpoints. Whole-spectrum predictive performance was a prerequisite for interpreting sparse or minimal-panel models; none of the three endpoints met this criterion.
+
+We defined a separate 10-feature tentatively assigned spectral panel after reviewing the whole-spectrum results. This panel was post hoc, not preregistered. Its designated association was the age- and sex-adjusted partial Spearman correlation between the \textcolor{violet}{intensity ratio at 1525/1721~\si{\per\centi\metre}} and $\Delta$MoCA, with a participant-level bootstrap interval \textcolor{red}{(2,000 resamples)} and \textcolor{red}{adaptive} permutation test \textcolor{red}{(200--1,000 draws; 200 draws taken)}. These analyses were exploratory.
+
+
+\section{Supplementary software and reproducibility information}
+\textcolor{red}{Analyses were run using Python~3.12 with NumPy, SciPy, scikit-learn, pandas, statsmodels, and pybaselines, with dependencies locked.} Frozen configuration files specified preprocessing, participant-level PCA, the band screen, classification, and within-stroke analyses. Downstream analyses read preprocessed spectra from an analysis store identified by hashes of its configuration and input inventory. Result directories retained configuration and data-manifest snapshots, and reported figures were regenerated from saved participant-level tables.
+
+Stochastic procedures used fixed seeds, including bootstrap intervals (2,000 resamples for rank-biserial effects \textcolor{red}{and the 10-feature panel}, and 1,000 out-of-bag fits for classification metrics), cross-validation folds, the 500-draw downsampling analysis in \cref{sec:measurement_imbalance}, and permutation tests. Tests of a single observed statistic used sequential Monte Carlo sampling \cite{besag1991} with a 99\% Clopper--Pearson stopping interval and 200--1,000 draws; \cref{tab:cvd_ml} reports the actual counts. The cluster-mass test in Section~S4 used a shared distribution of maximum cluster statistics across 1,000 permutations without early stopping. Access to processed participant-level matrices, frozen configurations, and analysis scripts follows the Data Availability statement in the main text; raw Raman and linked clinical data remain restricted.
+
+
+\section{Classification model validation}
+\subsection{Classifier performance}
+
+The primary whole-spectrum PLS-DA model achieved a balanced accuracy of 0.655 (95\% OOB range 0.538--0.771), ROC--AUC of 0.711 (95\% OOB range 0.550--0.823), and MCC of 0.313 (\cref{tab:cvd_ml}). \textcolor{red}{The ROC--AUC interval spans values near chance and those above 0.8, indicating uncertainty about the magnitude of discrimination.} The balanced accuracy on the locked partition used for permutation testing was 0.656, with sex-stratified $p=0.005$ ($q=0.0075$). This test evaluates the locked-partition statistic; \textcolor{red}{it does not directly test the repeated cross-validation mean.} Random forest yielded higher point estimates (balanced accuracy 0.729; ROC--AUC 0.818), but no paired comparison established superiority. The 21-window models used the same participants and provided no independent validation.
+
+\begin{table}[!t]
+\centering
+\caption{Exploratory case-control classification. Intervals are participant-level out-of-bag bootstrap 95\% percentile ranges (1,000 resamples); $p$-values used sex-stratified permutation on one locked five-fold partition, with $q$ covering the six models. $B$ is the number of permutation draws actually taken.}
+\label{tab:cvd_ml}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth} >{\raggedright\arraybackslash}p{0.13\textwidth} >{\centering\arraybackslash}X >{\centering\arraybackslash}X cccc@{}}
+\toprule
+Model & Features & Balanced accuracy & ROC--AUC & MCC & $p$ & $q$ & $B$ \\
+\midrule
+PLS-DA (primary) & Whole spectrum & 0.655 (0.538--0.771) & 0.711 (0.550--0.823) & 0.313 & 0.005 & 0.0075 & 200 \\
+Random forest & Whole spectrum & 0.729 (0.586--0.835) & 0.818 (0.701--0.911) & 0.434 & 0.005 & 0.0075 & 200 \\
+$L_1$ logistic & Whole spectrum & 0.626 (0.500--0.738) & 0.667 (0.482--0.782) & 0.256 & 0.066 & 0.0660 & \textcolor{red}{1,000} \\
+\addlinespace
+PLS-DA & 21 windows & 0.660 (0.513--0.743) & 0.693 (0.521--0.801) & 0.330 & 0.010 & 0.0119 & 200 \\
+Random forest & 21 windows & 0.679 (0.578--0.800) & 0.781 (0.664--0.877) & 0.347 & 0.005 & 0.0075 & 200 \\
+$L_1$ logistic & 21 windows & 0.642 (0.529--0.762) & 0.690 (0.533--0.802) & 0.286 & 0.005 & 0.0075 & 200 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+
+Five models stopped at the 200-draw minimum (\cref{tab:cvd_ml}). The whole-spectrum $L_1$-penalized logistic model reached the 1,000-draw maximum because the stopping interval did not resolve its position relative to the significance threshold.
+
+For whole-spectrum $L_1$-penalized logistic regression, the unrestricted permutation $p$-value \textcolor{red}{was 0.040, and the sex-stratified value was 0.066.} Thus, its unadjusted result crossed the 0.05 threshold when permutations preserved the sex composition of each group. The other five models did not show this threshold crossing. This sensitivity to the permutation scheme warrants caution but does not quantify the contribution of sex to classification performance.
+
+\textcolor{violet}{Figure~5} of the main text presents the whole-spectrum classifiers. Panel~A averages the ten repeated nested-cross-validation ROC curves at common false-positive-rate grid points. The shading around PLS-DA shows $\pm1.96$ standard errors across repeats; because repeats reuse participants, this band describes variation across splits and is not a participant-level confidence interval. Panel~B shows 200 sex-stratified permutation draws and marks the repeated-cross-validation balanced accuracy (0.655). The reported $p=0.005$ instead uses the locked-partition statistic (0.656). The plot is therefore a visual summary rather than an exact display of the tested statistic. Only PLS-DA has a shaded band, so the plot cannot support a comparison based on overlapping model confidence bands.
+
+
+\subsection{Sex-confound analyses}
+
+The female-only PLS-DA analysis (45 stroke participants, 40 controls) achieved a balanced accuracy of 0.645 and ROC--AUC of 0.712 (a male-only model was not fitted because only 10 male controls were available). \textcolor{red}{These estimates indicate discrimination among female participants but do not rule out confounding by other variables.} The sex-only baseline achieved a balanced accuracy of 0.668 and ROC--AUC of 0.634. The spectral model had a higher ROC--AUC but lower balanced accuracy than this baseline; neither metric establishes calibration.
+
+The geometric diagnostic compared whole-spectrum PLS directions for disease status and sex in the same 147 participants (\cref{fig:confound_geometry}). Component counts were selected using five-fold cross-validation on the full cohort before calculating out-of-fold scores; selection was not nested within the evaluation folds. The sex and disease discriminants used separate stratified five-fold partitions with the same random seed, yielding ROC--AUCs of 0.569 and 0.700, respectively. Full-cohort fits produced coefficient directions \textcolor{red}{with cosine similarity of 0.40.} Residualizing the disease projection against the sex projection gave an apparent ROC--AUC of 0.688, calculated from full-data projections rather than held-out predictions. It cannot be compared with the out-of-fold value of 0.700 as a validated change in discrimination. These descriptive calculations show partial overlap between the fitted directions but neither bound confounding nor establish a sex-independent spectral effect.
+
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/sex_disease_confound_auc.pdf}
+\subcaption{Discriminant ROC--AUC}
+\label{fig:confound_auc}
+\end{subfigure}%
+\hspace{0.02\textwidth}%
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/sex_disease_confound_projections.pdf}
+\subcaption{Participant projections}
+\label{fig:confound_projections}
+\end{subfigure}
+\caption{Exploratory comparison of disease- and sex-discriminant PLS directions ($n=147$). \subref{fig:confound_auc} five-fold out-of-fold ROC--AUCs after full-cohort component selection, using a separate stratified partition for each target. \subref{fig:confound_projections} participant projections from full-cohort fits. The projections are descriptive and do not represent held-out predictions.}
+\label{fig:confound_geometry}
+\end{figure}
+
+Sex \textcolor{red}{and age imbalance (Section~S13) }limit interpretation of the case-control results. Recruitment source, vascular risk factors, medication use, sampling time, and analytical batch may also differ between groups. Acute injury, inflammation, and hospitalization could contribute to spectral differences, \textcolor{red}{but the design cannot disentangle these effects from disease status or establish a contribution from brain-derived EVs.} The analyses support separation of the sampled groups; they do not establish diagnostic performance, causation, or clinical utility.
+
+
+\section{Clinical association and prediction results}
+
+
+\subsection{\textcolor{red}{Descriptive comparison by baseline MoCA score}}
+\Cref{fig:difference_spectrum} compares \textcolor{red}{mean spectra for participants with baseline MoCA scores below 20 ($n=34$) or above 25 ($n=9$)} and shows the signed channel-wise effect size ($\mathrm{sign}(\Delta)\times|\text{Cohen's }d|$). The mean traces overlap, and the effect-size trace changes sign across both spectral blocks. \textcolor{red}{The groups reflect baseline cognitive performance. Of the 72 participants with baseline scores, 29 scored between 20 and 25 inclusive and were excluded from this comparison.} We applied no significance threshold or multiplicity correction because the contrast was descriptive.
+
+\begin{figure}[ht]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/difference_spectrum_fingerprint_mean.pdf}
+\subcaption{Fingerprint, group means}
+\label{fig:difference_fp_mean}
+\end{subfigure}%
+\hspace{0.02\textwidth}%
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/difference_spectrum_ch_stretch_mean.pdf}
+\subcaption{C--H stretch, group means}
+\label{fig:difference_ch_mean}
+\end{subfigure}
+
+\vspace{0.8em}
+
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/difference_spectrum_fingerprint_effect.pdf}
+\subcaption{Fingerprint, effect size}
+\label{fig:difference_fp_effect}
+\end{subfigure}%
+\hspace{0.02\textwidth}%
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/difference_spectrum_ch_stretch_effect.pdf}
+\subcaption{C--H stretch, effect size}
+\label{fig:difference_ch_effect}
+\end{subfigure}
+\caption{\textcolor{red}{Lower ($<20$, $n=34$) versus higher ($>25$, $n=9$) baseline MoCA scores in stroke participants.} \subref{fig:difference_fp_mean} and \subref{fig:difference_ch_mean} give the group mean normalized spectra for the fingerprint and C--H stretch blocks; \subref{fig:difference_fp_effect} and \subref{fig:difference_ch_effect} give the signed effect size ($\mathrm{sign}(\Delta)\times|\text{Cohen's }d|$) per channel, uncorrected. \textcolor{red}{We did not test these differences for significance.}}
+\label{fig:difference_spectrum}
+\end{figure}
+
+
+\subsection{PLS prediction of MoCA outcomes}
+
+PLS regression did not support prediction of any of the three MoCA endpoints (\cref{tab:clinical_pls}). Cross-validated $R^2$ was negative for baseline MoCA ($-0.335$), 3-month MoCA ($-0.067$), and $\Delta$MoCA ($-0.403$), indicating worse held-out performance than an outcome-mean reference. \textcolor{red}{Adaptive permutation tests were stopped after 200 draws per endpoint; neither the raw nor the Holm-adjusted $p$-values supported the prediction.} These results do not establish the absence of an association, but \textcolor{red}{they provide no evidence of useful predictive power in the present analysis.}
+
+\begin{table}[hbp]
+\centering
+\caption{Within-stroke PLS regression for MoCA outcomes. Metrics are from participant-level nested cross-validation; $p_{\mathrm{perm}}$ used adaptive endpoint-label permutation and $p_{\mathrm{Holm}}$ adjusts the three endpoints.}
+\label{tab:clinical_pls}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Endpoint & $n$ & Components & CV $R^2$ & RMSE & MAE & $p_{\mathrm{perm}}$ / $p_{\mathrm{Holm}}$ \\
+\midrule
+Baseline MoCA & 72 & 1 & $-0.335$ & 6.273 & 4.641 & 0.910 / 1.000 \\
+3-month MoCA & 92 & 1 & $-0.067$ & 5.851 & 4.682 & 0.214 / 0.642 \\
+$\Delta$MoCA & 71 & 1 & $-0.403$ & 4.963 & 3.881 & 0.960 / 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Exploratory spectral panel analysis}
+
+The designated association between the \textcolor{violet}{intensity ratio at 1525/1721~\si{\per\centi\metre}} and $\Delta$MoCA gave $n=71$, partial Spearman $\rho=0.005$, a 95\% bootstrap interval of $[-0.255,\,0.277]$, and permutation $p=0.965$. A separate descriptive comparison of recovery versus decline in $\Delta$MoCA used Cliff's delta for the 10 panel features; all bootstrap intervals included zero (\cref{fig:panel_effect_sizes}). This trajectory contrast differs from the \textcolor{red}{baseline MoCA contrast} in \cref{fig:difference_spectrum}. \textcolor{red}{The post hoc panel analyses provide no evidence of a clinical association.}
+%
+\begin{figure}[ht] 
+\centering 
+\includegraphics[width=0.8\textwidth,trim={0cm 0cm 0cm 0.37cm}, clip]{figures/panel_effect_sizes.pdf}
+\caption{Cliff's delta for the 10 post hoc spectral panel features in the extreme-trajectory contrast \textcolor{violet}{(decline versus recovery in $\Delta$MoCA, 25 participants each; positive values indicate higher values in decline)}, with participant-level bootstrap 95\% intervals. Every interval includes zero. \textcolor{violet}{Features are labeled by peak position in \si{\per\centi\metre}, or by the two positions of a ratio. The integration limits of this panel differ slightly from the windows of \cref{tab:band_prevalence}.}}
+\label{fig:panel_effect_sizes} 
+\end{figure}
+%
+
+
+\subsection{Unsupervised spectral descriptors}
+
+As exploratory checks using alternative spectral summaries, we computed non-negative matrix factorization (NMF; three components, fingerprint block, stroke cohort) and per-participant Shannon spectral entropy without using endpoint labels, then tested their clinical associations post hoc. \textcolor{violet}{Figure~6D} of the main text shows the entropy distribution. The largest raw Spearman correlation among NMF component weights was $|\rho|=0.102$ ($\Delta$MoCA, $q=0.883$); the largest age- and sex-adjusted partial correlation was $\rho=0.139$ for 3-month MoCA ($p=0.191$). Spectral entropy and the companion Gini-dispersion descriptor reached a maximum $|\rho|=0.093$ (all $q>0.94$). No test in either family survived Benjamini--Hochberg correction. These findings agree with the lack of supported associations in Section~3.6 of the main text, but reuse the same participants and do not constitute independent replication or prove that clinical associations are absent.
+
+
+\section{Assessment of measurement-count imbalance}
+\label{sec:measurement_imbalance}
+
+Controls generally contributed fewer mapped-area measurements per spectral block than stroke participants. Two-stage median aggregation gave each participant one spectrum per block, but unequal measurement counts could affect its precision. We therefore downsampled each participant's measurements to the cohort-wide minimum of two per block (one participant had an excluded area), recomputed participant medians, and refitted the three participant-level PCA models across 500 seeded draws. Canonical and mean resampled PC1 variance were 75.8\% and 74.2\% for the fingerprint block (95\% resampling range 70.6--77.6\%), 67.1\% and 68.6\% for C--H (65.8--71.0\%), and 62.5\% and 59.3\% for the whole spectrum (56.3--62.4\%). Cosine similarity between resampled and canonical PC1 loadings ranged from 0.992 to 1.000 across the models. The dominant PC1 pattern persisted after matching measurement counts; this \textcolor{red}{two-area downsampling }check does not address effects on clinical associations or PC2/PC3 ordering\textcolor{red}{, whereas matched single-sample sensitivity analyses for univariate band comparisons and primary PLS-DA classification are reported in Section~S12}.
+
+
+\section{\textcolor{red}{Post hoc prevalence of the 21 }\textcolor{violet}{windows of the unsubtracted spectra}}
+\label{sec:band_prevalence}
+
+\textcolor{violet}{\Cref{tab:band_prevalence} defines the 21 spectral windows used throughout the study and marks their overlap with glycerol. The windows describe the spectra before glycerol subtraction, so we identify them by position only. Table~3 of the main text and \cref{tab:glycerol_ranges} give the biochemical assignments and show which ranges retained a band after subtraction. A high prevalence in a window with a glycerol peak or flank is not evidence of biological signal.} \textcolor{red}{The windows were curated by visual inspection of the group-mean and participant-level spectra, anchored where possible to published EV and biological Raman assignments, rather than by an automated peak-detection cutoff. To verify feature prevalence quantitatively post hoc, we evaluated each window across all 147 participant-level median spectra and across the quality-controlled mapped areas (721 fingerprint areas; 717 C--H areas) using two criteria: (i) positive local height above the linear chord connecting the two boundaries of the window (invariant to affine SNV scaling and positive area scaling), and (ii) presence of either a local maximum with prominence or a negative Savitzky--Golay second-derivative shoulder (window 11 channels, cubic polynomial) exceeding twice the trailing-20-channel noise standard deviation on the normalized participant spectra (\cref{tab:band_prevalence}).}
+
+\textcolor{red}{Twenty of the 21 windows showed a resolved local maximum in the full-cohort mean spectrum (1089~\si{\per\centi\metre} appeared as a flank shoulder at 1090~\si{\per\centi\metre}), and 17 showed a resolved local maximum in both cohort means (1440 and 2853~\si{\per\centi\metre} appeared as resolved peaks in controls and shoulders in stroke). Local baseline-chord height exceeded zero in 87.8--100.0\% of participants across all 21 windows ($\ge 97.3\%$ for 19 of 21), and the combined peak-or-shoulder signal-to-noise criterion was met in 70.1--100.0\% of participants ($\ge 92.5\%$ for 16 of 21). Lower individual prevalence occurred for the weak, subset-driven feature at 1721~\si{\per\centi\metre} (70.1\%) and for the variable carotenoid and shoulder regions (1440, 1156, 1744, and 1525~\si{\per\centi\metre}; 76.9--89.8\%).}
+
+\begin{table}[htbp]
+\centering
+{\color{red}
+\caption{Post hoc prevalence of the 21 curated Raman windows across participant-level median spectra ($n=147$) and quality-controlled mapped areas (721 fingerprint; 717 C--H). ``Local chord $>0$'' reports the percentage of spectra with positive height above the window linear baseline chord; ``Peak/shoulder $\ge 2\sigma$'' reports the percentage of normalized participant spectra showing a local maximum or negative second-derivative curvature exceeding twice the trailing-20-channel noise SD. \textcolor{violet}{``Glycerol'' describes glycerol in the window, from the laboratory spectrum for the fingerprint block (Section~S14) and from published spectra \cite{mendelovici2000} and the 15 participants with the weakest biological signal for the C--H block: a peak, a peak flank, the wing of a neighboring peak, a weak band, or no band. Peak and window positions are in \si{\per\centi\metre}.}}
+\label{tab:band_prevalence}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{@{}rlll>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X@{}}
+\toprule
+Peak & Window & \textcolor{violet}{Glycerol} & Mean profile & Participant chord $>0$ (\%) & Participant peak/sh.\ $\ge 2\sigma$ (\%) & Area chord $>0$ (\%) \\
+\midrule
+786  & 773--796   & \textcolor{violet}{Weak} & Peak (both)       & 100.0 & 100.0 & 100.0 \\
+821  & 812--832   & \textcolor{violet}{Peak} & Peak (both)       & 100.0 & 100.0 & 100.0 \\
+851  & 836--874   & \textcolor{violet}{Peak} & Peak (both)       & 100.0 & 100.0 & 100.0 \\
+925  & 900--938   & \textcolor{violet}{Peak} & Peak (both)       & 100.0 & 100.0 & 100.0 \\
+980  & 965--995   & \textcolor{violet}{Peak} & Peak (both)       & 100.0 & 100.0 & 100.0 \\
+1060 & 1044--1078 & \textcolor{violet}{Peak} & Peak (both)       & 100.0 & 100.0 & 100.0 \\
+1089 & 1082--1098 & \textcolor{violet}{Flank} & Shoulder (flank)  & 100.0 & 92.5  & 99.3  \\
+1112 & 1105--1120 & \textcolor{violet}{Peak} & Peak (both)       & 100.0 & 100.0 & 100.0 \\
+1156 & 1145--1165 & \textcolor{violet}{None} & Peak (both)       & 98.0  & 81.0  & 98.1  \\
+1258 & 1240--1280 & \textcolor{violet}{Peak} & Peak (both)       & 100.0 & 100.0 & 100.0 \\
+1301 & 1290--1325 & \textcolor{violet}{Weak} & Peak (both)       & 100.0 & 100.0 & 99.9  \\
+1440 & 1430--1445 & \textcolor{violet}{Wing} & Peak / shoulder   & 87.8  & 76.9  & 89.0  \\
+1465 & 1450--1475 & \textcolor{violet}{Peak} & Peak (both)       & 100.0 & 100.0 & 100.0 \\
+1525 & 1510--1535 & \textcolor{violet}{None} & Peak (both)       & 97.3  & 89.8  & 99.4  \\
+1555 & 1550--1560 & \textcolor{violet}{None} & Peak (both)       & 100.0 & 100.0 & 100.0 \\
+1657 & 1640--1675 & \textcolor{violet}{None} & Peak (both)       & 100.0 & 98.6  & 100.0 \\
+1721 & 1710--1730 & \textcolor{violet}{None} & Weak peak (subset)& 89.1  & 70.1  & 94.7  \\
+1744 & 1735--1755 & \textcolor{violet}{None} & Peak (both)       & 97.3  & 85.0  & 98.1  \\
+2853 & 2845--2860 & \textcolor{violet}{Wing} & Peak / shoulder   & 98.6  & 95.2  & 98.6  \\
+2890 & 2870--2910 & \textcolor{violet}{Peak} & Peak (both)       & 100.0 & 100.0 & 100.0 \\
+2937 & 2925--2945 & \textcolor{violet}{Peak} & Peak (both)       & 100.0 & 100.0 & 99.9  \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+
+\section{\textcolor{red}{Normalization closure and pre-normalization sensitivity}}
+\label{sec:norm_closure}
+
+\textcolor{red}{To test whether block normalization explains part of the correlated opposite-sign differences across the 21 windows in Section~3.4 of the main text, we compared the canonical normalized spectra (fingerprint SNV: $z_j = (x_j - \mu)/\sigma$; C--H $L_1$-trapezoidal area normalization: $y_j = x_j / \int |x(\tilde{\nu})|\,d\tilde{\nu}$) against the stored pre-normalization spectra (after arPLS baseline correction, SNR filtering, and Savitzky--Golay smoothing, immediately before normalization) and against swapped block normalizations (fingerprint $L_1$-area and C--H SNV), using }\textcolor{violet}{two-stage median aggregation (the swapped normalizations were applied to the participant medians)} \textcolor{red}{and Mann--Whitney $U$ testing across all 147 participants (\cref{tab:norm_closure}).}
+
+\textcolor{red}{Before normalization, stroke participant medians had lower total block intensity than controls in both regions: fingerprint block mean median 47.95 vs.\ 59.30 (ratio 0.809, }\textcolor{violet}{$r=-0.202$}\textcolor{red}{, $p=0.045$; block SD 80.70 vs.\ 89.44, ratio 0.902, $p=0.136$) and C--H $L_1$-trapezoidal area median 18,308 vs.\ 23,323 (ratio 0.785, $r=-0.225$, $p=0.026$). Pre-normalization testing yielded 10 of 21 windows at Benjamini--Hochberg $q<0.05$ (two positive: 786 and 1555~\si{\per\centi\metre}; eight negative: 1156, 1258, 1301, 1440, 1525, 1657, 1744, and 2853~\si{\per\centi\metre}). All seven low-wavenumber fingerprint windows (821--1112~\si{\per\centi\metre}) showed }\textcolor{violet}{no detected difference} \textcolor{red}{before normalization (ratios 1.006--1.136, all $p\ge 0.113$, $q\ge 0.158$) and became strongly positive only after SNV (reversing sign on five windows: 821, 851, 925, 1060, and 1089~\si{\per\centi\metre}), with the same pattern under fingerprint $L_1$-area normalization. In the C--H block, all three windows were lower in stroke pre-normalization (ratios 0.667, 0.803, and 0.812), so dividing by total C--H area (0.785) forced 2937~\si{\per\centi\metre} to reverse from $r=-0.199$ ($q=0.073$) to $r=+0.202$ ($q=0.045$). Across the 21 windows, normalization shifted mean signed pairwise correlation from $+0.411$ (23.3\% negative pairs) to $-0.033$ (51.9\% negative pairs; within the 18 fingerprint windows, 26.1\% to 54.2\%, with the same shift inside stroke alone [19.6\% to 54.2\%] and controls alone [26.8\% to 52.3\%]). Three principal components of correlation captured 86.8\% of the variance across the 21 normalized windows (participation-ratio effective dimensionality: 2.47).} \textcolor{violet}{Pre-normalization ratios that do not depend on block scaling also differed. Most of them compare a mainly biological band with a glycerol-dominated or mixed band, so they describe biological signal relative to glycerol} \textcolor{red}{(2853/2937~\si{\per\centi\metre}: $r=-0.460$, $p=5.2\times 10^{-6}$; 1440/1465~\si{\per\centi\metre}: $r=-0.461$, $p=5.0\times 10^{-6}$; 1440/1060~\si{\per\centi\metre}: $r=-0.454$, $p=6.8\times 10^{-6}$; 1301/1060~\si{\per\centi\metre}: $r=-0.425$, $p=2.5\times 10^{-5}$; 1657/1060~\si{\per\centi\metre}: $r=-0.428$, $p=2.3\times 10^{-5}$; 980/1060~\si{\per\centi\metre}: $r=+0.398$, $p=8.0\times 10^{-5}$), whereas unnormalized dried-droplet counts also depend on local deposit thickness and scattering volume and cannot establish absolute molecular concentrations.}
+
+\begin{table}[htbp]
+\centering
+{\color{red}
+\caption{Case-control comparison across the 21 curated Raman windows ($n=97$ stroke vs.\ $n=50$ controls) before normalization (baseline-corrected, smoothed), under canonical normalization (fingerprint SNV; C--H $L_1$-trapezoidal area), and under swapped block normalization (fingerprint $L_1$-area; C--H SNV)\textcolor{violet}{; the swapped normalization was applied to participant median spectra}. Ratio is the stroke-to-control pre-normalization median ratio (omitted where either group median is \textcolor{violet}{at or near zero} after arPLS baseline subtraction); $r$ is the two-sided Mann--Whitney rank-biserial correlation; $q$ is the Benjamini--Hochberg adjusted $p$-value across 21 windows; ``Flip'' marks sign reversal from pre-normalization to canonical normalization.}
+\label{tab:norm_closure}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}r>{\centering\arraybackslash}Xrrrrrr>{\centering\arraybackslash}p{0.05\textwidth}@{}}
+\toprule
+Peak (\si{\per\centi\metre}) & Pre ratio & $r_{\mathrm{pre}}$ & $q_{\mathrm{pre}}$ & $r_{\mathrm{norm}}$ & $q_{\mathrm{norm}}$ & $r_{\mathrm{alt}}$ & $q_{\mathrm{alt}}$ & Flip \\
+\midrule
+786  & ---   & $+0.390$ & 0.0012 & $+0.384$ & 0.0003 & $+0.370$ & 0.0004 & \\
+821  & 1.046 & $-0.071$ & 0.5637 & $+0.284$ & 0.0057 & $+0.323$ & 0.0019 & Yes \\
+851  & 1.006 & $-0.081$ & 0.5239 & $+0.284$ & 0.0057 & $+0.384$ & 0.0002 & Yes \\
+925  & 1.074 & $-0.010$ & 0.9462 & $+0.387$ & 0.0003 & $+0.352$ & 0.0007 & Yes \\
+980  & 1.136 & $+0.160$ & 0.1583 & $+0.465$ & $5.3\times 10^{-5}$ & $+0.465$ & $2.6\times 10^{-5}$ & \\
+1060 & 1.074 & $-0.058$ & 0.6252 & $+0.426$ & 0.0001 & $+0.462$ & $2.6\times 10^{-5}$ & Yes \\
+1089 & 1.006 & $-0.108$ & 0.3740 & $+0.356$ & 0.0008 & $+0.441$ & $4.4\times 10^{-5}$ & Yes \\
+1112 & 1.078 & $+0.007$ & 0.9462 & $+0.404$ & 0.0002 & $+0.455$ & $2.8\times 10^{-5}$ & \\
+1156 & ---   & $-0.415$ & 0.0008 & $-0.356$ & 0.0008 & $-0.388$ & 0.0002 & \\
+1258 & 0.511 & $-0.274$ & 0.0138 & $-0.331$ & 0.0017 & $-0.294$ & 0.0042 & \\
+1301 & 0.338 & $-0.362$ & 0.0021 & $-0.408$ & 0.0002 & $-0.415$ & 0.0001 & \\
+1440 & 0.480 & $-0.343$ & 0.0021 & $-0.434$ & 0.0001 & $-0.461$ & $2.6\times 10^{-5}$ & \\
+1465 & 0.793 & $-0.224$ & 0.0505 & $-0.340$ & 0.0013 & $-0.043$ & 0.6692 & \\
+1525 & ---   & $-0.353$ & 0.0021 & $-0.318$ & 0.0024 & $-0.400$ & 0.0002 & \\
+1555 & ---   & $+0.333$ & 0.0026 & $+0.288$ & 0.0057 & $+0.299$ & 0.0038 & \\
+1657 & 0.426 & $-0.344$ & 0.0021 & $-0.412$ & 0.0002 & $-0.415$ & 0.0001 & \\
+1721 & ---   & $+0.215$ & 0.0538 & $+0.254$ & 0.0131 & $+0.168$ & 0.1013 & \\
+1744 & 0.249 & $-0.345$ & 0.0021 & $-0.288$ & 0.0057 & $-0.411$ & 0.0001 & \\
+2853 & 0.667 & $-0.318$ & 0.0038 & $-0.460$ & $5.3\times 10^{-5}$ & $-0.465$ & $2.6\times 10^{-5}$ & \\
+2890 & 0.803 & $-0.221$ & 0.0505 & $-0.209$ & 0.0407 & $+0.274$ & 0.0073 & \\
+2937 & 0.812 & $-0.199$ & 0.0728 & $+0.202$ & 0.0449 & $+0.316$ & 0.0023 & Yes \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+
+\section{\textcolor{red}{Assessment of DPBS buffer and preparation-matrix contributions}}
+\label{sec:buffer_matrix}
+
+\textcolor{violet}{This section examines DPBS phosphate and masks spectral windows. Section~S14 identifies glycerol as the dominant background and tests for biological signal above it. The masks below reduce phosphate overlap but do not remove all glycerol bands.} \textcolor{red}{Buffer and ultrafiltration backgrounds were not subtracted directly from the spectra. The CaF$_2$ substrate exhibits a single first-order $T_{2g}$ phonon at 321--322~\si{\per\centi\metre} \cite{kerr2015}, well below the 734~\si{\per\centi\metre} analytical cutoff. Sigma-Aldrich D8537 DPBS (without CaCl$_2$ or MgCl$_2$; pH 7.1--7.5) contains 9.55~g/L dissolved solids (14.325~\si{\micro\gram} per 1.5~\si{\micro\litre} droplet): cubic NaCl (8.00~g/L, 136.89~mM; 83.8\% of dry mass) and KCl (0.20~g/L, 2.68~mM; 2.1\%) are first-order Raman-inactive across 734--3197~\si{\per\centi\metre}, whereas Na$_2$HPO$_4$ (1.15~g/L, 8.10~mM) and KH$_2$PO$_4$ (0.20~g/L, 1.47~mM) supply 9.57~mM total phosphate (2.025~\si{\micro\gram}, 14.1\% of dry salt mass; nominal salt ratio 84.6\% dibasic). At physiological DPBS ionic strength ($I\approx 0.16$~M, apparent $\mathrm{p}K_{a2}'\approx 6.80$), the estimated aqueous fractions across pH~7.1--7.5 are 67--83\% hydrogen phosphate (HPO$_4^{2-}$) and 17--33\% dihydrogen phosphate (H$_2$PO$_4^-$), so both Raman-active phosphate ions are present in appreciable amounts. Primary aqueous stretching modes occur for HPO$_4^{2-}$ at 989--990~\si{\per\centi\metre} ($\nu_1$ PO$_3$ symmetric stretch, strong), 855--862~\si{\per\centi\metre} (P--OH stretch), and 1079--1081~\si{\per\centi\metre} ($\nu_4$ PO$_3$ antisymmetric stretch), and for H$_2$PO$_4^-$ at 1077--1078~\si{\per\centi\metre} ($\nu_s$ PO$_2$, strong) and 877--878~\si{\per\centi\metre} ($\nu_s$ P(OH)$_2$) \cite{preston1979,rudolph2007,rudolph2010}; the depolarized $\nu_{as}$(PO$_2$) mode of H$_2$PO$_4^-$ near 1155--1160~\si{\per\centi\metre} is weak in Raman scattering, but we cannot quantify its contribution relative to carotenoid scattering at 1156~\si{\per\centi\metre}. Upon rapid drying at or below 30~\si{\degreeCelsius}, hydrated or amorphous phosphate solids may overlap five curated windows in \cref{tab:band_prevalence}: 980~\si{\per\centi\metre} (965--995~\si{\per\centi\metre}; aqueous/amorphous HPO$_4^{2-}$ and Na$_2$HPO$_4$ hydrates across 980--992~\si{\per\centi\metre}, alongside dorfmanite Na$_2$HPO$_4\cdot 2$H$_2$O $\nu_3$ at 991~\si{\per\centi\metre} \cite{frost2011} and dried PBS on CaF$_2$ across 800--1000~\si{\per\centi\metre} \cite{buccini2024}, plus weak baseline rise on MgF$_2$ \cite{zhang2020}), 1060~\si{\per\centi\metre} (1044--1078~\si{\per\centi\metre}; dorfmanite at 1066~\si{\per\centi\metre}, solid NaH$_2$PO$_4$ across 1050--1075~\si{\per\centi\metre}, and aqueous H$_2$PO$_4^-$ at 1077--1078~\si{\per\centi\metre}), 1089~\si{\per\centi\metre} (1082--1098~\si{\per\centi\metre}, plus the 1079--1081~\si{\per\centi\metre} inter-window gap; HPO$_4^{2-}$ $\nu_4$ at 1079--1081~\si{\per\centi\metre} and solid NaH$_2$PO$_4$ across 1080--1090~\si{\per\centi\metre}), 851~\si{\per\centi\metre} (836--874~\si{\per\centi\metre}; P--OH stretches at 855--866~\si{\per\centi\metre}), and 925~\si{\per\centi\metre} (900--938~\si{\per\centi\metre}; crystalline KH$_2$PO$_4$ at 915--916~\si{\per\centi\metre}), while dorfmanite's strongest band lies at 949~\si{\per\centi\metre} \cite{frost2011}. DPBS contains no C--H bonds, and crystal-water O--H stretches lie above 3300~\si{\per\centi\metre} \cite{frost2011}. We adjusted each retentate to 100~\si{\micro\litre} with DPBS (Section~2.3 of the main text). The nominal salt masses above assume a droplet of stock DPBS. Actual salt deposition in the sampled ring may vary with drying and radial segregation \cite{zhang2004}.} \textcolor{violet}{Glycerol from regenerated-cellulose filters also remains after drying (Section~S14).} \textcolor{red}{Its Raman bands overlap 821, 851, 925, 980, 1060, 1112, 1258, 1465, 2890, and 2937~\si{\per\centi\metre} plus a weak CH$_2$ deformation combination/overtone band near 2730--2733~\si{\per\centi\metre} \cite{mendelovici2000,bonnier2014}.}
+
+\textcolor{red}{Empirical screening across all 147 participant pre-normalization medians revealed no sharp crystalline phosphate spikes: 0.0\% of participant maxima fell in 912--918~\si{\per\centi\metre} (100.0\% in 920--932~\si{\per\centi\metre}, median 925.0~\si{\per\centi\metre}), 938--965~\si{\per\centi\metre} (dorfmanite 945--953~\si{\per\centi\metre} lay in a negative arPLS valley, median $-19.4$ stroke and $-20.2$ control counts, with 0.0\% local prominence $\ge 10$ counts), or 1074--1082~\si{\per\centi\metre} (99.3\% in 1050--1065~\si{\per\centi\metre}, median 1060.0~\si{\per\centi\metre}), and 0.7\% (1/147) fell in 986--994~\si{\per\centi\metre} (91.8\% in 972--983~\si{\per\centi\metre}, median 981.0~\si{\per\centi\metre})}\textcolor{violet}{; on raw pixel spectra ($n=17{,}725$), narrow spikes (maximum within $\pm2$ channels of 915, 990, and 1078~\si{\per\centi\metre}, measured above a straight line between flanks 7--9 channels away and exceeding 10 times the channel noise) occurred in $\le 0.02\%$ of pixels at each position}\textcolor{red}{. The 3-channel inter-window gap at 1079--1081~\si{\per\centi\metre} showed no resolved peak (smooth descending flank from 1060~\si{\per\centi\metre}, strictly concave-up against the 1074--1085~\si{\per\centi\metre} chord with median excess $-4.27$ stroke and $-4.26$ control counts, $p=0.417$). Dominant low-wavenumber and C--H floor peak positions instead matched a smooth non-volatile film empirically compatible with aqueous glycerol across both blocks (820, 852, 925, 980, 1056, 1116, 1251, 1466, 2890, and 2942~\si{\per\centi\metre}}\textcolor{violet}{, plus a broad band near 2734~\si{\per\centi\metre}}\textcolor{red}{), whereas phenylalanine near 1002--1003~\si{\per\centi\metre} was minimal }\textcolor{violet}{(7.2 counts above a 996--1009~\si{\per\centi\metre} chord on the cohort median spectrum; interior maximum in 40.1\% of participants)}\textcolor{red}{. Regressing pre-normalization window intensities on biological lipid-and-protein scattering (1440+1657~\si{\per\centi\metre}; OLS with heteroscedasticity-consistent errors, supported by Huber and Theil--Sen fits) }\textcolor{violet}{gave intercepts that were small or negative for 1301, 1440, 1657, and 1744~\si{\per\centi\metre} and 30\% of the cohort median for 2853~\si{\per\centi\metre} ($R^2=0.931$--0.998)} \textcolor{red}{but large positive intercepts across all seven 821--1112~\si{\per\centi\metre} windows (77--104\% of cohort medians, all $p\le 1.7\times 10^{-36}$, $R^2=0.006$--0.349) and at 1258 (48\%), 1465 (65\%), 2730 (52\%), 2890 (57\%), and 2937~\si{\per\centi\metre} (58\%; all $p\le 4.6\times 10^{-14}$). }\textcolor{violet}{We also measured band heights on raw participant median spectra, without arPLS subtraction, smoothing, or normalization (``raw valley baseline''). Each height is the mean over the window above a straight line joining the two nearest valleys of the pooled median spectrum of all 147 participants. Cohort labels were not used to find the valleys, and each chord end is a three-channel mean. The chords were 831--893 (851), 893--949 (925), 949--1010 (980 and 989), 1010--1103 (1060), 1145--1170 (1156), 1289--1411 (1301), 1411--1504 (1440 and 1465), 1504--1550 (1525), 1621--1704 (1657), and 1704--1771~\si{\per\centi\metre} (1744). On this baseline, 851~\si{\per\centi\metre} tracked 1060 ($\rho=0.992$), 925 ($\rho=0.976$), and 1465~\si{\per\centi\metre} ($\rho=0.920$) far more tightly than biological bands (1156, 1301, 1525, and 1744~\si{\per\centi\metre}; $\rho=0.210$--0.370).} \textcolor{red}{Across 5$\times$5 mapped areas (17,725 fingerprint and 17,201 C--H retained pixels), 851, 1060, 1089, 1112, 1465, 2890, and 2937~\si{\per\centi\metre} were more spatially uniform (median within-area CV 0.138--0.163; pixels exceeding $3\times$ area median $\le 0.32\%$; median within-area pixel $\rho=0.956$ between 851 and 1060~\si{\per\centi\metre}) than biological lipid and protein bands (1301, 1440, and 1657~\si{\per\centi\metre}; median within-area CV 0.249--0.367), consistent with a smooth non-volatile film rather than isolated salt crystallites. One localized cohort difference emerged across 982--994~\si{\per\centi\metre}: }\textcolor{violet}{on the raw valley baseline, 989~\si{\per\centi\metre} (985--995~\si{\per\centi\metre}) was higher in stroke (median ratio 1.467, $r=+0.268$, $p=0.0079$), the 989/851~\si{\per\centi\metre} ratio separated cohorts ($r=+0.442$, $p=1.2\times 10^{-5}$), and the 955--1002~\si{\per\centi\metre} maximum shifted from 978.0 in controls to 981.0~\si{\per\centi\metre} in stroke ($r=+0.295$, $p=0.0033$), while 989~\si{\per\centi\metre} showed negligible correlation with 1440+1657~\si{\per\centi\metre} ($\rho=+0.084$)}\textcolor{red}{. This broad shoulder is empirically compatible with overlapping aqueous or amorphous DPBS HPO$_4^{2-}$ near 989--991~\si{\per\centi\metre} or a matrix hydration shift, and cannot be resolved from the dried-droplet spectra alone.}
+
+\textcolor{red}{Because the bands at 1060, 1465, 2890, and 2937~\si{\per\centi\metre} may overlap preparation residues, scale-invariant ratios using those bands as denominators (1440/1060, 1440/1465, and 2853/2937~\si{\per\centi\metre}; Section~S10) mainly reflect biological scattering relative to glycerol. Restricting to selected internal ratios (pre-normalization, }\textcolor{violet}{Benjamini--Hochberg adjusted across the nine ratios listed here}\textcolor{violet}{; ratios over 1657~\si{\per\centi\metre} exclude five participants with non-positive 1657~\si{\per\centi\metre} intensity, $n=142$}\textcolor{red}{) showed no detected difference in lipid-to-protein band ratios (1301/1657: $r=+0.079$, $p=0.442$; 1440/1657: $r=-0.127$, $p=0.213$; 1301/1440: $r=+0.126$, $p=0.212$), whereas carotenoid and ester-carbonyl ratios remained lower in stroke relative to 1440 and 1657~\si{\per\centi\metre}: 1156/1440 ($r=-0.412$, }\textcolor{violet}{$q=0.0003$}\textcolor{red}{; female-only $r=-0.599$, $p=2.1\times 10^{-6}$), 1525/1440 ($r=-0.385$, }\textcolor{violet}{$q=0.0003$}\textcolor{red}{; female-only $r=-0.553$, $p=1.2\times 10^{-5}$), 1744/1440 ($r=-0.336$, }\textcolor{violet}{$q=0.0013$}\textcolor{red}{; female-only $r=-0.483$, $p=1.3\times 10^{-4}$), 1156/1657 ($r=-0.408$, }\textcolor{violet}{$q=0.0003$}\textcolor{red}{), 1525/1657 ($r=-0.390$, }\textcolor{violet}{$q=0.0003$}\textcolor{red}{), and 1744/1657 ($r=-0.372$, }\textcolor{violet}{$q=0.0005$}\textcolor{red}{). }\textcolor{violet}{All three 1440-normalized contrasts persisted on the raw valley baseline (1156/1440: $r=-0.378$, $p=1.8\times 10^{-4}$; 1525/1440: $r=-0.359$, $p=3.7\times 10^{-4}$; 1744/1440: $r=-0.247$, $p=0.014$).} \textcolor{violet}{These ratios are not evidence of altered composition. The 1440~\si{\per\centi\metre} window contains a glycerol wing. After baseline correction, the 1156, 1525, and 1744~\si{\per\centi\metre} window means are close to zero or negative in many participants, so small baseline offsets weigh more heavily when biological signal is weak.}
+
+\textcolor{red}{We tested spectral specificity in participant-level PCA and joint MFA across a three-tier progressive masking ladder (re-normalizing retained pre-normalization fingerprint channels by pixel-level SNV before median aggregation, and cross-checking against direct canonical-SNV slices without re-normalization). In Tier~1 (targeted phosphate-stretch exclusion), masking the three primary HPO$_4^{2-}$/H$_2$PO$_4^-$ stretching windows (965--995, 1044--1078, and 1082--1098~\si{\per\centi\metre}; 83 channels excluded, 972 fingerprint channels retained; which also removes overlapping phospholipid \textit{trans}/\textit{gauche} C--C near 1062 and 1089~\si{\per\centi\metre} and phosphodiester $\nu_s$(PO$_2^-$) across 1085--1095~\si{\per\centi\metre}) preserved leading variance and cohort separation without increasing separation: fingerprint PC1 accounted for 75.4\% of variance (loading cosine 0.988 vs.\ canonical, $r=-0.432$, $p=1.9\times 10^{-5}$; canonical-SNV slice 76.2\%, $r=-0.432$; vs.\ canonical 75.8\%, $r=-0.439$, $p=1.4\times 10^{-5}$), joint MFA PC1 accounted for 62.7\% (cosine 0.995, $r=-0.453$, $p=7.2\times 10^{-6}$; vs.\ canonical 62.5\%, $r=-0.454$, $p=6.9\times 10^{-6}$), and leakage-free 5$\times$10 cross-validated logistic regression on fold-fitted PC1--PC2 scores gave ROC--AUC 0.703 (fingerprint) and 0.715 (MFA) vs.\ canonical 0.705 and 0.716. Leave-one-window-out diagnostics showed that removing 965--995~\si{\per\centi\metre} alone accounted for the small fingerprint PC1 shift ($r=-0.439$ to $-0.433$) by removing the localized 982--994~\si{\per\centi\metre} stroke shoulder, whereas dropping 1044--1078 or 1082--1098~\si{\per\centi\metre} individually left $r=-0.438$; meanwhile, unmasked matrix-overlapping channels (820, 852, 925, 1043, 1112, and 1465~\si{\per\centi\metre}) kept fingerprint PC1 tightly aligned with pre-normalization 1440/1465~\si{\per\centi\metre} ($|\rho|=0.964$ vs.\ canonical 0.965). Closing the 3-channel 1079--1081~\si{\per\centi\metre} gap (965--995 and 1044--1098~\si{\per\centi\metre}; 969 retained channels) shifted PCA and MFA metrics by $<0.002$ (fingerprint PC1 75.5\%, $r=-0.432$; MFA PC1 62.7\%, $r=-0.452$), and masking all five phosphate-overlapping windows (836--874, 900--938, 965--995, 1044--1078, and 1082--1098~\si{\per\centi\metre}; 894 retained channels) gave fingerprint PC1 74.4\% (cosine 0.952, $r=-0.436$, $p=1.6\times 10^{-5}$) and MFA PC1 62.6\% ($r=-0.454$, $p=6.8\times 10^{-6}$; CV PC1--PC2 AUC 0.704 and 0.715). In Tier~2 (higher-wavenumber regions), fingerprint PC1 retained 72.0\% variance in the re-normalized high-fingerprint block (1140--1788~\si{\per\centi\metre}, 649 channels; $r=-0.453$, $p=7.1\times 10^{-6}$; CV PC1--PC2 AUC 0.709) and 63.0\% in high-fingerprint MFA fusion with C--H stretching ($r=-0.459$, $p=5.5\times 10^{-6}$; CV PC1--PC2 AUC 0.716). In Tier~3 (restricted fingerprint subset: 527 channels spanning 1140--1214, 1286--1448, and 1500--1788~\si{\per\centi\metre}), re-normalized SNV broke the remaining low-wavenumber closure (reducing PC1 from 79.9\% in the canonical-SNV slice to 59.8\%; three components 86.9\%), yet PC1 still dominated variance and separated cohorts ($r=-0.400$, $p=7.5\times 10^{-5}$; MFA PC1 59.0\%, $r=-0.418$, $p=3.4\times 10^{-5}$; CV PC1--PC2 AUC 0.674 and 0.703).}
+
+\textcolor{red}{Refitting the primary nested cross-validation PLS-DA protocol (Section~S3: five outer folds repeated ten times, four inner folds, 1,000 participant-level out-of-bag bootstrap resamples, locked five-fold sex-stratified permutation testing, and female-only modeling on 45 stroke participants and 40 controls) across all three masking tiers produced separation comparable to the canonical 1,802-channel model (\cref{tab:buffer_plsda}). In Tier~1, masking the three phosphate-stretch windows with SNV re-normalization (1,719 channels with C--H stretching) gave balanced accuracy 0.663 and ROC--AUC 0.724 ($p=0.005$; out-of-fold score Pearson $r=0.986$ against canonical, mean repeat shifts $+0.008\pm 0.012$ and $+0.012\pm 0.016$ with overlapping 95\% OOB percentile ranges; canonical-SNV slice 0.662 and 0.719, $p=0.005$; fingerprint-only 972 channels 0.623 and 0.678, $p=0.005$ vs.\ canonical fingerprint-only 0.632 and 0.678). Closing the 1079--1081~\si{\per\centi\metre} gap (1,716 channels: 0.662 and 0.725, $p=0.010$) and masking all five phosphate-overlapping windows (1,641 channels: 0.651 and 0.724, $p=0.005$; gap-closed 1,638 channels: 0.652 and 0.724, $p=0.005$) yielded matching performance. In Tier~2, excluding 734--1139~\si{\per\centi\metre} with block re-normalization yielded balanced accuracy 0.659 and ROC--AUC 0.706 in the high-fingerprint block alone and 0.664 and 0.722 when combined with C--H stretching; C--H stretching alone reached 0.661 and 0.699. In Tier~3, masking additional windows with possible phosphate and matrix overlap retained discrimination in the 527-channel fingerprint subset (balanced accuracy 0.652, ROC--AUC 0.718) and in a post hoc six-band }\textcolor{violet}{raw valley-baseline} \textcolor{red}{model (1156, 1301, 1440, 1525, 1657, and 1744~\si{\per\centi\metre} divided by their six-band $L_1$ sum, omitting the weak subset-driven 1721~\si{\per\centi\metre} band and the narrow 5.4~\si{\per\centi\metre} 1555~\si{\per\centi\metre} feature, which may overlap ambient atmospheric O$_2$ stretching near 1555~\si{\per\centi\metre}; }\textcolor{violet}{balanced accuracy 0.658, ROC--AUC 0.703; full-cohort locked balanced accuracy 0.636, sex-stratified $p=0.015$; female-only balanced accuracy 0.647 and ROC--AUC 0.726}\textcolor{red}{). Because all sensitivity models reuse the same 147 unmatched, sex-imbalanced participants, exhibit wide overlapping OOB percentile ranges, and involve post hoc feature selection for the six-band subset, these checks indicate that separation persisted after masking the selected windows. Residual matrix contributions and clinical, dietary, age, or session effects remain possible.}
+
+\begin{table}[htbp]
+\centering
+{\color{red}
+\caption{Post hoc sensitivity PLS-DA classification across the three-tier phosphate- and matrix-masking ladder ($n=97$ stroke vs.\ $n=50$ controls), using the primary nested cross-validation protocol of Section~S3. Intervals are 1,000-resample participant-level out-of-bag bootstrap 95\% percentile ranges; locked BA ($p$) reports the locked five-fold partition statistic and sex-stratified permutation $p$-value (all models stopped at $B=200$ draws); female-only columns report 10-repeat nested cross-validation on 45 stroke participants and 40 controls. Gap-closed 3-window (1,716 ch: BA 0.662, ROC--AUC 0.725, $p=0.010$) and 5-window (1,638 ch: 0.652, 0.724, $p=0.005$) masks, fingerprint-only 3-window (972 ch: 0.623, 0.678, $p=0.005$) and 5-window (894 ch: 0.643, 0.688, $p=0.015$) masks, and canonical-SNV slices without block re-normalization (3-window FP+C--H 0.662/0.719, High-FP 0.618/0.674, High-FP + C--H 0.650/0.712; all $p=0.005$) yielded consistent results.}
+\label{tab:buffer_plsda}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth} r >{\centering\arraybackslash}X >{\centering\arraybackslash}X c c@{}}
+\toprule
+Spectral domain & Feat. & Balanced acc.\ (95\% OOB) & ROC--AUC (95\% OOB) & Locked BA ($p$) & Female BA / AUC \\
+\midrule
+Whole spectrum (canonical; \cref{tab:cvd_ml}) & 1,802 & 0.655 \mbox{(0.538--0.771)} & 0.711 \mbox{(0.550--0.823)} & 0.656 (0.005) & 0.645 / 0.712 \\
+3-win.\ PO$_4$-masked (FP re-norm.\ + C--H) & 1,719 & 0.663 \mbox{(0.530--0.764)} & 0.724 \mbox{(0.544--0.819)} & 0.656 (0.005) & 0.645 / 0.720 \\
+5-win.\ PO$_4$-masked (FP re-norm.\ + C--H) & 1,641 & 0.651 \mbox{(0.525--0.765)} & 0.724 \mbox{(0.547--0.823)} & 0.681 (0.005) & 0.666 / 0.720 \\
+C--H block only (2451--3197~\si{\per\centi\metre}) & 747 & 0.661 \mbox{(0.526--0.749)} & 0.699 \mbox{(0.559--0.819)} & 0.721 (0.005) & 0.713 / 0.788 \\
+High-FP (1140--1788~\si{\per\centi\metre}, re-norm.\ SNV) & 649 & 0.659 \mbox{(0.529--0.764)} & 0.706 \mbox{(0.548--0.828)} & 0.707 (0.005) & 0.653 / 0.718 \\
+High-FP SNV + C--H & 1,396 & 0.664 \mbox{(0.526--0.763)} & 0.722 \mbox{(0.543--0.825)} & 0.696 (0.005) & 0.667 / 0.734 \\
+Restricted FP (SNV) & 527 & 0.652 \mbox{(0.521--0.757)} & 0.718 \mbox{(0.563--0.834)} & 0.648 (0.005) & 0.679 / 0.769 \\
+\textcolor{violet}{Six-band raw valley baseline} & 6 & \textcolor{violet}{0.658 \mbox{(0.528--0.762)}} & \textcolor{violet}{0.703 \mbox{(0.562--0.825)}} & \textcolor{violet}{0.636 (0.015)} & \textcolor{violet}{0.647 / 0.726} \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+
+\section{\textcolor{red}{Sample accounting, hierarchical variance decomposition, and matched single-sample sensitivity}}
+\label{sec:variance_hierarchy}
+
+\textcolor{red}{Across the 147 participants, 95 stroke participants contributed two paired technical-replicate samples from a single blood collection, 2 stroke participants contributed one sample, and all 50 controls contributed one sample (242 prepared samples in total: 192 stroke and 50 control; \cref{tab:sample_accounting}). Each sample carried a unique numeric sample identifier and one acquisition group, and each was mapped across three 5$\times$5 coffee-ring areas (75 spectra per sample and block) for a total of 726 acquired mapped areas and 18,150 acquired spectra per block (1,452 area records and 36,300 spectra across both blocks). Quality control retained 17,725 fingerprint spectra (97.7\%; 14,020 stroke, 3,705 control) across 721 mapped areas (572/576 stroke, 149/150 control; one control lost one area, which fixed the cohort-wide minimum at two areas in Section~S8) and 17,201 C--H spectra (94.8\%; 13,524 stroke, 3,677 control) across 717 mapped areas (567/576 stroke, 150/150 control; minimum three areas per participant in both groups). All 95 paired stroke participants retained two quality-controlled samples in both blocks, and the median retention per retained area was 25 pixels (IQR 25--25) in both groups and blocks. Numeric sample identifiers are treated as sample labels rather than physical processing order.}
+
+\begin{table}[htbp]
+\centering
+{\color{red}
+\caption{Complete acquired and quality-controlled (QC) sample, mapped-area, and spectrum accounting by cohort ($n=147$ participants). All 242 samples had three acquired mapped areas, with 25 positions per block (75 spectra per sample and block); all 95 paired stroke participants retained two QC-valid samples in both blocks, and the median retention per retained area was 25 pixels (IQR 25--25) across all cohorts and blocks.}
+\label{tab:sample_accounting}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X r r r@{}}
+\toprule
+Metric (per acquisition block unless noted) & Stroke & Controls & Total \\
+\midrule
+Participants (paired / single-sample) & 97 (95 / 2) & 50 (0 / 50) & 147 (95 / 52) \\
+Prepared EV-enriched samples & 192 & 50 & 242 \\
+Mapped areas acquired (3 per sample) & 576 & 150 & 726 \\
+Spectra acquired (25 per area) & 14,400 & 3,750 & 18,150 \\
+\addlinespace
+Fingerprint QC-retained areas (min/participant) & 572 (3) & 149 (2) & 721 (2) \\
+Fingerprint QC-retained spectra (\%) & 14,020 (97.4\%) & 3,705 (98.8\%) & 17,725 (97.7\%) \\
+Fingerprint spectra/participant, med.\ (IQR; min) & 150 (148--150; 73) & 75 (75--75; 50) & 148 (75--150; 50) \\
+\addlinespace
+C--H QC-retained areas (min/participant) & 567 (3) & 150 (3) & 717 (3) \\
+C--H QC-retained spectra (\%) & 13,524 (93.9\%) & 3,677 (98.1\%) & 17,201 (94.8\%) \\
+C--H spectra/participant, med.\ (IQR; min) & 150 (144--150; 22) & 75 (75--75; 57) & 143 (75--150; 22) \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\textcolor{red}{To partition spatial, technical, and between-participant variability, we applied an unbalanced nested ANOVA method-of-moments (MoM) variance decomposition (zero negative variance estimates; sum-of-squares reconstruction error $\le 1.4\times 10^{-16}$) across four nested levels in the 95 paired stroke participants (participants $P$, paired samples within participants $S$, mapped areas within samples $A$, and pixels within areas $E$) and across three levels in the 50 single-sample controls (combined participant-plus-sample $P+S$, areas $A$, and pixels $E$; \cref{tab:variance_hierarchy}). Nested linear mixed-effects restricted maximum likelihood (REML) models converged on all 10 cross-checked scalar features and matched MoM within 1.8 percentage points on eight features (for example, fingerprint PC1: 52.0/29.5/8.8/9.7\% REML vs.\ 51.9/30.0/8.5/9.6\% MoM; 1440~\si{\per\centi\metre}: 55.7/28.8/6.8/8.7\% vs.\ 55.2/29.3/6.8/8.6\%); larger differences on C--H PC1 (53.0/19.8/12.9/14.3\% REML vs.\ 41.0/24.2/14.5/20.3\% MoM) and 2853~\si{\per\centi\metre} (55.6/26.9/5.3/12.2\% vs.\ 50.8/29.6/5.6/14.1\%) reflect higher QC-driven area and pixel imbalance in the C--H block. Because controls contributed one sample per participant, control $(P+S)$ combines participant and sample variance and matches the stroke $P+S$ sum on leading components (86.9\% vs.\ 81.9\% for fingerprint PC1; 61.4\% vs.\ 65.1\% for C--H PC1; 87.6\% vs.\ 85.2\% for MFA PC1), whereas between-area ($A$) and pixel ($E$) shares are directly comparable between cohorts. After reducing the retained pixels to area medians in stroke, multivariate three-level trace shares were 52.8\% $P$, 26.1\% $S$, and 21.0\% $A$ in the fingerprint block and 51.1\% $P$, 21.3\% $S$, and 27.6\% $A$ in C--H stretching. Within-sample area-to-area reliability (one-way random-effects $\mathrm{ICC}(1,1)$ to $\mathrm{ICC}(1,k)$ for $k_0\approx 3$ areas per sample) was high in both cohorts: fingerprint PC1 rose from 0.893 to 0.961 in stroke ($k_0=2.98$, 192 samples) and from 0.917 to 0.971 in controls ($k_0=2.98$, 50 samples), while C--H PC1 rose from 0.812 to 0.927 in stroke ($k_0=2.95$) and from 0.784 to 0.916 in controls ($k_0=3.00$). Across the 95 paired stroke participants, cross-sample root-mean-square spectral distance (comparing a subset from one replicate against the paired replicate's full median) fell from 0.2392 SNV units (1 pixel) to 0.1373 (1 area, $-42.6\%$) and 0.1240 (1 sample of three acquired areas, $-48.2\%$; between-participant pairwise median 0.2002) in the fingerprint block, and from $3.872\times 10^{-4}$ $L_1$-area units to $2.632\times 10^{-4}$ ($-32.0\%$) and $2.414\times 10^{-4}$ ($-37.7\%$; between-participant pairwise median $4.042\times 10^{-4}$) in C--H stretching; this reduction indicates better agreement with multi-area sampling of the coffee ring \cite{filik2007,esmondewhite2014}. Systematic order offset between higher- and lower-numbered paired stroke replicates (Sample~B minus Sample~A) was negligible: 0.97\% of multivariate pair mean squared difference in the fingerprint block and 1.26\% in C--H stretching, with $|d_z|=0.019$--0.122 (all Wilcoxon $p\ge 0.59$) across all five PCs and $|d_z|\le 0.229$ (all $p\ge 0.074$) across all 11 tested curated windows (nominal $p=0.031$, $d_z=+0.258$, 6.3\% of pair MSD on 1744/1440~\si{\per\centi\metre}}\textcolor{violet}{; 93 pairs, Table~S8}\textcolor{red}{). Two-way mixed-effects absolute-agreement reliability across paired stroke sample medians ($\mathrm{ICC}(A,1)$ single-sample; $\mathrm{ICC}(A,2)$ two-sample average; one-way $\mathrm{ICC}(1,1)$ agreed within 0.002 on PCs and within 0.010 across all features) was moderate for one sample (0.579--0.704 on PCs, 0.475--0.719 across 11 windows, 0.390--0.670 on selected pre-normalization ratios) and rose to 0.734--0.826, 0.645--0.836, and 0.562--0.802 for the average of two replicates. This reliability calculation uses averages, whereas the main analysis takes medians across retained areas within each participant (\cref{tab:variance_hierarchy}).}
+
+\begin{table}[htbp]
+\centering
+{\color{red}
+\caption{Hierarchical variance decomposition (unbalanced nested ANOVA method of moments) and paired-sample absolute-agreement reliability in 95 paired stroke participants ($P$: participant, $S$: paired sample, $A$: mapped area, $E$: pixel) and 50 single-sample controls ($P+S$: combined participant and sample, $A$: area, $E$: pixel). $\mathrm{ICC}(A,1)$ and $\mathrm{ICC}(A,2)$ report single-sample and two-sample-average two-way mixed-effects absolute agreement across paired stroke sample medians. $^\dagger$\textcolor{violet}{Unsubtracted} pre-normalization ratios report three-level area-median variance shares ($P / S / A$) in stroke to avoid unstable pixel-level ratio division\textcolor{violet}{; areas and samples with a median 1440~\si{\per\centi\metre} intensity of 1 count or less were excluded (555 of 566 areas and 93 of 95 pairs retained)}, alongside sample-median $\mathrm{ICC}(A,1)$ / $\mathrm{ICC}(A,2)$ (sample-median ratios dampen small-denominator area outliers that inflate area-level $S$/$A$ variance).}
+\label{tab:variance_hierarchy}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X c c c@{}}
+\toprule
+Spectral domain or feature & Stroke: $P / S / A / E$ (\%) & Controls: $(P+S) / A / E$ (\%) & Stroke $\mathrm{ICC}(A,1) / (A,2)$ \\
+\midrule
+Canonical FP trace (1,055 ch, SNV) & 27.4 / 13.3 / 7.0 / 52.3 & 56.3 / 7.6 / 36.1 & --- \\
+Canonical C--H trace (747 ch, $L_1$-area) & 7.8 / 4.0 / 4.3 / 83.9 & 13.9 / 3.8 / 82.2 & --- \\
+High-FP (649 ch, re-norm.) & 26.9 / 12.7 / 5.1 / 55.2 & 53.5 / 5.7 / 40.7 & --- \\
+Restricted FP (527 ch, re-norm.) & 20.3 / 7.8 / 2.8 / 69.2 & 35.7 / 4.1 / 60.2 & --- \\
+\addlinespace[3pt]
+Fingerprint PC1 & 51.9 / 30.0 / 8.5 / 9.6 & 86.9 / 7.1 / 6.1 & 0.579 / 0.734 \\
+Fingerprint PC2 & 54.8 / 10.4 / 17.8 / 17.0 & 52.1 / 28.9 / 18.9 & 0.704 / 0.826 \\
+C--H PC1 & 41.0 / 24.2 / 14.5 / 20.3 & 61.4 / 14.3 / 24.3 & 0.649 / 0.787 \\
+C--H PC2 & 36.4 / 13.1 / 20.6 / 29.9 & 59.3 / 16.9 / 23.8 & 0.626 / 0.770 \\
+Joint MFA PC1 (paired pixels) & \textcolor{violet}{52.4 / 32.8 / 6.3 / 8.5} & 87.6 / 5.8 / 6.6 & 0.616 / 0.762 \\
+\addlinespace[3pt]
+980~\si{\per\centi\metre} (matrix/PO$_4$-overlap) & 48.6 / 20.1 / 9.2 / 22.2 & 77.5 / 7.7 / 14.8 & 0.641 / 0.781 \\
+1060~\si{\per\centi\metre} (matrix/PO$_4$-overlap) & 30.1 / 16.9 / 15.7 / 37.3 & 66.8 / 15.3 / 18.0 & 0.475 / 0.645 \\
+1465~\si{\per\centi\metre} (matrix-overlap) & 47.4 / 13.8 / 8.9 / 29.9 & 73.1 / 8.4 / 18.4 & 0.719 / 0.836 \\
+2937~\si{\per\centi\metre} (matrix-overlap) & 21.6 / 8.0 / 18.5 / 51.9 & 14.2 / 23.5 / 62.3 & 0.631 / 0.774 \\
+\textcolor{violet}{1156~\si{\per\centi\metre}} & 20.0 / 15.0 / 9.5 / 55.5 & 65.9 / 8.6 / 25.5 & 0.483 / 0.651 \\
+\textcolor{violet}{1301~\si{\per\centi\metre}} & 42.0 / 28.8 / 11.9 / 17.3 & 81.4 / 8.4 / 10.2 & 0.521 / 0.685 \\
+\textcolor{violet}{1440~\si{\per\centi\metre}} & 55.2 / 29.3 / 6.8 / 8.6 & 87.1 / 6.8 / 6.1 & 0.602 / 0.752 \\
+\textcolor{violet}{1525~\si{\per\centi\metre}} & 32.1 / 23.4 / 11.3 / 33.1 & 78.9 / 8.6 / 12.5 & 0.519 / 0.684 \\
+\textcolor{violet}{1657~\si{\per\centi\metre}} & 57.0 / 22.9 / 8.0 / 12.1 & 85.9 / 6.3 / 7.8 & 0.650 / 0.788 \\
+\textcolor{violet}{1744~\si{\per\centi\metre}} & 24.6 / 8.8 / 11.1 / 55.5 & 50.1 / 15.9 / 34.0 & 0.556 / 0.715 \\
+\textcolor{violet}{2853~\si{\per\centi\metre}} & 50.8 / 29.6 / 5.6 / 14.1 & 77.8 / 4.8 / 17.4 & 0.640 / 0.781 \\
+\addlinespace[3pt]
+1156/1440~\si{\per\centi\metre} (pre-norm.)$^\dagger$ & 28.8 / 36.3 / 34.9 / --- & --- & 0.601 / 0.751 \\
+1525/1440~\si{\per\centi\metre} (pre-norm.)$^\dagger$ & 60.4 / 18.0 / 21.5 / --- & --- & 0.670 / 0.802 \\
+1744/1440~\si{\per\centi\metre} (pre-norm.)$^\dagger$ & 22.6 / 21.6 / 55.8 / --- & --- & 0.390 / 0.562 \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\textcolor{red}{To assess whether the six-versus-three mapped-area acquisition imbalance inflated case-control separation, we matched every participant to one sample (three acquired mapped areas) by retaining the lower-numbered paired stroke replicate (Sample~A), the higher-numbered replicate (Sample~B), or one randomly selected replicate per paired stroke participant alongside the 2 single-sample stroke participants and all 50 single-sample controls ($n=147$). Across the 21 canonical normalized windows (Benjamini--Hochberg $q<0.05$), 19/21 remained significant for Sample~A, 20/21 for Sample~B, and a median of 19/21 (range 18--20, mean 19.3) across 200 random single-sample draws. All 18 fingerprint windows (17/18 in 100.0\% of draws; 1721~\si{\per\centi\metre} in 98.5\%) and 2853~\si{\per\centi\metre} (100.0\%, mean $r=-0.453$ vs.\ canonical $-0.460$) remained stable; only the two borderline C--H closure windows frequently rose above $q=0.05$ (2890~\si{\per\centi\metre}: mean $r=-0.161$ vs.\ $-0.209$, significant in 9.5\% of draws; 2937~\si{\per\centi\metre}: mean $r=+0.172$ vs.\ $+0.202$, significant in 18.0\% of draws). Refitting the primary nested cross-validation PLS-DA protocol (Section~S3) under matched single-sample aggregation produced modest expected reliability attenuation while retaining above-chance discrimination (\cref{tab:single_sample_plsda}): Sample~A reached balanced accuracy 0.626 and ROC--AUC 0.688, Sample~B reached 0.649 and 0.694 (both sex-stratified $p=0.005$, $B=200$), and 20 random draws averaged $0.631\pm 0.020$ (range 0.592--0.670) and $0.685\pm 0.017$ (range 0.647--0.718), with female-only models averaging 0.672 and 0.724. High-FP + C--H single-sample PLS-DA models (1,396 channels, re-normalized high-fingerprint SNV plus C--H stretching) likewise retained sex-stratified significance ($p=0.010$ for Sample~A; $p=0.020$ for Sample~B). These single-sample checks do not extend to within-stroke clinical models or secondary nonlinear classifiers, nor do they exclude clinical, demographic, or session-level confounding.}
+
+\begin{table}[htbp]
+\centering
+{\color{red}
+\caption{Matched single-sample case-control PLS-DA sensitivity ($n=97$ stroke vs.\ $n=50$ controls; one sample of three acquired mapped areas per participant), fitted under the primary nested cross-validation protocol of Section~S3. Intervals in rows 1--3 are 1,000-resample participant-level out-of-bag bootstrap 95\% percentile ranges; row 4 reports mean $\pm$ SD with min--max range across 20 random single-sample draws (female-only ranges: BA 0.642--0.701, ROC--AUC 0.692--0.761). Locked BA ($p$) gives the locked five-fold partition statistic and sex-stratified permutation $p$-value ($B=200$ draws in rows 1--3 and 5; $B=400$ in row 6). Across 200 random single-sample draws, 19/21 (range 18--20) curated univariate windows remained significant at Benjamini--Hochberg $q<0.05$.}
+\label{tab:single_sample_plsda}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth} >{\centering\arraybackslash}X >{\centering\arraybackslash}X c c@{}}
+\toprule
+Representation (1 sample / participant) & Balanced acc.\ (range) & ROC--AUC (range) & Locked BA ($p$) & Female BA / AUC \\
+\midrule
+Whole spectrum (canonical, paired stroke; \cref{tab:cvd_ml}) & 0.655 \mbox{(0.538--0.771)} & 0.711 \mbox{(0.550--0.823)} & 0.656 (0.005) & 0.645 / 0.712 \\
+Whole spectrum, Sample~A only (1,802 ch) & 0.626 \mbox{(0.505--0.736)} & 0.688 \mbox{(0.514--0.810)} & 0.630 (0.005) & 0.659 / 0.707 \\
+Whole spectrum, Sample~B only (1,802 ch) & 0.649 \mbox{(0.526--0.740)} & 0.694 \mbox{(0.533--0.808)} & 0.632 (0.005) & 0.708 / 0.753 \\
+Whole spectrum, 20 random draws (mean $\pm$ SD) & 0.631 $\pm$ 0.020 \mbox{(0.592--0.670)} & 0.685 $\pm$ 0.017 \mbox{(0.647--0.718)} & --- & 0.672 / 0.724 \\
+High-FP + C--H (1,396 ch), Sample~A only & 0.632 & 0.684 & 0.645 (0.010) & 0.676 / 0.743 \\
+High-FP + C--H (1,396 ch), Sample~B only & 0.645 & 0.697 & 0.615 (0.020) & 0.712 / 0.769 \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+
+\section{\textcolor{red}{Control cohort characteristics, covariate adjustment, and age-and-sex-matched sensitivity}}
+\label{sec:control_reconciliation}
+
+\textcolor{red}{Control ages were not included in the primary analysis dataset, so primary models were not age-adjusted. Linking the full clinical records covered 97/97 stroke participants and 48/50 controls (blood collection dates: January 2022 to January 2023), with complete age, vascular comorbidity, and medication entries for 47/50 controls. Clinical sex agreed with the spectral sex label for all 48 recorded controls (38/48 [79.2\%] female; 40/50 [80.0\%] by spectral sex label), whereas five stroke participants had discordant spectral versus clinical sex labels (clinical female sex 48/97 [49.5\%] vs.\ spectral label 45/97 [46.4\%]). Primary analyses retained the spectral sex label for reproducibility, whereas the linked age-recorded covariate models and Table~S11 subsets in this section use the clinical sex record (48/97 female stroke and 37/47 age-recorded female controls; identical to the spectral sex label in the sex-concordant subset). Sensitivity checks were performed on both the full age-recorded cohort ($n=144$: 97 stroke, 47 controls) and the sex-concordant subset ($n=139$: 92 stroke, 47 controls). Among the 47 controls with complete clinical profiles, 37/47 (78.7\%) had at least one cardiometabolic risk factor, 38/47 (80.9\%) had at least one cardiometabolic risk factor or cardiovascular medication, and 9/47 (19.1\%) had neither (7/47 [14.9\%] also excluding unspecified other medications). Within-group testing across leading PC1s and selected pre-normalization ratios (1156/1440, 1525/1440, and 1744/1440~\si{\per\centi\metre}) showed no detected age association in either cohort: in controls ($n=47$), Spearman correlations with age were $-0.023$ ($p=0.88$) for fingerprint PC1, $-0.011$ ($p=0.94$) for C--H PC1, $-0.009$ ($p=0.95$) for MFA PC1, $-0.185$ ($p=0.21$) for 1156/1440, $-0.090$ ($p=0.55$) for 1744/1440, and nominal $-0.289$ ($p=0.048$, $q=0.473$) for 1525/1440, with 0/36 demographic or clinical tests surviving Benjamini--Hochberg $q<0.05$ (hyperlipidemia or lipid-lowering medication showed nominal $r=+0.399$, $p=0.020$, $q=0.473$ on 1156/1440). In stroke ($n=97$), age correlations on PC1s ranged from $-0.105$ to $-0.132$ ($p\ge 0.199$), with 0/54 tests surviving $q<0.05$; in the sex-concordant stroke subset ($n=92$), clinical female sex showed nominal associations with lower PC1 and carotenoid scores (fingerprint PC1 $r=-0.319$, C--H PC1 $-0.330$, MFA PC1 $-0.348$, 1156/1440 $-0.353$, 1525/1440 $-0.326$; }\textcolor{violet}{all $p\le 0.0085$, $q=0.077$ across 54 tests}\textcolor{red}{, opposite the direction of control female enrichment) and diabetes mellitus with higher 1744/1440 ($r=+0.416$, }\textcolor{violet}{$p=0.0065$, $q=0.077$}\textcolor{red}{).}
+
+\textcolor{red}{Across five progressive covariate-adjustment sets (age plus sex on $n=144$, sex-concordant $n=139$, and the shared 42--76~year age-overlap subset $n=115$; age, sex, hypertension, diabetes mellitus, and statin use on $n=144$; and all nine shared demographic, comorbidity, and medication covariates on $n=139$), 19--20 of 21 canonical curated windows, all three PC1s, and all six selected pre-normalization ratios remained associated with stroke at Benjamini--Hochberg $q<0.05$ under partial Spearman correlation (\cref{tab:covariate_adjusted}). Under age-plus-sex adjustment on $n=144$, all six }\textcolor{violet}{unsubtracted} \textcolor{red}{ratios remained lower in stroke (1156/1440: partial Spearman $r=-0.301$, $q=0.0017$ [}\textcolor{violet}{raw valley baseline $r=-0.234$, $p=0.0050$}\textcolor{red}{]; 1525/1440: $-0.265$, $q=0.0021$; 1744/1440: $-0.260$, $q=0.0021$; 1156/1657: $-0.290$, $q=0.0017$; 1525/1657: $-0.261$, $q=0.0021$; 1744/1657: $-0.282$, $q=0.0017$), and MFA PC1 had an adjusted logistic odds ratio of 0.34 per SD (likelihood-ratio $p=3.7\times 10^{-7}$), while only the C--H closure window at 2937~\si{\per\centi\metre} lost significance ($q=0.184$). }\textcolor{violet}{In the full nine-covariate logistic likelihood-ratio check ($n=139$), 19/21 windows remained significant, compared with 19/21 under partial Spearman and 18/21 under heteroscedasticity-consistent linear regression. No control used anticoagulants (0/47 vs.\ 13/92 stroke), so the anticoagulant coefficient cannot be estimated. Excluding these 13 participants and this covariate also left 19/21 windows significant.}
+
+\begin{table}[htbp]
+\centering
+{\color{red}
+\caption{Covariate-adjusted case-control spectral associations across five adjustment sets. Columns report the number of 21 canonical curated windows surviving Benjamini--Hochberg $q<0.05$ under partial Spearman ($r_{\mathrm{p}}$), heteroscedasticity-consistent linear regression (OLS), and logistic likelihood-ratio testing (LRT); the number of six selected pre-normalization ratios (1156/1440, 1525/1440, 1744/1440, 1156/1657, 1525/1657, 1744/1657~\si{\per\centi\metre}) at $q<0.05$ under partial Spearman; and partial Spearman $r_{\mathrm{p}}$ ($p$-value) for the three leading PC1s. HTN: hypertension; DM: diabetes mellitus; AF: atrial fibrillation; CAD: coronary artery disease. \textcolor{violet}{In the nine-covariate fit, no control used anticoagulants (0/47), so that coefficient cannot be estimated; excluding the 13 anticoagulant users gave the same LRT count.}}
+\label{tab:covariate_adjusted}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X c >{\centering\arraybackslash}p{0.13\textwidth} c >{\centering\arraybackslash}p{0.135\textwidth} >{\centering\arraybackslash}p{0.135\textwidth} >{\centering\arraybackslash}p{0.135\textwidth}@{}}
+\toprule
+Adjustment set & $n$ (S/C) & 21 win.\ $r_{\mathrm{p}}$/OLS/LRT & 6 ratios & FP PC1 $r_{\mathrm{p}}$ ($p$) & C--H PC1 $r_{\mathrm{p}}$ ($p$) & MFA PC1 $r_{\mathrm{p}}$ ($p$) \\
+\midrule
+Age + Sex & 144 (97/47) & 20/19/19 & 6/6 & $-0.327$ ($7.0\times 10^{-5}$) & $-0.311$ ($1.7\times 10^{-4}$) & $-0.348$ ($2.1\times 10^{-5}$) \\
+Age + Sex (sex-concordant) & 139 (92/47) & 20/19/19 & 6/6 & $-0.360$ ($1.5\times 10^{-5}$) & $-0.326$ ($1.0\times 10^{-4}$) & $-0.379$ ($5.1\times 10^{-6}$) \\
+Age + Sex (42--76~yr) & 115 (68/47) & 20/18/18 & 6/6 & $-0.333$ ($3.1\times 10^{-4}$) & $-0.300$ ($1.2\times 10^{-3}$) & $-0.337$ ($2.7\times 10^{-4}$) \\
+Age + Sex + HTN + DM + Statin & 144 (97/47) & 19/19/19 & 6/6 & $-0.324$ ($1.0\times 10^{-4}$) & $-0.318$ ($1.4\times 10^{-4}$) & $-0.353$ ($2.0\times 10^{-5}$) \\
+All 9 shared covs.\ (sex-conc.) & 139 (92/47) & \textcolor{violet}{19/18/19} & 6/6 & $-0.332$ ($1.1\times 10^{-4}$) & $-0.328$ ($1.4\times 10^{-4}$) & $-0.372$ ($1.3\times 10^{-5}$) \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\textcolor{red}{Refitting the primary nested cross-validation protocol (five outer folds repeated ten times, four inner folds; Section~S3) on age-recorded subsets showed that demographic imbalance alone yields strong apparent separation in the unmatched cohort (\cref{tab:demographic_vs_plsda}). On $n=144$, an age-plus-sex logistic baseline achieved balanced accuracy 0.669 and ROC--AUC 0.747 (0.668 and 0.764 on the sex-concordant subset $n=139$); this baseline exceeded whole-spectrum PLS-DA ROC--AUC (0.705 on $n=144$; 0.698 on $n=139$) and likewise exceeded whole-spectrum PLS-DA across the shared 42--76~year overlap ($n=115$: 0.723 vs.\ 0.655). }\textcolor{violet}{Whole-spectrum and High-FP + C--H PLS-DA nevertheless exceeded the age- and sex-stratified permutation reference in every subset ($p=0.005$--0.040). The six-band raw valley-baseline model did so in the mixed-sex subsets (ROC--AUC 0.683--0.715, $p=0.005$--0.025) but not in the female-only age-recorded subsets (ROC--AUC 0.693 and 0.686; $p=0.059$ and 0.110).} \textcolor{red}{After we reduced age imbalance and balanced sex by post hoc 1:1 exact-sex and age-caliper ($\le 5$~years) matching drawn from the $n=139$ sex-concordant subset ($n=74$: 37 stroke, 37 controls; 27 female and 10 male pairs; median age 64.0 vs.\ 62.0~years}\textcolor{violet}{; each control, in ascending age order, was paired with the unmatched stroke participant of the same sex nearest in age}\textcolor{red}{), sex-only, age-only, and age-plus-sex logistic baselines yielded limited discrimination (}\textcolor{violet}{balanced accuracy 0.473--0.573; ROC--AUC 0.474--0.558}\textcolor{red}{), whereas whole-spectrum (}\textcolor{violet}{balanced accuracy 0.684, ROC--AUC 0.715, $p=0.010$}\textcolor{red}{), High-FP + C--H (}\textcolor{violet}{0.695 and 0.717, $p=0.010$}\textcolor{red}{), and six-band }\textcolor{violet}{raw valley-baseline (0.669 and 0.699, $p=0.025$)} \textcolor{red}{PLS-DA retained above-chance separation. Because matching reduces sample size and cannot adjust for unmeasured acute hospitalization, inflammation, fasting or diet, control-only hyperlipidemia or unspecified medications, or collection-window differences, these checks cannot establish disease specificity or rule out residual confounding.}
+
+\begin{table}[htbp]
+\centering
+{\color{red}
+\caption{Nested cross-validation (5$\times$10 outer folds) demographic logistic baselines versus spectral PLS-DA across linked age-recorded subsets (using linked clinical sex: 48/97 female stroke, 37/47 female controls; identical to spectral sex on the $n=139$ sex-concordant and $n=74$ matched subsets). Entries report balanced accuracy / ROC--AUC; spectral columns also report age-and-sex-stratified permutation $p$-values on the locked five-fold partition \textcolor{violet}{(200--1,000 draws; strata cross sex with a split at the median age of that sex within each subset)}. Participant-level out-of-bag 95\% percentile ranges on $n=144$: whole PLS-DA BA \mbox{(0.503--0.767)}, AUC \mbox{(0.505--0.808)}; High-FP + C--H \mbox{(0.510--0.768)}, \mbox{(0.521--0.807)}; six-band \textcolor{violet}{\mbox{(0.509--0.767)}, \mbox{(0.540--0.830)}}. On $n=115$: whole \mbox{(0.490--0.745)}, \mbox{(0.487--0.810)}; High-FP + C--H \mbox{(0.486--0.750)}, \mbox{(0.487--0.805)}; six-band \textcolor{violet}{\mbox{(0.500--0.783)}, \mbox{(0.511--0.843)}}.}
+\label{tab:demographic_vs_plsda}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth} c c c >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X@{}}
+\toprule
+Cohort subset ($n$; S/C) & Sex only & Age only & Age + Sex & Whole PLS-DA ($p_{\mathrm{a,s}}$) & High-FP + C--H PLS-DA ($p_{\mathrm{a,s}}$) & 6-band PLS-DA ($p_{\mathrm{a,s}}$) \\
+\midrule
+All with age (144; 97/47) & 0.646 / 0.634 & 0.648 / 0.680 & 0.669 / 0.747 & 0.675 / 0.705 (0.005) & 0.672 / 0.707 (0.005) & \textcolor{violet}{0.667 / 0.702 (0.005)} \\
+Sex-concordant (139; 92/47) & 0.654 / 0.649 & 0.637 / 0.693 & 0.668 / 0.764 & 0.671 / 0.698 (0.005) & \textcolor{violet}{0.662 / 0.701 (0.015)} & \textcolor{violet}{0.666 / 0.683 (0.005)} \\
+Overlap 42--76~yr (115; 68/47) & 0.673 / 0.681 & 0.603 / 0.607 & 0.650 / 0.723 & \textcolor{violet}{0.633 / 0.655 (0.005)} & 0.662 / 0.677 (0.010) & \textcolor{violet}{0.667 / 0.700 (0.010)} \\
+Overlap sex-conc.\ (110; 63/47) & \textcolor{violet}{0.687 / 0.685} & \textcolor{violet}{0.621 / 0.624} & \textcolor{violet}{0.649 / 0.748} & \textcolor{violet}{0.647 / 0.658 (0.017)} & \textcolor{violet}{0.637 / 0.675 (0.010)} & \textcolor{violet}{0.681 / 0.715 (0.005)} \\
+Female with age (85; 48/37) & --- & 0.642 / 0.676 & 0.642 / 0.676 & 0.630 / 0.687 (0.010) & \textcolor{violet}{0.629 / 0.675 (0.010)} & \textcolor{violet}{0.616 / 0.693 (0.059)} \\
+Female 42--76~yr (67; 30/37) & --- & 0.687 / 0.613 & 0.687 / 0.613 & \textcolor{violet}{0.591 / 0.616 (0.010)} & \textcolor{violet}{0.609 / 0.631 (0.040)} & \textcolor{violet}{0.617 / 0.686 (0.110)} \\
+1:1 matched $\le 5$~yr (74; 37/37) & \textcolor{violet}{0.473 / 0.474} & \textcolor{violet}{0.573 / 0.558} & \textcolor{violet}{0.569 / 0.557} & \textcolor{violet}{0.684 / 0.715 (0.010)} & \textcolor{violet}{0.695 / 0.717 (0.010)} & \textcolor{violet}{0.669 / 0.699 (0.025)} \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\FloatBarrier
+\section{\textcolor{violet}{Glycerol background and detection of biological signal}}
+\label{sec:glycerol}
+
+\textcolor{violet}{\textbf{Model.} We analyzed baseline-corrected, smoothed, unnormalized fingerprint spectra aggregated to one median per participant. Each spectrum was modeled as $S_i=\alpha_iG+R_i$ (Equation~1 of the main text). The template $G$ is the median spectrum of the 15 participants (12 stroke, 3 control) with the lowest biological-to-glycerol ratio, $(I_{1657}+I_{1301})/(I_{851}+I_{1060})$, computed from the window means of \cref{tab:band_prevalence}. We set negative template values to zero. We also set $G$ to zero at 1142--1175 and 1515--1788~\si{\per\centi\metre}, where glycerol has no peak. Subtraction therefore leaves these ranges unchanged by construction, and we tested them on unsubtracted spectra. We fitted $\alpha_i$ by ordinary least squares over 812--870, 905--938, 1042--1075, and 1104--1122~\si{\per\centi\metre}. Template selection did not use cohort labels; it included all participants and was not repeated within cross-validation folds.}
+
+\textcolor{violet}{\textbf{Reference spectra.} Glycerol and the dry salts used to prepare PBS were each measured once for 10~s on a different instrument, a WITec alpha300 RAS confocal Raman imaging microscope equipped with a 785~nm excitation laser. We baseline-corrected the glycerol spectrum, shifted it by 4.2~\si{\per\centi\metre}, and applied a linear intensity-response correction to match the study instrument. The empirical template correlated with this spectrum at $r=0.978$ (0.954 without the shift and response correction; \cref{fig:glycerol_residuals}A). The two differ mainly near 980 and 1258~\si{\per\centi\metre}. The dry-salt scan showed no resolved phosphate peak at 990 or 1078~\si{\per\centi\metre}. One weak scan cannot exclude a phosphate contribution to the study spectra. The laboratory glycerol C--H spectrum is distorted near 2877~\si{\per\centi\metre} by a mercury lamp line, so we did not use it.}
+
+\textcolor{violet}{\textbf{Amount of glycerol.} The fitted template accounted for a median 90.0\% of positive fingerprint area (IQR 75.4--95.7\%; 80.0\% in controls and 92.7\% in stroke). Nine spectra exceeded 100\% (maximum 105.3\%) because the fit does not constrain the residual to be positive. Laboratory glycerol gave a higher share (median 101.7\%, IQR 85.5--108.2\%; 77 spectra above 100\%). The share is therefore an estimate that depends on the reference spectrum, and the main text reports about 90\%. The median $\alpha_i$ was 0.94 in controls and 1.02 in stroke (ratio 1.08, 95\% CI 0.77--1.29, $p=0.60$), with the same result for the laboratory template. The scale differed between acquisition groups (medians 0.53 and 1.25; one stroke participant had spectra in both groups and was assigned to the second), and after adjustment for age, sex, and acquisition group, it was slightly lower in stroke (partial Spearman $r=-0.198$, $p=0.019$, $n=144$). It should not be treated as an internal standard. Fitting after SNV normalization gave a scale unrelated to $\alpha_i$ ($r=-0.05$) and an apparent cohort difference ($p=1.2\times10^{-4}$), which is why we fitted before normalization.}
+
+\textcolor{violet}{\textbf{Detection without subtraction.} \Cref{tab:glycerol_detection} reports local band heights in unsubtracted spectra. The baseline chords were 1143--1170, 1508--1542, 1625--1695, and 1722--1768~\si{\per\centi\metre}, and noise was the standard deviation of the last 20 channels. At least one band exceeded three standard deviations in 47/50 controls and 82/97 stroke participants, and at least two bands did so in 39/50 and 52/97. Eight peak-free windows centered between 1586 and 1772~\si{\per\centi\metre} passed in 0--3.4\% of participants each. Laboratory glycerol showed no positive height at any of the four positions.}
+
+\begin{table}[htbp]
+\centering
+{\color{violet}
+\caption{\textcolor{violet}{Unsubtracted band heights where glycerol has no peak (50 controls, 97 stroke participants). Detection means a height above three standard deviations of the noise. $p$: two-sided Mann--Whitney test. Partial Spearman correlations with stroke use $n=144$; the extended set adds acquisition group, hypertension, diabetes mellitus, and statin use to age and sex.}}
+\label{tab:glycerol_detection}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}l>{\centering\arraybackslash}X>{\centering\arraybackslash}Xccc@{}}
+\toprule
+Band (\si{\per\centi\metre}) & Median height, counts (control / stroke) & Detected, \% (control / stroke) & $p$ & Age + sex, $r$ ($p$) & Extended set, $r$ ($p$) \\
+\midrule
+1156 & 17.3 / 4.9 & 72 / 48 & $3.4\times10^{-4}$ & $-0.258$ ($0.0019$) & $-0.267$ ($0.0015$) \\
+1525 & 15.2 / 5.6 & 70 / 52 & $5.9\times10^{-4}$ & $-0.264$ ($0.0015$) & $-0.276$ ($0.0010$) \\
+1657 & 79.8 / 34.5 & 94 / 85 & $5.9\times10^{-4}$ & $-0.291$ ($4.3\times10^{-4}$) & $-0.309$ ($2.3\times10^{-4}$) \\
+1744 & 7.2 / 2.7 & 56 / 37 & $0.0049$ & $-0.248$ ($0.0029$) & $-0.235$ ($0.0055$) \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\textcolor{violet}{\textbf{Biological-to-glycerol ratio.} The median ratio was 0.265 in controls and 0.099 in stroke (stroke-to-control ratio 0.37, 95\% CI 0.22--0.61; $p=1.6\times10^{-5}$; ROC--AUC 0.718, 95\% CI 0.631--0.808). Partial Spearman correlations with stroke were $-0.332$ (age and sex; $p=5.6\times10^{-5}$), $-0.322$ (plus acquisition group; $p=1.0\times10^{-4}$), $-0.321$ (plus hypertension, diabetes mellitus, and statin use; $p=1.3\times10^{-4}$), and $-0.286$ (plus atrial fibrillation, coronary artery disease, antiplatelet and anticoagulant use, and smoking; $p=8.9\times10^{-4}$). With this last set, all four bands of \cref{tab:glycerol_detection} remained weaker in stroke ($r=-0.237$ to $-0.288$, $p\le0.0063$). ROC--AUC was 0.693 in the first group ($n=69$, $p=0.0070$), 0.733 in the second ($n=78$, $p=0.0015$), 0.793 in women by spectral sex label (45 stroke, 40 controls; $p=3.6\times10^{-6}$), and 0.738 in 38 exact-sex pairs from the sex-concordant subset with an age difference of at most five years ($n=76$, $p=3.7\times10^{-4}$). These pairs come from minimum-distance matching and differ from the 37 pairs of Section~S13. Paired stroke samples agreed moderately (Spearman $\rho=0.61$, 95 pairs). Canonical fingerprint PC1 scores followed the ratio ($|\rho|=0.985$). The ratio was defined after inspecting the spectra, so its performance is exploratory.}
+
+\textcolor{violet}{\textbf{Curated windows and the ratio.} We repeated the 21-window comparison with partial Spearman correlation and Benjamini--Hochberg correction. All 21 windows were associated with stroke without covariates, 20 after adjustment for acquisition group ($n=147$), and 19 after adjustment for age, sex, and acquisition group ($n=144$). None remained associated after adjustment for the biological-to-glycerol ratio, either alone (smallest $q=0.79$) or with age, sex, and acquisition group (smallest $q=0.31$). The ratio uses four of the 21 windows and varies substantially across cohorts, so this adjustment can remove real compositional differences. It shows shared variation, not unchanged composition.}
+
+\textcolor{violet}{\textbf{Residual spectra.} After subtraction, bands near 1438, 1658, and 1742~\si{\per\centi\metre} remained with both templates and were weaker in stroke (all $p\le0.0016$; \cref{fig:glycerol_residuals}B and C). The 1299~\si{\per\centi\metre} residual was smaller with laboratory glycerol, and the 1266~\si{\per\centi\metre} residual became negative. We therefore do not interpret the residual at 1266~\si{\per\centi\metre} and treat 1299~\si{\per\centi\metre} with caution.}
+
+\textcolor{violet}{\textbf{Assigned ranges after subtraction.} \Cref{tab:glycerol_ranges} applies one test to each assigned range of Table~3 of the main text. We marked a range as resolved (``Yes'') when the strongest residual band stayed within 5~\si{\per\centi\metre} of the same position with both glycerol spectra and was detected in at least half of the controls with both. ``Partly'' means the same position but detection in fewer than half of the controls with at least one spectrum. ``No'' means that the position changed. We set this rule after inspecting the residuals, so the table is descriptive. The empirical template is zero at 1142--1175 and 1515--1788~\si{\per\centi\metre}, so its results there represent unsubtracted spectra; only the laboratory spectrum tests the effect of subtraction. The test uses local band height, not the residual level. A band near 1258~\si{\per\centi\metre} can therefore be detected in some participants although the median residual at 1266~\si{\per\centi\metre} is negative with laboratory glycerol. For this reason, amide~III remains uncertain. The CH$_2$ twisting range meets the criterion, but the caution above about its smaller residual with laboratory glycerol still applies. In the 1415--1488~\si{\per\centi\metre} range only the band near 1438~\si{\per\centi\metre} remained; the 1465~\si{\per\centi\metre} band belongs to glycerol. The band near 1555~\si{\per\centi\metre} was higher in stroke with both spectra, and atmospheric O$_2$ may contribute to it (\cref{sec:buffer_matrix}). The ranges 810--900 and 1058--1100~\si{\per\centi\metre} also contain many of the channels used to fit $\alpha_i$, so a real band there could be partly removed by the fit.}
+
+\begin{table}[htbp]
+\centering
+{\color{violet}
+\caption{\textcolor{violet}{Residual bands in the assigned ranges of Table~3 of the main text after subtraction of the empirical template or laboratory glycerol (50 controls, 97 stroke participants). Position is the strongest band of the median control residual. Detection means a local height above three noise standard deviations. Direction is the sign of the rank difference in band height between cohorts. Fit channels gives the share of each range used to fit $\alpha_i$.}}
+\label{tab:glycerol_ranges}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}Xcc@{}}
+\toprule
+Range (\si{\per\centi\metre}) & Position, template / laboratory & Detected, template, \% (control / stroke) & Detected, laboratory, \% (control / stroke) & Stroke direction, template / laboratory & Fit channels, \% & Resolved \\
+\midrule
+810--900 & 868 / 860 & 38 / 35 & 76 / 97 & lower / higher & 65 & No \\
+1000--1010 & 1002 / 1002 & 54 / 39 & 30 / 9 & lower / lower & 0 & Partly \\
+1058--1100 & 1081 / 1091 & 68 / 65 & 72 / 62 & lower / lower & 42 & No \\
+1120--1137 & 1126 / 1127 & 66 / 32 & 26 / 9 & lower / lower & 17 & Partly \\
+1145--1165 & 1157 / 1157 & 72 / 48 & 76 / 58 & lower / lower & 0 & Yes \\
+1230--1285 & 1259 / 1258 & 50 / 33 & 38 / 18 & lower / lower & 0 & Partly \\
+1290--1325 & 1299 / 1304 & 78 / 54 & 78 / 57 & lower / lower & 0 & Yes \\
+1415--1488 & 1438 / 1438 & 90 / 74 & 90 / 75 & lower / lower & 0 & Yes \\
+1508--1540 & 1527 / 1526 & 70 / 52 & 72 / 54 & lower / lower & 0 & Yes \\
+1550--1560 & 1556 / 1555 & 44 / 74 & 38 / 73 & higher / higher & 0 & Partly \\
+1620--1690 & 1658 / 1658 & 94 / 85 & 94 / 87 & lower / lower & 0 & Yes \\
+1725--1765 & 1742 / 1742 & 56 / 37 & 56 / 37 & lower / lower & 0 & Yes \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/glycerol_residuals.pdf}
+\caption{\textcolor{violet}{Glycerol spectra and residuals. (A) Empirical template and laboratory glycerol, each at its median fitted scale. (B, C) Median participant residuals after subtraction of either spectrum; shading shows the interquartile range.}}
+\label{fig:glycerol_residuals}
+\end{figure}
+
+\textcolor{violet}{\textbf{Classification.} \Cref{tab:glycerol_plsda} applies the primary PLS-DA protocol to SNV-normalized window channels. The 358-channel sets cover 1144--1168, 1288--1446, 1508--1540, and 1625--1765~\si{\per\centi\metre}. The 192-channel set covers 1144--1168, 1515--1540, and 1625--1765~\si{\per\centi\metre}. All models exceeded the sex-stratified permutation reference. The 358 channels performed similarly with and without subtraction, so the separation does not depend on the subtraction. To ask whether scores carried information beyond the amount of biological signal, we adjusted them for age, sex, log-transformed 1657~\si{\per\centi\metre} height, and $\alpha_i$. The association persisted for the three tuned 358-channel models but was not detected with two fixed components or with the 192 channels. The data, therefore, do not settle whether EV-fraction composition differs beyond signal strength.}
+
+\begin{table}[htbp]
+\centering
+{\color{violet}
+\caption{\textcolor{violet}{PLS-DA on glycerol-subtracted and glycerol-free fingerprint channels, using the nested cross-validation protocol of Section~S3. BA: balanced accuracy. Locked BA reports the fixed five-fold partition and its sex-stratified permutation $p$ (200 draws). The last two columns report partial Spearman correlations between the out-of-fold score and stroke ($n=144$); signal strength is the 1657~\si{\per\centi\metre} height and $\alpha_i$.}}
+\label{tab:glycerol_plsda}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrcccc@{}}
+\toprule
+Input & Feat. & BA / ROC--AUC & Locked BA ($p$) & Age + sex, $r$ ($p$) & Plus signal strength, $r$ ($p$) \\
+\midrule
+Residual, empirical template & 358 & 0.660 / 0.733 & 0.672 (0.005) & $0.360$ ($1.1\times10^{-5}$) & $0.260$ ($0.0020$) \\
+Same channels, unsubtracted & 358 & 0.664 / 0.741 & 0.674 (0.005) & $0.384$ ($2.4\times10^{-6}$) & $0.289$ ($5.4\times10^{-4}$) \\
+Residual, laboratory glycerol & 358 & 0.677 / 0.758 & 0.686 (0.005) & $0.418$ ($2.3\times10^{-7}$) & $0.323$ ($9.7\times10^{-5}$) \\
+Residual, empirical template, two components & 358 & 0.650 / 0.682 & 0.652 (0.005) & $0.289$ ($4.9\times10^{-4}$) & $0.097$ ($0.25$) \\
+Unsubtracted, bands without a glycerol peak & 192 & 0.621 / 0.645 & 0.631 (0.010) & $0.230$ ($0.0058$) & $0.014$ ($0.87$) \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\textcolor{violet}{\textbf{C--H region.} Glycerol has strong bands near 2890 and 2937~\si{\per\centi\metre} and a wing at 2853~\si{\per\centi\metre}. We retained the C--H block because it belongs to the prespecified 1,802-channel analysis, but we draw no molecular conclusion from it. Case-control separation does not depend on this block: fingerprint-only PLS-DA reached balanced accuracy 0.632 and ROC--AUC 0.678 (Section~S11), and the glycerol-subtracted fingerprint models above use no C--H channels.}
+
+\FloatBarrier
+\bibliographystyle{elsarticle-num}
+\bibliography{cas-refs}
+
+
+\end{document} 

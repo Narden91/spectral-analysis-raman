@@ -14,5 +14,5 @@ These files are the only current version. Edit them there and do not make copies
 | `notes/` | Decision log, editing rules, and plan |
 | `archive/` | Original submission, earlier versions and plans, unused figures, and LaTeX build files |
 
-Text colors: red = R1 change, violet = glycerol revision, blue = open co-author question.
+Text colors: green = edits of 2026-12-23. Earlier red, violet, and blue marks were removed; the colored files are in `archive/colored_R1_2026-12-23/`.
 `main_R1_black.tex` is generated from the red file at the end.

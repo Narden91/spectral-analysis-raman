@@ -285,7 +285,7 @@ GLOBAL_PEAK_LABEL_PT = 6.8
 # upright label would run into both of their labels, so it stays rotated in its
 # own narrow column.
 GLOBAL_ROTATED_PEAK_LABELS = frozenset({"c_o_c_sugar_925"})
-# Glycerol overlap of each window, from Table S4. Windows without an entry contain a glycerol peak.
+# Glycerol overlap of each window, from Table S11. Windows without an entry contain a glycerol peak.
 GLYCEROL_CLASS_COLORS = {"peak": "#9A9A9A", "partial": "#E3B7D0", "none": "#8FCF9B"}
 GLYCEROL_CLASS_LABELS = {
     "peak": "Glycerol peak", "partial": "Partial glycerol overlap", "none": "No glycerol band",
@@ -603,7 +603,7 @@ def make_biopca_loading_figure() -> None:
     refitting or region re-detection. One row per component, one column per
     block. Each row shares its y-axis across blocks because MFA weighting puts
     both blocks in one space, which is what makes their magnitudes comparable.
-    Shaded spans are the archived high-loading intervals (SI Section S2).
+    Shaded spans are the archived high-loading intervals (SI Section S6).
     """
     loadings = _read_source_csv(BIOPCA_WHOLE_LOADINGS)
     loadings["spectral_block"] = loadings["spectral_block"].astype(str)

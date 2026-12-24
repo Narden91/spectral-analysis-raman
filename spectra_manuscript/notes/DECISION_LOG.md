@@ -308,3 +308,27 @@ Decision: Minor Revision (Reviewer 1: 2026-12-15; Reviewer 2: 2026-12-19)
 - **Decision:** The root of `spectra_manuscript/` holds only the files to upload to Overleaf. `to_nikita_2312/` was removed because it was an identical copy.
 - **Where:** notes are now in `notes/`, PDFs in `pdf_to_send/`, and the original submission in `archive/original_submission/`. Paths in earlier entries refer to the old locations. Links to `main.tex` in `docs/ml_hierarchy_plan.md` and two `ml_paper/` files were updated.
 - **Verification:** the root files compile on their own in a separate folder without errors or undefined references.
+
+---
+
+## 2026-12-23 — Nikita's comments and sample position applied; SI sections reordered
+
+- **Comments:** 11 Overleaf comments from Nikita (`comments_reply.md`); R1 1.2 and 1.3. Approved by Emanuele ("apply the plan and rebuild the PDFs"; edits "in \textcolor{green}"; SI sections "cited in progression in the main").
+- **Decision:** (1) Report that the cohort difference cannot be separated from sample position. (2) Keep controls 192--199 in the primary analyses, because no reason to exclude them was recorded. (3) Move the residual spectra to the main text as Figure 3. (4) Restore the SI sentence on windows chosen after inspecting the spectra. (5) Number the SI sections by first citation in the main text.
+- **Why:** Sample numbers form four cohort blocks (controls 1--43, stroke 44--191, controls 192--199, stroke 200--250). With drift over sample number, the stroke-to-control ratio is 1.36 (95% CI 0.72--2.57), against 0.48 (0.35--0.65) without it.
+- **SI sections, old to new:** S13 to S1, S1 to S2, S14 to S3, S8 to S4, S12 to S5, S2 to S6, S9 to S7, S10 to S8, S11 to S9, S3 to S10, S4 to S11, S5 to S12, S6 to S13, S7 to S14.
+- **SI tables, old to new:** S10 to S1, S11 to S2, S1 to S3, S12 to S4, S13 to S5, S14 to S6, sample position (new) S7, S7 to S8, S8 to S9, S9 to S10, S4 to S11, S5 to S12, S6 to S13, S2 to S14, S3 to S15.
+- **Main figures, old to new:** 3 to 4, 4 to 5, 5 to 6, 6 to 7. Earlier log entries, `R1_*` notes, `manuscript.md`, and `../scripts/check_si_s10_s13/` keep the old numbers.
+- **Where:** `main_R1_red.tex`, `SI.tex`, `revision_note_R1.tex`, `cas-refs.bib` (`signorile2020`), `../scripts/analyze_glycerol_r1.py` (`sample_position`), `glycerol_r1_results.json`, comments in `../scripts/generate_manuscript_figures.py`, `graphical_abstract/` ("weaker in the stroke group"), `pdf_to_send/`.
+- **Verification:** all earlier JSON values are unchanged. The three documents build without errors or undefined references. SI sections are first cited in the order S1 to S14. Manuscript quotes in the note match. Abstract 250 words; 41 references. One 35 pt overfull page box in the front matter was present before these edits.
+- **Open:** authorship of Hanna Maltanava and the new funding text (all authors); how the 12 ranges of Table 3 were chosen (Nikita); co-author statements formerly in blue; declaration on generative AI use; marked version for the reviewers.
+
+---
+
+## 2026-12-24 — Origin of the 12 ranges worded; new author and funding confirmed
+
+- **Comments:** C6 from Nikita. Requested by Emanuele ("choose the best scientific option"; author and funding "are confirmed").
+- **Decision:** (1) Section 2.7 says that the 12 ranges of Table 3 were guided by published assignments, then tested after glycerol subtraction, and not changed after the test. (2) Hanna Maltanava is added to the author list of the revision note. (3) The funding text stays, but "PREIN 624 Flagship" is now "PREIN Flagship", as in the original submission.
+- **Why:** Each range cites a publication. The 12 ranges are the same in the archived Overleaf version and now. Two ranges kept no stable band, so "chosen after subtraction" would not fit the data. The text does not say whether the spectra were inspected after subtraction when the ranges were first set, because no record states this.
+- **Where:** `main_R1_red.tex` (Section 2.7, author list, Funding), `revision_note_R1.tex` (author list, reply 2.4), `comments_reply.md` (C6), `pdf_to_send/`.
+- **Open:** journal procedure for adding an author during revision; Nikita may correct the origin of the 12 ranges.

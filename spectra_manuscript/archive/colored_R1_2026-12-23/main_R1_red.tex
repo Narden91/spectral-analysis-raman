@@ -1,0 +1,633 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage{amssymb} \usepackage{amsmath} \usepackage{lineno} \usepackage{subcaption} \usepackage{hyperref} \usepackage{cleveref} \usepackage{booktabs} \usepackage{tabularx} \usepackage{array} \usepackage{siunitx} \usepackage{xcolor} \usepackage{placeins}
+
+\emergencystretch=2em
+\renewcommand{\topfraction}{0.82}
+\renewcommand{\bottomfraction}{0.65}
+\renewcommand{\textfraction}{0.15}
+\renewcommand{\floatpagefraction}{0.80}
+\setcounter{topnumber}{1}
+\setcounter{bottomnumber}{1}
+\setcounter{totalnumber}{1}
+
+\renewcommand\thesubfigure{\Alph{subfigure}}
+\captionsetup[subfigure]{labelformat=simple, labelsep=space, labelfont=bf,
+                         justification=centering, skip=2pt}
+
+\journal{Spectrochimica Acta Part A: Molecular and Biomolecular Spectroscopy}
+
+\begin{document}
+
+\linenumbers
+
+\begin{frontmatter}
+
+
+\title{Participant-level Raman spectroscopy of circulating EV-enriched fractions reveals distributed spectral differences in ischemic stroke patients}
+
+\author[1]{Emanuele Nardone}
+
+\author[1]{Nikita Belko\corref{cor1}}
+\ead{nikita.belko@uef.fi}
+\cortext[cor1]{Corresponding author}
+
+\author[7]{Tuomas Kilpeläinen}
+
+\author[3]{Olga Neustroeva}
+
+\author[5]{Agnieszka Słowik}
+
+\author[5]{Nikolaus Plesnila}
+
+\author[5,8]{Aurel Popa-Wagner}
+
+\author[2,6]{Jacopo Zini}
+
+\author[2,3]{Francesco Piga}
+
+\author[4]{Saara Zini}
+
+\author[4]{Pia Damlin}
+
+\author[3]{Emma Gribchenko}
+
+\author[1]{Hanna Maltanava}
+
+\author[3]{Tarja Malm}
+
+\author[1]{Polina Kuzhir}
+
+
+\affiliation[1]{
+    organization={Department of Physics and Mathematics,
+                  University of Eastern Finland (UEF)},
+    city={Joensuu},
+    country={Finland}
+}
+
+\affiliation[2]{
+    organization={Drug Research Program,
+                  Division of Pharmaceutical Biosciences,
+                  Faculty of Pharmacy,
+                  University of Helsinki},
+    addressline={Viikinkaari 5 E},
+    postcode={00790},
+    city={Helsinki},
+    country={Finland}
+}
+
+\affiliation[3]{
+    organization={A.I. Virtanen Institute for Molecular Sciences,
+                  University of Eastern Finland},
+    city={Kuopio},
+    country={Finland}
+}
+
+\affiliation[4]{
+    organization={Department of Chemistry,
+                  University of Turku},
+    addressline={Henrikinkatu 2},
+    postcode={FI-20500},
+    city={Turku},
+    country={Finland}
+}
+
+
+\affiliation[5]{
+    organization={Experimental Research Center in Normal and Pathological Aging (ARES), 
+                  University of Medicine and Pharmacy of Craiova},
+    addressline={Strada Petru Rareș Nr. 2},
+    postcode={200349},
+    city={Craiova},
+    country={Romania}
+}
+
+
+\affiliation[6]{
+    organization={Pharmaceutical Sciences Laboratory,
+                  Åbo Akademi University},
+    addressline={Artillerigatan 6A},
+    postcode={20520},
+    city={Turku},
+    country={Finland}
+}
+
+\affiliation[7]{
+    organization={Department of Health Sciences,
+                  School of Pharmacy,
+                  University of Eastern Finland},
+    city={Kuopio},
+    country={Finland}
+}
+
+\affiliation[8]{
+    organization={Chair of Vascular Neurology, Dementia and Ageing Research, 
+                  Department of Neurology, Essen University Medical School, 
+                  University of Duisburg-Essen},
+    addressline={Hufelandstraße 55},
+    postcode={45147},
+    city={Essen},
+    country={Germany}
+}
+
+\begin{abstract}
+Raman spectroscopy provides a label-free vibrational profile of extracellular-vesicle (EV)-enriched biofluid fractions. However, \textcolor{violet}{these fractions are heterogeneous, preparation residues can overlap biological bands}, and treating spatial spectra as independent observations inflates apparent precision. We obtained participant-level Raman profiles from 97 participants with ischemic stroke and 50 controls\textcolor{violet}{, using} one median spectrum per participant across the fingerprint (734--1788~\si{\per\centi\metre}) and C--H stretching (2451--3197~\si{\per\centi\metre}) regions. \textcolor{violet}{A glycerol background, probably from ultrafiltration membranes, accounted for about 90\% of the positive fingerprint area. Biological signal remained detectable without background subtraction: at least one of four bands not overlapping with a glycerol band (1156, 1525, 1657, and 1744~\si{\per\centi\metre}) exceeded three noise standard deviations in 129 of 147 participants. The biological-to-glycerol intensity ratio was lower in stroke (receiver operating characteristic area under the curve [ROC--AUC] 0.718), including after adjustment for age, sex, acquisition group, vascular comorbidities, and medication.} All 21 \textcolor{violet}{curated windows of the unsubtracted spectra} differed between cohorts after false-discovery-rate correction ($|r|=0.202$--0.465)\textcolor{violet}{, largely reflecting this ratio and the redistribution of relative spectral intensities resulting from normalization}. In this unmatched, \textcolor{red}{age- and }sex-imbalanced cohort, whole-spectrum partial least-squares discriminant analysis achieved modest separation (balanced accuracy 0.655, ROC--AUC 0.711, $p=0.005$)\textcolor{violet}{; post hoc fingerprint windows gave similar separation with or without glycerol subtraction (ROC--AUC 0.733 and 0.741)}. Within stroke, no spectral feature survived multiplicity correction for clinical outcomes, and cross-validated $R^2$ was negative for \textcolor{violet}{all} Montreal Cognitive Assessment endpoints. Participant-level Raman spectroscopy therefore detects \textcolor{violet}{biological signal and cohort differences in EV-enriched fractions despite a dominant glycerol background. Reliable molecular interpretation of Raman spectra therefore requires careful assessment of spectral contributions from exogenous substances introduced during sample processing and appropriate control of cohort-related variability.}
+\end{abstract}
+
+\begin{keyword} Raman spectroscopy \sep extracellular-vesicle-enriched fractions \sep ischemic stroke \sep participant-level inference \sep chemometrics \sep clinical prediction \end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction} 
+\label{sec:introduction}
+
+Extracellular vesicles (EVs) carry lipids, proteins, and nucleic acids from their cells of origin, making them candidate minimally invasive indicators of physiological and pathological states. Raman spectroscopy is well-suited to EV analysis because it yields a label-free vibrational fingerprint that captures contributions from multiple biochemical classes simultaneously \cite{liu2025}. Raman-based investigations of EV preparations now include Raman imaging of vesicle preparations \cite{horgan2020}, surface-enhanced approaches applied to isolates that also carry co-purified lipoproteins \cite{koster2021}, and machine-learning-assisted classification and identification \cite{lee2020, jensen2024}. Reported applications span neurological and renal disease \cite{imanbekova2021, kaminska2022} as well as reproductive and cardiovascular contexts \cite{zhang2020, buchan2025}. Together, these studies \textcolor{red}{show} that EV Raman spectroscopy is feasible.
+
+\textcolor{red}{Three practical obstacles still} complicate the interpretation of Raman spectra acquired from biological EV preparations. First, bulk EV isolates are chemically heterogeneous and may contain lipoproteins and other co-isolated particles. Raman spectroscopy has itself been proposed as a tool for assessing EV preparation purity \cite{gualerzi2019}. Spectra obtained from size-exclusion chromatography (SEC)-derived EV-enriched fractions should therefore be read as composite signals originating from complex particle populations rather than from a single vesicle class. Second, Raman bands in biological samples often overlap, making biochemical assignments inherently non-unique. \textcolor{red}{Lipid \cite{czamara2015}, carbonyl-hydration \cite{dreier2019}, and nucleic-acid \cite{hobro2007} vibrations can occupy overlapping spectral regions alongside protein and carotenoid bands}, and preprocessing or normalization procedures may alter their relative intensities. Raman band assignments therefore support biochemical hypotheses rather than direct molecular identification.
+
+A third challenge relates to statistical inference. Spectral-imaging studies typically acquire many spectra from multiple map positions and physical areas within the same biological sample. These measurements are technically distinct but biologically related. Treating them as independent observations \textcolor{red}{creates pseudoreplication \cite{hurlbert1984}: it inflates the effective sample size \cite{lazic2010} and blurs the independent biological unit $N$ \cite{lazic2018}, leading to overly optimistic estimates of precision and classification performance}. Raman-based classification of EVs is now well established, particularly in cancer and single-vesicle applications \cite{lee2020,jensen2024}. \textcolor{red}{Gualerzi et al.\ averaged repeated spectra for each sample \cite{gualerzi2025}. Few} studies explicitly distinguish between technical spectra and independent biological observations. Reported classification performance is therefore hard to compare across studies when the inferential unit is unclear.
+
+Interpretation is further complicated by the distinction between cohort-level discrimination and individual-level prediction. Spectral differences observed between unmatched clinical groups do not necessarily translate into prognostic information for individual patients. Confounding variables, cohort imbalance, and optimistic validation procedures may all contribute to apparent group separation that does not reflect clinically actionable biological information. Particularly in neurological applications, only a limited number of studies have examined relationships between EV Raman signatures and longitudinal clinical outcomes. For example, carotenoid-associated Raman features have been linked to rehabilitation recovery in Parkinson's disease \cite{gualerzi2025}, suggesting that Raman-derived features may provide information beyond simple case-control discrimination.
+
+In the present study, we investigate the Raman spectra of SEC-isolated, circulating EV-enriched fractions obtained from participants with ischemic stroke and controls. To avoid measurement-level pseudoreplication, we aggregated all spectra acquired from each participant before statistical analysis\textcolor{red}{, so inference operated} at the participant rather than the measurement level. We aimed to (i) characterize the dominant participant-level Raman variation in circulating EV-enriched fractions, (ii) assess exploratory case-control separation between ischemic stroke participants and controls under participant-level validation, and (iii) determine whether Raman profiles are associated with or predictive of cognitive and clinical outcomes within the stroke cohort. We paid particular attention to the distinction between group-level spectral differences and clinically meaningful prediction. \textcolor{red}{Our contribution is an exploratory characterization of participant-level spectra in stroke-associated EV-enriched fractions using established analytical methods.}
+
+
+\section{Materials and Methods} 
+\label{sec:methods}
+
+\subsection{Study design, objectives, and inferential scope} \label{subsec:design}
+
+This study employed a single-cohort observational spectroscopy design, integrating a cross-sectional case-control analysis with within-stroke clinical analyses. In all analyses, each participant was treated as a single independent observation. Multiple spectra acquired from the same participant were aggregated before statistical analysis. The classification and outcome-prediction analyses are guided by relevant TRIPOD+AI reporting principles \cite{collins2024} and remain exploratory rather than intended for clinical use.
+
+\subsection{Study cohort, outcomes, and ethics} 
+\label{subsec:cohort}
+
+The spectral cohort comprised 147 participants: 97 with acute ischemic stroke (45 female, 52 male \textcolor{red}{by spectral record [48/97 female in clinical records]}; median age 67.0 years, IQR 59.0--74.0\textcolor{red}{, range 24 to over 89}) and 50 \textcolor{red}{non-stroke }controls (40 female, 10 male\textcolor{red}{; 47/50 with recorded clinical age: median 58.0 years, IQR 55.0--65.0, range 42--76; \cref{tab:cohortA}}).
+
+Stroke participants were drawn from the IBioStroke study (Identification and Clinical Validation of Biomarkers for Long-Term Outcome After Cerebral Ischemia). The parent cohort prospectively enrolled patients with acute ischemic stroke admitted to the Comprehensive Stroke Center at the University Hospital in Krakow, Poland, between July 18, 2020, and December 14, 2022. Demographic, clinical, and laboratory data were collected prospectively \cite{deccwiek2025}.
+
+Eligibility for the parent stroke cohort required age $\geq 18$ years, ischemic stroke meeting the World Health Organization definition, and signed consent to participate. Exclusion criteria were a pre-stroke modified Rankin Scale score $>2$; a pre-stroke diagnosis of dementia or depression, \textcolor{red}{determined} from patient or caregiver reports and/or available clinical documentation; and a concomitant chronic neurodegenerative disorder, chronic autoimmune disorder, or cancer. \textcolor{red}{The 50 non-stroke controls were enrolled under the IBioStroke study (blood-collection dates January 2022 to January 2023 across 48 dated clinical records; complete demographic, comorbidity, and medication profiles for 47 participants; \cref{tab:cohortA}).} \textcolor{blue}{Controls were adult non-stroke participants without a history of acute ischemic stroke.} \textcolor{red}{Among the 47 controls with complete clinical profiles, 37 (78.7\%) had at least one cardiometabolic risk factor (\cref{tab:cohortA}): 53.2\% had hypertension, 51.1\% had hyperlipidemia or lipid-lowering medication, 17.0\% had diabetes mellitus, 4.3\% had atrial fibrillation, and 2.1\% had coronary artery disease, while 25.5\% used statins and 10.6\% used antiplatelet medication. This group therefore represents non-stroke controls with prevalent cardiometabolic comorbidity rather than disease-free healthy controls.}
+
+The distribution of males and females differed significantly between the stroke and control cohorts (45/97 \textit{vs}. 40/50 females, \textcolor{red}{two-sided Fisher exact $p=9.4\times10^{-5}$}), indicating that sex may act as a confounding factor in subsequent spectroscopic analyses. \textcolor{red}{Control ages were absent from the primary analysis dataset, so primary models were not age-adjusted. Linking the full clinical records recovered age, vascular comorbidity, and medication data for 47 of 50 controls, who were younger than stroke participants (median 58.0 \textit{vs}.\ 67.0 years, Mann--Whitney $p=2.9\times 10^{-4}$; \cref{tab:cohortA}). These linked records enabled post hoc age-, sex-, and comorbidity-adjusted sensitivity checks (see Section~S13 of the SI). Clinical and spectral sex labels matched for all 48 recorded controls, whereas five stroke participants had discordant labels. Primary analyses kept the spectral sex label for reproducibility, and sensitivity checks evaluated results with and without those five participants. In \cref{tab:cohortA}, two-sided cohort comparisons used Mann--Whitney $U$ (age), Fisher exact (binary variables), and Pearson $\chi^2$ (three-level smoking) tests. Control smoking uses provisional coding because six controls had positive entries for both current and former smoking.} Montreal Cognitive Assessment (MoCA) scores were recorded at admission and three months after stroke; change was defined as $\Delta\mathrm{MoCA}=\mathrm{MoCA}_{3\mathrm{m}}- \mathrm{MoCA}_{\mathrm{baseline}}$.
+
+In addition to MoCA scores, cognitive performance at three months was assessed using the Repeatable Battery for the Assessment of Neuropsychological Status (RBANS), and \textcolor{red}{we assessed the extent of early ischemic changes on CT using} the Alberta Stroke Program Early Computed Tomography Score (ASPECTS). Clinical analyses were restricted to complete cases for each endpoint (\cref{tab:cohortA} and Table~S1), without imputation of missing clinical measurements.
+
+To assess potential selection bias from incomplete clinical follow-up, we compared stroke participants with and without observed outcome data using two-sided Mann--Whitney $U$ tests for age and Fisher exact tests for sex and lesion side (\cref{tab:cohortA} and Table~S1); these comparisons evaluated outcome availability rather than spectral differences.
+
+\begin{table}[htbp]
+\centering
+{\color{red}
+\caption{Cohort characteristics for the 147 spectral participants (97 acute ischemic stroke, 50 non-stroke controls). Continuous variables are median (IQR) [range]; categorical variables are $n/N_{\mathrm{obs}}$ (\%); dashes mark single-cohort fields. Cohort comparison tests and clinical-record notes are detailed in \cref{subsec:cohort}, Table~S1, and Section~S13 of the SI.}
+\label{tab:cohortA}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{0.26\textwidth} >{\centering\arraybackslash}p{0.25\textwidth} c@{}}
+\toprule
+Characteristic & Stroke ($n=97$) & Controls ($n=50$) & $p$-value \\
+\midrule
+Age, years ($n=97$ / $47$) & 67.0 (59.0--74.0) \mbox{[24 to over 89]} & 58.0 (55.0--65.0) \mbox{[42--76]} & $2.9\times 10^{-4}$ \\
+Female sex, spectral record & 45/97 (46.4\%) & 40/50 (80.0\%) & $9.4\times 10^{-5}$ \\
+Female sex, clinical record & 48/97 (49.5\%) & 38/48 (79.2\%) & $6.3\times 10^{-4}$ \\
+\addlinespace
+Hypertension & 73/97 (75.3\%) & 25/47 (53.2\%) & 0.013 \\
+Diabetes mellitus & 18/97 (18.6\%) & 8/47 (17.0\%) & 1.00 \\
+Atrial fibrillation & 24/97 (24.7\%) & 2/47 (4.3\%) & 0.0023 \\
+Coronary artery disease & 27/97 (27.8\%) & 1/47 (2.1\%) & $9.0\times 10^{-5}$ \\
+Smoking (never / former / current) & 68 / 5 / 24 \mbox{(70.1 / 5.2 / 24.7\%)} & 33 / 7 / 7 \mbox{(70.2 / 14.9 / 14.9\%)} & 0.081 \\
+Statin use & 32/97 (33.0\%) & 12/47 (25.5\%) & 0.44 \\
+Antiplatelet use & 31/97 (32.0\%) & 5/47 (10.6\%) & 0.0070 \\
+Anticoagulant use & 13/97 (13.4\%) & 0/47 (0.0\%) & 0.0052 \\
+\addlinespace
+Hyperlipidemia / lipid-lowering drug & --- & 24/47 (51.1\%) & --- \\
+Other medication (unspecified) & --- & 33/47 (70.2\%) & --- \\
+$\ge 1$ cardiometabolic risk factor & --- & 37/47 (78.7\%) & --- \\
+\addlinespace
+MoCA, baseline ($n=72$) & 20.0 (16.8--24.0) & --- & --- \\
+MoCA, 3 months ($n=92$) & 22.0 (16.0--24.0) & --- & --- \\
+$\Delta$MoCA ($n=71$) & 1.0 ($-2.0$ to $4.0$) & --- & --- \\
+RBANS total ($n=62$) & 81.0 (75.0--86.0) & --- & --- \\
+ASPECTS ($n=87$) & 10.0 (9.0--10.0) & --- & --- \\
+Lesion side (left / right / post.\ / other) & 41 / 43 / 11 / 2 & --- & --- \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+The IBioStroke protocol was approved by the Jagiellonian University Ethical Committee (approval no.\ 1072.6120.118.2020)\textcolor{red}{, which covered both stroke and control participants}. All \textcolor{red}{stroke and control }participants provided written informed consent \textcolor{red}{in accordance with the Declaration of Helsinki}.
+
+\subsection{EV-enriched fraction preparation} 
+\label{subsec:ev_isolation}
+
+\textcolor{red}{Blood was collected once per participant from 97 stroke participants and 50 controls. These collections provided 242 prepared EV-enriched samples in total: 192 stroke samples (95 participants with two paired technical replicate samples and 2 with one sample) and 50 single-sample controls.} Circulating extracellular vesicle (EV)-enriched fractions were isolated from human plasma specimens that were snap-frozen and stored at $-80\,^\circ\text{C}$. Plasma samples were thawed and centrifuged at $3{,}000 \times g$ for 10~min at $4\,^\circ\text{C}$ to remove residual cells and cellular debris.
+
+Clarified supernatant (0.5~mL) was applied onto a qEVoriginal/35~nm column (cat.\ no.\ ICO-35-100; Izon Science) previously equilibrated with $0.2\,\mu\text{m}$-filtered Dulbecco's Phosphate-Buffered Saline (DPBS; cat.\ no.\ D8537; Sigma-Aldrich). Following passage of the 2.0~mL void volume with DPBS, sequential 0.4~mL fractions were collected. Fractions 2--4 were pooled, transferred to an Amicon Ultra-4 centrifugal filter unit (10~kDa molecular weight cut-off; cat.\ no.\ UFC8010; MilliporeSigma), and concentrated at $4{,}000 \times g$ for 40~min at room temperature. The concentrated EV fraction was adjusted to a final volume of $100\,\mu\text{L}$ with DPBS and stored at $-80\,^\circ\text{C}$.
+
+Particle size distribution and concentration were monitored during fraction preparation using nanoparticle tracking analysis (NTA) on a NanoSight NS300 instrument (Malvern Panalytical) operating NTA software v3.2; NTA measurements \textcolor{red}{were} routine preparation checks and were not analyzed as cohort-level endpoints. Samples were diluted in $0.2\,\mu\text{m}$-filtered DPBS to achieve an optimal target concentration of 20--60 particles/frame. Three 30-s videos were recorded per sample at $25\,^\circ\text{C}$ under constant syringe-pump flow, with a fixed camera level of 14 and a detection threshold of 4. Available blood collection, processing, storage, and isolation parameters are reported to the extent available under the MIBlood-EV \textcolor{red}{reporting checklist} \cite{lucien2023}.
+Because SEC isolation and particle counting do not exclude lipoproteins or other co-isolates, the samples are referred to as EV-enriched fractions, following MISEV2023 guidance on nomenclature for incompletely characterized preparations \cite{welsh2024}. Spectral features cannot be attributed exclusively to EVs or to brain-derived EV populations.
+
+\subsection{Raman acquisition} 
+\label{subsec:acquisition}
+
+Immediately before measurement, each concentrated EV-enriched fraction was thawed at room temperature, vortexed, and briefly centrifuged (at most 10~s each). For \textcolor{red}{about} 10 samples, adjustments to measurement settings at the beginning of the study required two to three thawing cycles at room temperature. A 1.5~\si{\micro\litre} droplet was deposited onto a CaF$_2$ substrate (LaserOptex Inc., China) that had been rinsed sequentially with deionized water and 70\% ethanol. The droplet was dried for 10--20~s with a hot-air dryer held \textcolor{red}{about} 20--30~cm from the substrate, keeping the sample-surface temperature at or below 30~\si{\degreeCelsius}; the laboratory was maintained at \textcolor{red}{about} 21.5~\si{\degreeCelsius} and 45\% relative humidity.
+
+Spectra were collected with an inVia Qontor Raman microscope (Renishaw plc, Wotton-under-Edge, UK) equipped with a CCD detector, using 785~nm excitation, a 1200~lines/mm grating, and a 50$\times$ objective (NA~0.75). The laser was operated at 100\% of its nominal output (\textcolor{red}{about} 50~mW total power; incident power at the sample position was not independently measured). Spectral dispersion was governed by the 1200~lines/mm grating under 785~nm excitation, with an estimated lateral spatial resolution of \textcolor{red}{about} 1~\si{\micro\metre}. Each sample was measured in two static acquisition blocks, with the grating centered at 1300~\si{\per\centi\metre} (fingerprint region; 3~s exposure, 2 accumulations) and at 2850~\si{\per\centi\metre} (C--H stretching region; 4~s exposure, 2 accumulations). The wavenumber axis was calibrated against the 520.5~\si{\per\centi\metre} band of the instrument's internal silicon reference. \textcolor{violet}{The acquisition records divide the spectra into two groups, which we pooled (28 controls and 41 stroke participants in one group; 22 and 56 in the other). Because the fitted glycerol scale differed between these groups, we adjusted the glycerol analyses for acquisition group to reduce the influence of acquisition-related variability (Section~S14 of the SI).}
+
+In each acquisition block, three physical areas within the coffee-ring region of the same dried droplet were mapped per sample, each as a 5$\times$5 grid of 25 positions \textcolor{red}{(individual spectral pixels)} \textcolor{red}{at 1~\si{\micro\metre} intervals}, giving 75 spectra per sample and block \textcolor{red}{(726 acquired mapped areas and 18,150 acquired spectra per block across all 242 samples)}. Samples were received anonymized. Each measurement session included \textcolor{red}{paired stroke replicate samples}, from male or female participants, with a control sample included whenever possible. Limited availability of controls prevented consistent cohort and sex balance within sessions, and the number of samples measured per session varied with instrument availability.
+After edge trimming, the \textcolor{red}{fixed} analytical grids comprised 734--1788~\si{\per\centi\metre} (\textcolor{red}{1,055} fingerprint channels) and 2451--3197~\si{\per\centi\metre} (747 C--H-stretch channels). \textcolor{violet}{Buffer and ultrafiltration backgrounds were not subtracted from the spectra used in the primary analyses.} \textcolor{red}{The first-order CaF$_2$ substrate phonon at 321--322~\si{\per\centi\metre} \cite{kerr2015} lies well below the 734~\si{\per\centi\metre} analytical cutoff.}
+
+\textcolor{violet}{Regenerated-cellulose ultrafiltration membranes carry glycerol as a humectant \cite{bonnier2014}. Glycerol is non-volatile and can remain on the substrate after drying at or below 30~\si{\degreeCelsius}, together with hydrophosphate and dihydrophosphate ions from DPBS (about 9.57~mM total phosphate). To estimate the glycerol contribution, we modeled the baseline-corrected, unnormalized fingerprint spectrum of participant $i$ as}
+\begin{equation}
+\color{violet}
+S_i(\tilde{\nu})=\alpha_i\,G(\tilde{\nu})+R_i(\tilde{\nu}),
+\label{eq:glycerol}
+\end{equation}
+\textcolor{violet}{where $\tilde{\nu}$ is the Raman shift, $G$ is a glycerol template derived from the 15 participants with the weakest biological signal, $\alpha_i$ is a fitted scale, and $R_i$ is the residual. We fitted $\alpha_i$ before normalization because normalization makes the fitted scale depend on the biological signal. A laboratory glycerol spectrum, corrected for axis offset and detector response, served as a second template, and a scan of the dry salts used to prepare PBS served as a buffer reference (Section~S14 of the SI).}
+
+\subsection{Preprocessing and participant-level representation} \label{subsec:preprocessing}
+
+Spectra were subjected to artifact removal, interpolation onto fixed spectral grids, baseline correction, smoothing, and block-specific normalization (\cref{tab:preprocessing_params}). Retained spectra were first aggregated by median within each mapped area, then within each participant, yielding one fingerprint and one C--H spectrum per participant. This approach prevented technical spectra from being treated as independent biological observations. \textcolor{red}{All 50 controls and 2 stroke participants contributed three acquired mapped areas per block (one sample), whereas 95 paired stroke participants contributed six mapped areas per block (two samples).} The potential impact of this acquisition imbalance is discussed in \cref{subsec:interpretation,subsec:limitations} and Section~S8 \textcolor{red}{and Section~S12} of the Supporting Information (SI). \textcolor{red}{To separate spatial, technical, and inter-participant variation, we fitted an unbalanced nested ANOVA variance decomposition by method of moments and cross-checked it with restricted maximum likelihood (REML). This model used four levels across the 95 paired stroke participants and three levels across the 50 single-sample controls. We also computed within-sample area reliability ($\mathrm{ICC}(1,1)$, $\mathrm{ICC}(1,k)$), paired-sample absolute agreement ($\mathrm{ICC}(A,1)$, $\mathrm{ICC}(A,2)$), pair-order offset, and matched single-sample case-control sensitivity checks (Section~S12 of the SI).}
+
+
+\begin{table}[ht]
+\centering
+\caption{\textcolor{red}{Fixed} preprocessing parameters, listed in execution order. Wavenumbers are in \si{\per\centi\metre}. arPLS: asymmetrically reweighted penalized least squares \cite{baek2015}; SD: standard deviation; SNR: signal-to-noise ratio; SNV: standard normal variate.}
+\label{tab:preprocessing_params}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Step & Parameters \\
+\midrule
+Dead/saturated pixel screen      & Minimum spectral SD 1.0; saturation threshold \textcolor{red}{65,000} \\
+Cosmic-ray correction (positive) & Spatial-neighbor $z$ threshold 8; 8 neighbors; half-window 10; maximum event width 3 channels; maximum corrected fraction 0.02 \\
+Edge trimming                    & ${\approx}15$ at each boundary \\
+\textcolor{red}{Fixed}-grid interpolation        & Linear, no extrapolation; spacing 1; ranges 734--1788 and 2451--3197 \\
+arPLS baseline correction        & $\lambda = 10^{6}$; maximum 100 iterations; convergence ratio 0.001 \\
+SNR \textcolor{red}{filter}      & Minimum SNR 5 (peak $\pm 5$ channels within anchor windows vs.\ SD of 20 trailing channels); fingerprint anchors 995--1015, 1435--1470 and 1630--1680; C--H anchor 2840--2975 \\
+Savitzky--Golay smoothing        & Order 2; window 7 channels (fingerprint), 9 channels (C--H) \\
+Block normalization              & SNV (fingerprint); trapezoidal area normalization (C--H) \\
+Minimum retention                & ${\geq}4$ positions per area; ${\geq}10$ positions per participant \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Participant-level PCA and block fusion} 
+\label{subsec:biopca}
+
+Principal component analysis (PCA) was applied separately to the participant-level fingerprint and C--H spectral matrices. A combined analysis incorporating both spectral regions was performed using multiple-factor analysis (MFA) block weighting, dividing each block by the square root of its leading eigenvalue to balance block contributions. The first three principal components were examined, and high-loading spectral intervals were used to identify the regions contributing most strongly to between-participant variation; the interval definition is given in Section~S2 of the SI. A measurement-count-matched downsampling analysis was performed as a sensitivity check for PC1 stability and is described in Section~S8.
+
+
+\subsection{Raman band comparison between cohorts} 
+\label{subsec:band_analysis}
+
+To compare stroke and control samples at the level of individual spectral features, 21 Raman windows were curated \textcolor{red}{by visual inspection of the group-mean and participant-level spectra, anchored where possible to published EV and biological Raman assignments (\cref{tab:raman_bands}), rather than by an automated peak-detection cutoff. To quantitatively assess feature prevalence post hoc across all 147 participant medians, we evaluated two criteria per window. First, positive local height above each window's linear baseline chord occurred in 87.8--100.0\% of participants across all 21 windows ($\ge 97.3\%$ in 19 of 21). Second, a local maximum or negative second-derivative shoulder exceeding twice the trailing-channel noise standard deviation on the normalized spectra occurred in 70.1--100.0\% of participants ($\ge 92.5\%$ in 16 of 21). Prevalence was lowest at 70.1\% for the weak, subset-driven 1721~\si{\per\centi\metre}}\textcolor{violet}{ window}\textcolor{red}{ (per-window values in Section~S9 and Table~S4 of the SI).} \textcolor{violet}{Table~S4 also lists the window limits and marks the windows that contain glycerol bands. The windows describe the spectra before glycerol subtraction, so we identify them by position only. Biochemical assignments follow \cref{tab:raman_bands}, which reports whether each range retained a band after glycerol subtraction.} Window boundaries were selected to cover each spectral feature while minimizing overlap with neighboring bands. Each window was subsequently represented by its mean normalized intensity (standard normal variate [SNV] values for fingerprint bands and \textcolor{red}{$L_1$-trapezoidal} area-normalized values for C--H bands). Because analyses were performed on normalized spectra, the resulting values reflect relative spectral intensities subject to block-level normalization constraints rather than absolute molecular concentrations.
+
+Differences between the stroke and control groups were assessed using two-sided Mann--Whitney $U$ tests. Effect sizes were expressed as rank-biserial correlations ($r$), where positive values indicate higher relative intensities in the stroke group, with 95\% confidence intervals obtained from 2,000 participant-level bootstrap resamples. $P$-values were adjusted for multiple comparisons using the Benjamini--Hochberg procedure.
+
+Because neighboring Raman bands overlap, many spectral regions are chemically related, and SNV and area normalization couple relative intensities across channels, the 21 windows are not independent measurements. Instead, they \textcolor{red}{form} a descriptive panel without covariate adjustment of spectral domains associated with group differences. \textcolor{red}{To quantify how block closure affects shift directionality, we compared canonical spectra against pre-normalization (baseline-corrected, smoothed) window intensities and swapped block normalizations (fingerprint $L_1$-area; C--H SNV). We also tested scale-invariant pre-normalization band ratios (Section~S10 and Table~S5 of the SI). All assignments in \cref{tab:raman_bands} are tentative.} \textcolor{violet}{Windows across 821--1112, 1258, 1465, 2890, and 2937~\si{\per\centi\metre} contain glycerol bands \cite{bonnier2014,mendelovici2000}. Glycerol has no peak at 1156, 1525, 1657, or 1744~\si{\per\centi\metre} (Section~S14 of the SI).} \textcolor{red}{Windows at 980, 1060, and 1089~\si{\per\centi\metre} may also overlap DPBS HPO$_4^{2-}$/H$_2$PO$_4^-$ stretching \cite{preston1979,rudolph2007}, while 851 and 925~\si{\per\centi\metre} may overlap P--OH stretching \cite{rudolph2010}, crystalline phosphate hydrates \cite{frost2011}, and dried PBS backgrounds on CaF$_2$ \cite{buccini2024}.}
+
+\textcolor{violet}{We tested for biological signal without subtracting glycerol. For each of the four bands without a glycerol peak, we measured the height above a local linear baseline in the unnormalized participant spectrum. A band counted as detected when this height exceeded three standard deviations of the last 20 channels. Eight peak-free windows received the same test. We summarized biological signal relative to glycerol as $(I_{1657}+I_{1301})/(I_{851}+I_{1060})$, using the window means of Table~S4. Cohort contrasts were adjusted for partial Spearman correlations for age and sex, then for acquisition group, then for hypertension, diabetes mellitus, and statin use, and finally for all shared comorbidities, medications, and smoking ($n=144$ with recorded age). We also adjusted the 21 normalized windows for the biological-to-glycerol ratio. These analyses are post hoc.}
+
+\textcolor{violet}{We then checked which assigned ranges of \cref{tab:raman_bands} retained a band after glycerol subtraction, using the empirical template (\cref{eq:glycerol}) and the laboratory glycerol spectrum. ``Yes'' means that the strongest band stayed within 5~\si{\per\centi\metre} of the same position in both spectra and exceeded three noise standard deviations in at least half of the controls in both. ``Partly'' means that the position was agreed, but fewer than half of the controls showed the band in at least one spectrum. ``No'' means that the position changed with the glycerol spectrum. We set this rule after inspecting the residual spectra, so the result is descriptive (Section~S14 of the SI). The empirical template is zero over 1142--1175 and 1515--1788~\si{\per\centi\metre}, leaving the spectra unchanged there. In those ranges, only the laboratory spectrum tests the effect of subtraction.}
+
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Raman band assignments for EV-enriched fraction spectra. \textcolor{red}{Assignments are tentative; potential DPBS phosphate overlaps are detailed in \cref{subsec:band_analysis} and Section~S11 of the SI.} \textcolor{violet}{Glycerol also contributes to the ranges 810--900, 1058--1100, 1120--1137, 1230--1285, and 1415--1488~\si{\per\centi\metre}. The last column reports whether a band remained after glycerol subtraction, with its position in \si{\per\centi\metre} (criteria in \cref{subsec:band_analysis}; values in Table~S13 of the SI).}}
+\label{tab:raman_bands}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\textwidth}{@{}
+>{\raggedright\arraybackslash}p{0.25\textwidth}
+>{\raggedright\arraybackslash}p{0.17\textwidth}
+>{\centering\arraybackslash}X
+>{\raggedright\arraybackslash}p{0.13\textwidth}
+>{\raggedright\arraybackslash}p{0.19\textwidth}
+@{}}
+\toprule
+Vibration & Biochemical assignment & Range / \si{\per\centi\metre} & Reference & \textcolor{violet}{Resolved after glycerol subtraction} \\
+\midrule
+\textcolor{violet}{O--P--O stretch/tyrosine doublet/glycan signature} & \textcolor{violet}{nucleic acids/ proteins/glycans} & \textcolor{violet}{810--900} & \textcolor{violet}{\citenum{buchan2025, ferrara2015, gualerzi2017, grenier2025}} & \textcolor{violet}{No} \\
+\textcolor{violet}{Phenylalanine signature} & \textcolor{violet}{proteins} & \textcolor{violet}{1000--1010} & \textcolor{violet}{\citenum{gualerzi2017}} & \textcolor{violet}{Partly (1002)} \\
+\textcolor{violet}{PO$_2^-$ stretch} & \textcolor{violet}{nucleic acids} & \textcolor{violet}{1058--1100} & \textcolor{violet}{\citenum{gualerzi2017, ferrara2015}} & \textcolor{violet}{No} \\
+\textcolor{violet}{C--C stretch} & \textcolor{violet}{lipids} & \textcolor{violet}{1120--1137} & \textcolor{violet}{\citenum{potcoava2021}} & \textcolor{violet}{Partly (1126)} \\
+\textcolor{violet}{C--C stretch carotene} & \textcolor{violet}{carotenoids} & \textcolor{violet}{1145--1165} & \textcolor{violet}{\citenum{grenier2025}} & \textcolor{violet}{Yes (1157)} \\
+\textcolor{violet}{Amide III} & \textcolor{violet}{proteins} & \textcolor{violet}{1230--1285} & \textcolor{violet}{\citenum{grenier2025}} & \textcolor{violet}{Partly (1258)} \\
+\textcolor{violet}{CH$_2$ twist} & \textcolor{violet}{lipids} & \textcolor{violet}{1290--1325} & \textcolor{violet}{\citenum{grenier2025}} & \textcolor{violet}{Yes (1299--1304)} \\
+\textcolor{violet}{CH$_2$ bend} & \textcolor{violet}{lipids} & \textcolor{violet}{1415--1488} & \textcolor{violet}{\citenum{grenier2025}} & \textcolor{violet}{Yes (1438)} \\
+\textcolor{violet}{$-$C=C$-$ stretch carotene} & \textcolor{violet}{carotenoids} & \textcolor{violet}{1508--1540} & \textcolor{violet}{\citenum{gualerzi2017, grenier2025}} & \textcolor{violet}{Yes (1526)} \\
+\textcolor{violet}{Tryptophan signature} & \textcolor{violet}{proteins} & \textcolor{violet}{1550--1560} & \textcolor{violet}{\citenum{gualerzi2017}} & \textcolor{violet}{Partly (1555)} \\
+\textcolor{violet}{C=C stretch/amide I} & \textcolor{violet}{lipids/proteins} & \textcolor{violet}{1620--1690} & \textcolor{violet}{\citenum{gualerzi2019, potcoava2021}} & \textcolor{violet}{Yes (1658)} \\
+\textcolor{violet}{C=O stretch (ester carbonyl)} & \textcolor{violet}{lipids} & \textcolor{violet}{1725--1765} & \textcolor{violet}{\citenum{grenier2025, potcoava2021}} & \textcolor{violet}{Yes (1742)} \\
+
+%CH$_2$ symmetric stretch & lipids & 2853 & 2845--2860 & \citenum{czamara2015, gualerzi2017} \\
+%CH$_2$ asymmetric stretch & lipids/proteins & 2890 & 2870--2910 & \citenum{czamara2015, gualerzi2017} \\
+%CH$_3$ asymmetric stretch (overlapping with CH$_2$ modes) & lipids/proteins & 2937 & 2925--2945 & \citenum{czamara2015, gualerzi2017} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Case-control classification and confound checks} \label{subsec:cvd_ml_methods}
+
+Whole-spectrum and 21-window classification models were developed using PLS-DA as the pre-specified primary approach, with random forest and $L_1$-penalized logistic regression as secondary comparators. Scaling, hyperparameter tuning, and threshold selection were confined to training folds within a nested cross-validation \textcolor{red}{procedure} (five outer folds repeated ten times; four inner folds) to separate model tuning from performance estimation \cite{kapoor2023}. Performance was assessed using balanced accuracy, ROC--AUC, sensitivity, specificity, and Matthews correlation coefficient. \textcolor{red}{Separately, we report the 2.5th and 97.5th percentiles of performance across 1,000 participant-level bootstrap fits, each evaluated on its out-of-bag participants. These ranges describe variation across bootstrap fits and evaluation sets. They do not estimate the precision of the repeated cross-validation mean.} Statistical significance was evaluated on a single locked five-fold partition via sequential Monte Carlo permutation testing \cite{besag1991} (200--1,000 draws; 99\% Clopper--Pearson stopping interval), using sex-stratified label permutations as the primary test, unrestricted permutations as a secondary check, and Benjamini--Hochberg adjustment across the six model--representation pairs.
+
+To evaluate sex confounding, we fitted a female-only PLS-DA model (\textcolor{red}{spectral sex labels, 45 stroke, 40 control}), benchmarked against a sex-only logistic regression baseline on the full cohort, and performed a descriptive full-cohort geometric comparison of disease- and sex-discriminant PLS directions (cosine similarity and in-sample residualization). Further details are provided in Section~S3 of the SI. \textcolor{red}{Using clinical sex labels from the linked records ($n=144$ with recorded age; $n=139$ excluding five stroke sex-record discrepancies), we ran post hoc covariate-adjustment and matching sensitivity analyses (Section~S13 of the SI). We compared sex-only, age-only, and age-plus-sex logistic baselines against whole-spectrum, high-fingerprint plus C--H, and six-band PLS-DA across four subsets: the full age-recorded cohort, the shared 42--76~year age overlap, female-only subsets (48 stroke and 37 controls before age restriction), and a 1:1 age-and-sex-matched subset (caliper $\le 5$~years). We also fitted covariate-adjusted regression models and ran age- and sex-stratified permutation tests.}
+
+
+\subsection{Within-stroke associations and prediction} \label{subsec:clinical_methods}
+
+Associations between participant-level Raman spectra (1,802 normalized channels) and clinical variables (baseline MoCA, 3-month MoCA, $\Delta$MoCA, 3-month RBANS, ASPECTS, and age) were evaluated using channel-wise Spearman correlation. Multiplicity was controlled by combining Benjamini--Hochberg false-discovery-rate (FDR) correction within each endpoint--block family with a 1,000-permutation maximum cluster-mass test over contiguous channels ($p<0.05$); both channel-wise FDR and cluster-level support were required to declare a supported region.
+
+The predictive value of whole-spectrum Raman profiles for baseline MoCA, 3-month MoCA, and $\Delta$MoCA was assessed using partial least squares (PLS) regression (1--5 components) within five-fold nested cross-validation. Model performance was evaluated using cross-validated $R^2$, RMSE, and MAE, with endpoint-label sequential Monte Carlo permutation testing (200--1,000 draws) and Holm adjustment across the three MoCA endpoints.
+
+In addition, we performed post hoc exploratory checks using a 10-feature tentatively assigned spectral panel (including a designated age- and sex-adjusted partial Spearman test of the 1525/1721~\si{\per\centi\metre} \textcolor{violet}{intensity ratio} against $\Delta$MoCA) and unsupervised descriptors derived from three-component non-negative matrix factorization (NMF) and per-participant Shannon spectral entropy. Additional methodological details are provided in Section~S4 of the SI.
+
+
+\subsection{Software and reproducibility}
+\label{subsec:software}
+
+\textcolor{red}{We ran all data processing and statistical analyses in Python~3.12 using NumPy, SciPy, pandas, scikit-learn, statsmodels, and pybaselines. All preprocessing and statistical steps used fixed parameters for reproducibility, and randomized procedures (cross-validation, bootstrapping, and permutation testing) used fixed random-number states.} Additional implementation details are provided in Section~S5 of the SI.
+
+
+\section{Results and Discussion} 
+\label{sec:results}
+
+\subsection{Study cohort}
+
+\textcolor{red}{Across all 242 samples (192 stroke, 50 control), 726 mapped areas and 18,150 spectra were acquired per block. Following quality control, 17,725 fingerprint spectra (97.7\%) were retained across 721 mapped areas (572/576 stroke, 149/150 control) and 17,201 C--H spectra (94.8\%) across 717 mapped areas (567/576 stroke, 150/150 control). All 147 participants (97 stroke and 50 control; \cref{tab:cohortA}) retained participant-level Raman profiles, and all 95 paired stroke participants retained two valid samples in both blocks (Table~S7 of the SI).} Within the stroke cohort, complete-case sample sizes varied by clinical endpoint ($n=72$ for baseline MoCA, $n=92$ for 3-month MoCA, $n=71$ for $\Delta$MoCA, $n=62$ for 3-month RBANS, and $n=87$ for ASPECTS; \cref{tab:cohortA} and Table~S1). Missing baseline MoCA and $\Delta$MoCA scores were disproportionately associated with left-sided lesions (76\% and 73\% left-sided among missing \textit{vs}.\ 31\% among observed; both $p<0.001$), whereas missingness in 3-month MoCA ($p=0.159$), RBANS ($p=0.671$), and ASPECTS ($p=0.183$) did not differ significantly by lesion side (Table~S1).
+
+
+\subsection{Raman spectral characteristics of EV-enriched fractions}
+
+Group-mean participant-level spectra exhibited the vibrational profile of a complex, lipid- and protein-rich biological matrix containing bands \textcolor{violet}{tentatively assigned} to nucleic acids, proteins, carbohydrates, lipids, and carotenoids (\cref{fig:subject_spectra})\textcolor{violet}{, superimposed on a dominant glycerol background quantified below}. Both cohorts shared similar broad spectral features, with relative intensity differences distributed across multiple regions. \textcolor{red}{Each group curve averages one two-stage participant median spectrum (\cref{subsec:preprocessing}) rather than all acquired spectra. Because the two blocks use distinct normalizations, \cref{fig:subject_spectra} scales each block separately for display and omits numerical intensity ticks. Annotated maxima denote peak-detection labels rather than fitted band positions.}
+
+
+\begin{figure}[htbp] 
+\centering 
+\begin{subfigure}{0.72\textwidth}
+\centering
+\includegraphics[width=\linewidth,trim={0cm 0.5cm 0cm 0.1cm}, clip]{figures/global_fingerprint.pdf}
+\subcaption{Fingerprint block}
+\label{fig:spectra_fingerprint}
+\end{subfigure}
+
+\begin{subfigure}{0.72\textwidth}
+\centering
+\includegraphics[width=\linewidth,trim={0cm 0.1cm 0cm 0cm}, clip]{figures/global_ch_stretch.pdf}
+\subcaption{C--H stretching block}
+\label{fig:spectra_ch}
+\end{subfigure}
+\caption{Participant-level mean Raman profiles of circulating EV-enriched fractions (control, $n=50$; ischemic stroke, $n=97$)\textcolor{red}{. Curves average one median spectrum per participant (\cref{subsec:preprocessing}); shaded bands mark the 21 windows of} \textcolor{violet}{Table~S4, colored by glycerol overlap (gray: glycerol peak; pink: glycerol flank, wing, or weak band; green: no glycerol band). The spectra include glycerol, so peaks are labeled by position only.} \textcolor{red}{Intensities are scaled separately per block and cannot be compared across blocks.}}
+\label{fig:subject_spectra} 
+\end{figure}
+
+
+Relative band intensities differed from those commonly reported for purer cellular \textcolor{red}{\cite{gualerzi2019, imanbekova2021}, and biofluid EV isolates \cite{kaminska2022, buchan2025}. Our spectra showed} prominent low-wavenumber features (851 and 1060~\si{\per\centi\metre}) and strong \textcolor{violet}{CH} deformation and stretching bands relative to typical aromatic protein peaks. \textcolor{violet}{Glycerol explains this low-wavenumber pattern. The fitted glycerol template (\cref{eq:glycerol}) accounted for a median 90.0\% of positive fingerprint area (interquartile range [IQR] 75.4--95.7\%) and matched laboratory glycerol ($r=0.978$; \cref{fig:glycerol_signal}A and Section~S14 of the SI).} \textcolor{red}{Diagnostic screening across participant medians detected no sharp crystalline HPO$_4^{2-}$ or H$_2$PO$_4^-$ salt spikes (Section~S11 of the SI).}
+
+\textcolor{violet}{Biological signal was nevertheless detectable without any subtraction (\cref{fig:glycerol_signal}B and C). At least one of the four bands without a glycerol peak was detected in 129 of 147 participants (47 of 50 controls and 82 of 97 stroke participants). The 1657~\si{\per\centi\metre} band alone was detected in 94\% of controls and 85\% of stroke participants. In contrast, only 5 of 147 participants passed the same test in at least one of eight peak-free windows. The 1156 and 1525~\si{\per\centi\metre} bands match the C--C and C=C stretching modes of carotenoids, and glycerol contains neither conjugated C=C nor carbonyl groups. Glycerol subtraction also left a band near 1438~\si{\per\centi\metre} with either the empirical or the laboratory template.}
+
+\textcolor{violet}{The spatial data support two separate contributions. Within mapped areas, the glycerol-dominated windows at 851 and 1060~\si{\per\centi\metre} varied together (median Spearman $\rho=0.956$), whereas 851 and 1657~\si{\per\centi\metre} were only weakly coupled ($\rho=0.290$). These bands show that biological material is present and measurable. They do not distinguish EVs from co-isolated lipoproteins or proteins.}
+
+Because plasma-derived EV-enriched fractions contain mixtures of vesicles and co-isolates, we curated 21 Raman windows covering \textcolor{red}{the recurrent bands and shoulders identified in the participant-level spectra (}\textcolor{violet}{Table~S4 of the SI}\textcolor{red}{; post hoc local baseline-chord height prevalence 87.8--100.0\%, \cref{subsec:band_analysis})} as a structured basis for subsequent analyses.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/glycerol_biological_signal.pdf}
+\caption{\textcolor{violet}{Biological signal above the glycerol background (control, $n=50$; stroke, $n=97$). (A) Median unnormalized spectra and the glycerol template. (B) Unsubtracted spectra where glycerol has no peak; shading shows the interquartile range. (C) Participants whose band height exceeds three noise standard deviations; the peak-free value averages eight windows. (D) Biological-to-glycerol intensity ratio for all participants, women, and 38 age- and sex-matched pairs; lines mark medians.}}
+\label{fig:glycerol_signal}
+\end{figure}
+
+
+The spectra contained \textcolor{red}{tentatively assigned }contributions from several major biomolecular classes. \textcolor{violet}{Because the spectra are mostly glycerol, we base biochemical assignments on the bands that remained after glycerol subtraction (\cref{tab:raman_bands}; Section~S14 of the SI). Six of the 12 assigned ranges retained a band at the same position with both glycerol spectra: the two carotenoid ranges, CH$_2$ twisting, CH$_2$ bending, C=C/amide~I, and the ester carbonyl. No stable band remained at 810--900 or 1058--1100~\si{\per\centi\metre}, so we cannot verify contributions from nucleic acid, tyrosine, or glycan there. Evidence was weaker near 1002, 1126, 1258, and 1555~\si{\per\centi\metre}, so the phenylalanine, C--C stretching, amide~III, and tryptophan assignments remain uncertain. Atmospheric O$_2$ may also contribute at 1555~\si{\per\centi\metre} (Section~S11 of the SI).} Many of these features partially overlapped with lipid-associated vibrations \textcolor{violet}{and with glycerol modes}, reflecting the compositional complexity of the measured fractions.
+
+\textcolor{violet}{Among the biological contributions, lipid-associated bands were} particularly prominent and included CH$_2$ twisting (1301~\si{\per\centi\metre}), \textcolor{violet}{CH$_2$ bending (1440~\si{\per\centi\metre}), ester carbonyl stretching (1744~\si{\per\centi\metre}),} and C--H stretching modes in the high-wavenumber region\textcolor{violet}{, where glycerol also contributes}. \textcolor{violet}{Glycerol CH$_2$ bending dominates the 1465~\si{\per\centi\metre} band. The 1440~\si{\per\centi\metre} feature, which lies on a glycerol wing, is consistent with a lipid contribution to the EV-enriched fractions. We leave the weak 1721~\si{\per\centi\metre} feature unassigned.} In addition, carotenoid-associated bands were observed at 1156 and 1525~\si{\per\centi\metre}, corresponding to C--C and conjugated C=C stretching vibrations, respectively.
+
+Peak positions were largely unchanged between cohorts, whereas relative band intensities differed across multiple spectral regions. These differences are examined quantitatively in the following sections.
+
+
+\subsection{Principal sources of spectral variation}
+\label{subsec:biopca_results}
+
+Participant-level PCA showed that a small number of components captured most inter-participant spectral variance. In the fingerprint region, PC1 and PC2 accounted for 75.8\% and 11.1\% of the variance, respectively, whereas in the C--H region, the corresponding values were 67.1\% and 29.6\%. Following MFA block weighting, the first three joint components accounted for 62.5\%, 25.4\%, and 4.1\% of the variance (92.0\% in total; \cref{fig:biopca}).
+
+PCA of the stroke cohort alone produced a similar loading structure, with PC1 accounting for 63.5\% of variance in the fingerprint region, 75.7\% in the C--H region, and 54.1\% after MFA fusion. This consistency indicates that the dominant spectral variance observed in the full cohort was largely preserved within the stroke subgroup. Downsampling every participant to two mapped areas per block across 500 \textcolor{red}{reproducible random} draws likewise preserved PC1 variance and loadings across all three models (PC1 loading cosine similarity 0.992--1.000; Section~S8).
+
+\textcolor{red}{Nested variance decomposition across the 95 paired stroke participants separated within-area pixel variation, between-area coffee-ring variation, between-sample variation, and between-participant variation (Section~S12 and Table~S8 of the SI). At the individual-pixel level, within-area pixel noise dominated multivariate total variance (52.3\% in the fingerprint block; 83.9\% in C--H stretching). For the leading principal components, however, participant-level variance accounted for the largest share: fingerprint PC1 explained 51.9\% of variance in participants, 30.0\% in paired samples, 8.5\% in mapped areas, and 9.6\% in pixels. C--H PC1 (41.0\%, 24.2\%, 14.5\%, and 20.3\%) and joint MFA PC1 (52.4\%, 32.8\%, 6.3\%, and 8.5\%) followed the same hierarchy. In the 50 single-sample controls, between-sample and between-participant variance cannot be separated. Their combined top-level share (86.9\% for fingerprint PC1, 61.4\% for C--H PC1, and 87.6\% for MFA PC1) closely matched the stroke participant-plus-sample sum (81.9\%, 65.1\%, and 85.2\%), and between-area shares were similar across groups (5.8--14.3\% in controls \textit{vs}.\ 6.3--14.5\% in stroke).}
+
+\textcolor{red}{We assessed how averaging across three acquired areas per sample reduced the influence of within-droplet coffee-ring heterogeneity \cite{filik2007,esmondewhite2014}. This diagnostic used averages, whereas the primary profiles used nested medians. Within-sample area reliability for PC1 was high ($\mathrm{ICC}(1,k)=0.916$--0.971), and unbiased cross-sample root-mean-square spectral distance fell by 48.2\% in the fingerprint block and 37.7\% in C--H stretching relative to a single pixel. Systematic order offset between paired stroke samples was negligible ($<1.3\%$ of multivariate pair mean squared difference; all PC Wilcoxon $p\ge 0.59$). Yet between-sample technical variance remained 1.7- to 5.1-fold larger than between-area variance on the first principal components (PC1s). Single-sample reliability was therefore moderate ($\mathrm{ICC}(A,1)=0.579$--0.649) and rose to $\mathrm{ICC}(A,2)=0.734$--0.787 across paired stroke samples.}
+
+The largest loadings fell on CH$_2$/CH$_3$ deformation and stretching bands and \textcolor{violet}{in the 1721~\si{\per\centi\metre} window} (\cref{fig:biopca}; peak labels indicate loading-extremum wavenumbers corresponding to the curated windows in \textcolor{violet}{Table~S4 of the SI}). \textcolor{red}{Component signs in MFA-weighted PCA are arbitrary, so only relative band signs within each component are interpretable.} PC1 loaded with the same sign on CH$_2$ twisting (1301~\si{\per\centi\metre}), \textcolor{violet}{CH$_2$ bending} (1439~\si{\per\centi\metre}), C=C/amide~I (1657~\si{\per\centi\metre}), and CH$_2$ symmetric stretching (2851~\si{\per\centi\metre}), contrasted against an opposite-sign loading \textcolor{violet}{near 1051~\si{\per\centi\metre}, where glycerol contributes}, mirroring the sign structure of the cohort comparison below. PC2 contrasted the broad C--H stretching region around 2946~\si{\per\centi\metre} with the 1305 and 1439~\si{\per\centi\metre} deformation bands, and the largest PC3 loading lay \textcolor{violet}{in the 1721~\si{\per\centi\metre} window}. \textcolor{violet}{Fingerprint PC1 scores closely followed the biological-to-glycerol ratio ($|\rho|=0.985$). The dominant axis of variation therefore describes how strongly biological, largely lipid-associated, bands rise above the glycerol background.} \textcolor{red}{Consistent with prior neurological EV Raman studies \cite{gualerzi2025}, high leading-component variance does not by itself indicate stroke specificity.}
+
+\textcolor{red}{Sensitivity PCA showed that canonical fingerprint PC1 tracked lipid-associated intensity relative to the glycerol-dominated 1465~\si{\per\centi\metre} band ($|\rho|=0.965$ against pre-normalization 1440/1465~\si{\per\centi\metre}).} \textcolor{violet}{Masking the three primary DPBS phosphate-stretching windows (965--995, 1044--1078, and 1082--1098~\si{\per\centi\metre}) changed leading variance and cohort separation little (fingerprint PC1 75.4\%, loading cosine 0.988; Section~S11 of the SI). This check addresses phosphate only, because other glycerol bands remain in the retained channels.} \textcolor{red}{Leading-component dominance remained across higher-wavenumber regions (72.0\% in re-normalized 1140--1788~\si{\per\centi\metre}; 63.0\% in high-fingerprint plus C--H MFA fusion) and in the 527-channel restricted fingerprint domain (59.8\%; Section~S11 of the SI).}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/biopca_loadings.pdf}
+\caption{\textcolor{red}{MFA-weighted joint PCA loading} spectra of the first three components \textcolor{red}{across the fingerprint and C--H stretching blocks ($n=147$; cumulative variance 92.0\%). Shaded spans mark high-loading intervals labeled by peak position in \si{\per\centi\metre} (Section~S2 of the SI).}}
+\label{fig:biopca}
+\end{figure}
+
+
+\subsection{Cohort-dependent differences in Raman bands}
+\label{subsec:band_results}
+
+\textcolor{violet}{The cohort difference was present without normalization (\cref{fig:glycerol_signal}D). The biological-to-glycerol ratio was lower in stroke (median 0.099 \textit{vs}.\ 0.265; $p=1.6\times10^{-5}$; ROC--AUC 0.718, 95\% CI 0.631--0.808). This single ratio requires no model fitting. Its ROC--AUC was similar to that of the 1,802-channel PLS-DA model in \cref{subsec:cvd_ml} (0.711). However, we defined the ratio after inspecting the spectra, its ROC--AUC is not cross-validated, and we did not test the two formally. The difference persisted after adjustment for age and sex (partial Spearman $r=-0.332$, $p=5.6\times10^{-5}$) and after further adjustment for acquisition group, hypertension, diabetes mellitus, and statin use ($r=-0.321$, $p=1.3\times10^{-4}$). It also persisted with all shared comorbidities, medications, and smoking ($r=-0.286$, $p=8.9\times10^{-4}$). It appeared in both acquisition groups (ROC--AUC 0.693 and 0.733), among women by spectral record (0.793, $n=85$), and in 38 age- and sex-matched pairs (0.738, $p=3.7\times10^{-4}$; separate matching, Section~S14 of the SI).}
+
+\textcolor{violet}{All four unsubtracted bands without a glycerol peak were weaker in stroke, including both carotenoid bands (1156~\si{\per\centi\metre}, $p=3.4\times10^{-4}$; 1525~\si{\per\centi\metre}, $p=5.9\times10^{-4}$), and each remained weaker after all four adjustments ($p\le0.0063$). These results show less detectable biological signal relative to glycerol in stroke fractions. They do not identify which vesicle or co-isolate population accounts for it.}
+
+\textcolor{violet}{After normalization, all 21 windows} differed significantly between stroke and control participants after Benjamini--Hochberg correction ($|r|=0.202$--0.465, all $q\le 0.045$; \cref{fig:band_effects}), with 11 windows higher in stroke (up to $r=+0.465$, $q=5.3\times 10^{-5}$ at 980~\si{\per\centi\metre}) and 10 lower (down to $r=-0.460$, $q=5.3\times 10^{-5}$ at 2853~\si{\per\centi\metre}).
+
+The largest \textcolor{red}{relative} increases in \textcolor{red}{normalized} stroke \textcolor{red}{spectra} were observed \textcolor{violet}{at 980, 1060, 1112, and 925~\si{\per\centi\metre}. All four windows contain glycerol bands (see Table~S4 in the SI), so we do not interpret these increases as biochemical changes. Only the 786 and 1555~\si{\per\centi\metre} windows were also higher in stroke before normalization ($q<0.05$; Table~S5 of the SI), and atmospheric O$_2$ may contribute to the latter.} Lower relative intensities were observed \textcolor{violet}{at 2853, 1440, 1657, 1301, 1156, and 1525~\si{\per\centi\metre}}.
+
+The observed pattern was not consistent with a uniform increase or decrease across \textcolor{violet}{the windows}. \textcolor{violet}{The 1721~\si{\per\centi\metre} window was higher in normalized stroke spectra, although not significantly before normalization ($r=+0.215$, $q=0.054$; Table~S5 of the SI). The 1301, 1440, 1744, and 2853~\si{\per\centi\metre} windows were lower. The 1089~\si{\per\centi\metre} window was also higher, but it lies on a glycerol flank, and its increase depends on SNV normalization ($r=-0.108$, $p=0.285$ before normalization), so it is not evidence of a biochemical change.}
+
+\textcolor{violet}{The 21 normalized windows shared this variation. After adjustment for the ratio, none remained associated with stroke (smallest $q=0.79$), whereas 20 remained associated after adjustment for acquisition group (Section~S14 of the SI). Because the ratio uses four of these windows, this check cannot confirm that the composition remains unchanged.}
+
+\textcolor{red}{Three} methodological constraints govern the interpretation of this 21-window profile. First, because SNV normalization (zero mean, unit variance) and \textcolor{red}{$L_1$-trapezoidal} area normalization (unit \textcolor{red}{absolute} integral) impose closure constraints across each block, a shift in one dominant spectral component (such as lower relative lipid CH$_2$ and C=C intensity) mathematically induces compensating opposite-sign relative shifts across remaining windows\textcolor{red}{. Comparing against pre-normalization baseline-corrected spectra showed this closure effect directly (Section~S10 and Table~S5 of the SI). Before normalization, stroke spectra had lower total block intensity (fingerprint mean ratio 0.809, $p=0.045$; C--H $L_1$-area ratio 0.785, $p=0.026$), and only 10 of 21 windows survived Benjamini--Hochberg correction ($q<0.05$, mainly decreases across 1156--1744 and 2853~\si{\per\centi\metre}). All seven low-wavenumber fingerprint windows (821--1112~\si{\per\centi\metre}) showed no significant pre-normalization difference ($p\ge 0.113$). Five changed sign after SNV. In the C--H block, 2937~\si{\per\centi\metre} reversed from $r=-0.199$ to $r=+0.202$ after area normalization because 2853~\si{\per\centi\metre} declined more than the total C--H area. Normalization increased the proportion of negative pairwise correlations across the 21 windows from 23.3\% to 51.9\% (three principal components of correlations explained 86.8\% of the variance; effective dimensionality 2.47).} \textcolor{violet}{Pre-normalization ratios of a mainly biological band to a glycerol-dominated or mixed band do not depend on block scaling and also differed (2853/2937~\si{\per\centi\metre}, $r=-0.460$; 1440/1465~\si{\per\centi\metre}, $r=-0.461$; 1440/1060~\si{\per\centi\metre}, $r=-0.454$; all $p<10^{-5}$)}; thus, statistical significance across all 21 windows reflects correlated whole-spectrum redistribution rather than 21 independent \textcolor{red}{or absolute} molecular changes.
+
+\textcolor{violet}{Second, both cohorts share the glycerol background. We detected no cohort difference in the fitted glycerol scale (stroke-to-control ratio 1.08, 95\% CI 0.77--1.29, $p=0.60$), although this interval does not establish equality. After adjustment for age, sex, and acquisition group, the scale was slightly lower in stroke ($r=-0.198$, $p=0.019$). Excess glycerol in stroke is therefore unlikely to explain the lower biological-to-glycerol ratio. Weaker biological scattering over that background, followed by normalization, can produce the higher normalized intensities at 821--1112~\si{\per\centi\metre} in stroke. A localized stroke excess at 982--994~\si{\per\centi\metre} remains unresolved between phosphate and glycerol contributions (Section~S11 of the SI). In the C--H block, glycerol overlaps 2890 and 2937~\si{\per\centi\metre} and adds a wing at 2853~\si{\per\centi\metre}, so we draw no molecular conclusion from that region. Third}, these univariate Mann--Whitney comparisons are unadjusted for sex, age, and clinical covariates and therefore describe overall cohort contrast rather than covariate-independent disease effects.
+
+
+\begin{figure}[htbp]
+\centering \includegraphics[width=0.8\textwidth]{figures/case_control_band_effects_landscape.pdf}
+\caption{\textcolor{red}{Case-control differences across the 21 curated Raman windows ($n=147$). Points show rank-biserial correlations with participant-level 95\% bootstrap confidence intervals; positive values indicate higher relative intensity in stroke. }\textcolor{violet}{The windows describe the unsubtracted spectra and are labeled by position only. Background shading marks glycerol overlap as in \cref{fig:subject_spectra} (Table~S4 of the SI).}}
+\label{fig:band_effects}
+\end{figure}
+
+
+\subsection{Case-control classification} 
+\label{subsec:cvd_ml}
+
+Whole-spectrum and 21-window classifiers showed broadly similar performance in distinguishing stroke and control participants. The primary whole-spectrum PLS-DA model achieved a balanced accuracy of 0.655 (95\% out-of-bag range 0.538--0.771) and a ROC--AUC of 0.711 (95\% out-of-bag range 0.550--0.823). Whole-spectrum random forest yielded higher point estimates (balanced accuracy 0.729, 95\% out-of-bag range 0.586--0.835; ROC--AUC 0.818, 95\% out-of-bag range 0.701--0.911), whereas $L_1$-penalized logistic regression yielded lower performance (balanced accuracy 0.626, 95\% out-of-bag range 0.500--0.738; ROC--AUC 0.667, 95\% out-of-bag range 0.482--0.782) and shifted across the 0.05 significance threshold under sex-stratified versus unrestricted permutation ($p=0.066$ \textit{vs}.\ $p=0.040$). Bootstrap ranges largely overlapped, and no paired test established superiority of any individual classifier. Detailed metrics for all six model--representation combinations are provided in Section~S6.1 and Table~S2 of the SI.
+
+Sex-stratified permutation testing indicated that discrimination by the primary PLS-DA model exceeded chance on the locked five-fold partition (balanced accuracy 0.656, $p=0.005$, $q=0.0075$, $B=200$ draws; Table~S2 and \cref{fig:cvd_classifier_performance}). \textcolor{red}{In \cref{fig:cvd_roc}, the shaded PLS-DA band reflects split variation across the 10 cross-validation repeats rather than a participant-level confidence interval. In \cref{fig:cvd_permutation_null}, the vertical line marks the 10-repeat mean balanced accuracy (0.655), while $p=0.005$ evaluates the locked-partition statistic (0.656; Section~S6.1 of the SI).} \textcolor{red}{We selected the 21 windows after inspecting group means across the full cohort. Neither the multiple-testing correction nor the nested validation of this fixed panel accounts for that selection. Window associations and panel performance are exploratory and may overstate separation.}
+
+\textcolor{red}{Post hoc sensitivity PLS-DA models across a three-tier masking ladder retained separation comparable to the canonical 1,802-channel model (Section~S11 and Table~S6 of the SI).} \textcolor{violet}{Masking the phosphate-overlapping windows changed performance little (balanced accuracy 0.651--0.663, ROC--AUC 0.724--0.725, all $p\le0.010$).} \textcolor{red}{Higher-wavenumber domains behaved similarly: C--H stretching alone reached 0.661 and 0.699, re-normalized 1140--1788~\si{\per\centi\metre} reached 0.659 and 0.706, and their combination reached 0.664 and 0.722 (all $p=0.005$). The restricted 527-channel fingerprint subset yielded 0.652 and 0.718 ($p=0.005$). A six-band model (1156, 1301, 1440, 1525, 1657, and 1744~\si{\per\centi\metre}) }\textcolor{violet}{measured on a raw valley baseline yielded 0.658 and 0.703 in the full cohort (locked-partition $p=0.015$). Among women (45 stroke, 40 controls by spectral record), balanced accuracy was 0.647 and ROC--AUC was 0.726; among women with recorded age, it did not exceed the age-stratified permutation reference ($p=0.059$; Table~S11 of the SI).} \textcolor{red}{These exploratory analyses reuse the same participants. Selection of the six bands after inspecting the data may inflate performance. Masking selected windows cannot rule out residual matrix contributions.}
+
+\textcolor{violet}{Separation also remained after we subtracted the fitted glycerol contribution. PLS-DA on 358 residual channels from post hoc windows containing the main biological bands reached balanced accuracy 0.660 and ROC--AUC 0.733 ($p=0.005$) under the primary validation protocol. The same channels without subtraction gave 0.664 and 0.741 ($p=0.005$), so the separation does not depend on the subtraction. Replacing the empirical template with laboratory glycerol gave 0.677 and 0.758 ($p=0.005$). A model restricted to 192 unsubtracted channels around the bands without a glycerol peak reached 0.621 and 0.645 ($p=0.010$). We then asked whether these scores carried information beyond the amount of biological signal by adjusting for age, sex, 1657~\si{\per\centi\metre} height, and $\alpha_i$. The association persisted for the glycerol-subtracted model ($r=0.260$, $p=0.0020$) but was not detected when that model was fixed at two components ($r=0.097$, $p=0.25$) or for the 192 unsubtracted channels ($r=0.014$, $p=0.87$). Weaker biological signal therefore explains part of the separation, and the data do not settle whether composition also differs (Section~S14 of the SI).}
+
+\textcolor{red}{Restricting each participant to one sample (three acquired mapped areas) modestly reduced mean classification performance while preserving cohort separation (Section~S12 and Table~S9 of the SI). Across the 21 univariate windows, 19 remained significant at $q<0.05$ for the lower-numbered stroke replicate (Sample~A), 20 for the higher-numbered replicate (Sample~B), and a median of 19 (range 18--20) across 200 random single-sample draws. Only the borderline C--H closure windows at 2890 and 2937~\si{\per\centi\metre} frequently exceeded $q=0.05$. For whole-spectrum PLS-DA, Sample~A reached balanced accuracy 0.626 and ROC--AUC 0.688, Sample~B reached 0.649 and 0.694 (both sex-stratified $p=0.005$), and 20 random draws averaged $0.631\pm 0.020$ and $0.685\pm 0.017$. High-fingerprint plus C--H single-sample models also stayed above chance ($p=0.010$ for Sample~A; $p=0.020$ for Sample~B).}
+
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/ml_classification_roc.pdf}
+\subcaption{ROC curves}
+\label{fig:cvd_roc}
+\end{subfigure}%
+\hspace{0.02\textwidth}%
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/ml_classification_permutation_null.pdf}
+\subcaption{Permutation distribution}
+\label{fig:cvd_permutation_null}
+\end{subfigure}
+\caption{\textcolor{red}{Whole-spectrum case-control classification ($n=147$).} \subref{fig:cvd_roc} \textcolor{red}{Repeat-averaged ROC curves for the three classifiers; shading around PLS-DA shows $\pm 1.96$ SE across the 10 cross-validation repeats.} \subref{fig:cvd_permutation_null} \textcolor{red}{Sex-stratified permutation distribution ($B=200$ draws) for PLS-DA; the vertical line marks the 10-repeat mean balanced accuracy (0.655).}}
+\label{fig:cvd_classifier_performance}
+\end{figure}
+
+
+The observed discrimination should nevertheless be interpreted cautiously. The ROC--AUC out-of-bag percentile range of the primary model remained wide (0.550--0.823), indicating variation across fits and evaluation sets.
+
+Because sex distribution differed strongly between cohorts, we compared the primary model against female-only modeling, a sex-only baseline, and directional overlap diagnostics. The female-only PLS-DA model (45 stroke, 40 controls by spectral record) achieved a balanced accuracy of 0.645 and a ROC--AUC of 0.712, whereas a sex-only logistic regression baseline on the full cohort reached a balanced accuracy of 0.668 and a ROC--AUC of 0.634 (a male-only model was not fitted because only 10 male controls were available). Thus, sex alone matched or slightly exceeded the primary model's balanced accuracy, whereas the spectral model maintained higher rank discrimination both overall and among female participants. \textcolor{red}{The sex-stratified permutation result ($p=0.005$) pertains to the full cohort.} Descriptive full-cohort comparison of disease- and sex-discriminant PLS directions showed partial overlap (cosine similarity 0.40; Section~S6.2) without bounding residual confounding. Additional confound diagnostics are provided in Section~S6.2 of the SI.
+
+\textcolor{red}{Linking control clinical records ($n=144$: 97 stroke, 47 controls) showed substantial demographic imbalance (\cref{tab:cohortA}, Section~S13, and Table~S11 of the SI). An age-plus-sex logistic baseline reached ROC--AUC 0.747 and balanced accuracy 0.669 (0.764 and 0.668 on the $n=139$ sex-concordant subset), exceeding whole-spectrum PLS-DA ROC--AUC (0.705 on $n=144$ and 0.698 on $n=139$; balanced accuracy 0.675 and 0.671). Some spectral differences persisted after covariate adjustment. Age showed no detected association with leading PC1s in either cohort ($|\rho|\le 0.132$, $p\ge 0.199$), and no within-group demographic or clinical test survived $q<0.05$ (0/36 in controls; 0/54 in full stroke). After adjusting for age, sex, and shared comorbidities and medications, 19--20 of 21 curated windows and all three PC1s (MFA PC1 partial Spearman $r=-0.337$ to $-0.379$, $p\le 2.7\times 10^{-4}$) remained associated ($q<0.05$; Table~S10 of the SI).} \textcolor{violet}{The four unsubtracted bands without a glycerol peak also remained weaker in stroke (Section~S14 and Table~S12 of the SI).} \textcolor{red}{In a post hoc 1:1 age-and-sex-matched subset ($n=74$, 37 pairs from the $n=139$ sex-concordant subset, caliper $\le 5$~years), the age-plus-sex baseline performed near chance (}\textcolor{violet}{balanced accuracy 0.569, ROC--AUC 0.557}\textcolor{red}{). Under that matching, whole-spectrum (}\textcolor{violet}{0.684 and 0.715, age-and-sex-stratified $p=0.010$}\textcolor{red}{), high-fingerprint plus C--H (}\textcolor{violet}{0.695 and 0.717, $p=0.010$}\textcolor{red}{), and six-band (}\textcolor{violet}{0.669 and 0.699, $p=0.025$}\textcolor{red}{) PLS-DA kept above-chance separation. Even so, these checks cannot exclude unmeasured clinical, dietary, acute-hospitalization, or batch confounding (Table~S11 of the SI).}
+
+
+\subsection{Clinical association and prediction analyses} \label{subsec:clinical_results}
+
+To determine whether the observed Raman signatures carried clinically relevant information, we investigated associations between participant-level spectra and measures of cognitive performance, ASPECTS, and age. Across the fingerprint and C--H stretching regions, no spectral feature showed a statistically significant association with any clinical endpoint or with age after correction for multiple comparisons, and no spectral region was supported simultaneously by the channel-wise FDR and cluster-mass permutation analyses.
+
+Visual inspection of the channel-wise correlation maps revealed diffuse, low-magnitude associations distributed across the spectrum rather than coherent endpoint-specific Raman signatures (\cref{fig:clinical_candidates,fig:clinical_channelwise}). \textcolor{red}{Exploratory fallback candidate intervals in the fingerprint (1300) and C--H (2850) blocks also did not survive multiplicity correction (\cref{fig:clinical_candidates}; Section~S4 of the SI).} Raman spectroscopy thus detected cohort-level differences between stroke and control groups but identified no spectral feature associated with clinical outcomes or age after multiple-testing correction within the stroke cohort.
+
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.45\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/clinical_null_candidates.pdf}
+\subcaption{Candidate regions}
+\label{fig:clinical_candidates}
+\end{subfigure}%
+\hspace{0.02\textwidth}%
+\begin{subfigure}[t]{0.45\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/clinical_null_channelwise.pdf}
+\subcaption{Channel-wise correlation}
+\label{fig:clinical_channelwise}
+\end{subfigure}
+
+\vspace{0.4em}
+
+\begin{subfigure}[t]{0.45\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/clinical_null_moca.pdf}
+\subcaption{MoCA prediction versus permutations}
+\label{fig:clinical_moca}
+\end{subfigure}%
+\hspace{0.02\textwidth}%
+\begin{subfigure}[t]{0.45\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/clinical_null_entropy.pdf}
+\subcaption{Spectral entropy}
+\label{fig:clinical_entropy}
+\end{subfigure}
+\caption{Within-stroke clinical association and prediction analyses \textcolor{red}{($n=62$--92 for clinical outcomes and $n=97$ for age)}. \subref{fig:clinical_candidates} \textcolor{red}{Maximum uncorrected effect magnitude per exploratory candidate interval across six clinical variables (1300: fingerprint; 2850: C--H stretch).} \subref{fig:clinical_channelwise} \textcolor{red}{Uncorrected channel-wise Spearman $\rho$ (fingerprint).} \subref{fig:clinical_moca} \textcolor{red}{Observed cross-validated $R^2$ versus permuted-label distributions.} \subref{fig:clinical_entropy} \textcolor{red}{Fingerprint spectral-entropy distribution.}}
+\label{fig:clinical_null}
+\end{figure}
+
+
+\textcolor{red}{Section~S7.1 of the SI compares spectra for participants with lower ($<20$, $n=34$) and higher ($>25$, $n=9$) baseline MoCA scores. This descriptive comparison concerns baseline cognitive performance.}
+
+\Cref{fig:clinical_moca} compares the observed cross-validated $R^2$ values with distributions obtained by permuting endpoint labels. Cross-validated $R^2$ was negative for all three MoCA endpoints (baseline MoCA: $R^2=-0.335$, $n=72$, $p_{\mathrm{Holm}}=1.000$; 3-month MoCA: $R^2=-0.067$, $n=92$, $p_{\mathrm{Holm}}=0.642$; $\Delta$MoCA: $R^2=-0.403$, $n=71$, $p_{\mathrm{Holm}}=1.000$; Table~S3), falling within the permuted-label distributions and indicating worse held-out prediction than an outcome-mean reference. These models did not support prediction of cognitive outcome in this cohort, although negative findings do not establish that clinical associations are absent.
+
+The absence of corrected within-stroke associations contrasts with the cohort-level case-control differences described above: within the available sample sizes and measurement protocol, Raman differences primarily captured broad group-level variation rather than individual ASPECTS scores or cognitive trajectories.
+
+A post hoc analysis of 10 tentatively assigned spectral descriptors likewise identified no supported association with clinical outcomes, with all 95\% bootstrap confidence intervals including zero; the designated 1525/1721~\si{\per\centi\metre} \textcolor{violet}{intensity ratio} showed no detected association with $\Delta$MoCA (age- and sex-adjusted partial Spearman $\rho=0.005$, 95\% CI $[-0.255,\,0.277]$, permutation $p=0.965$, $n=71$; Section~S7.3 of the SI).
+
+We also examined unsupervised spectral descriptors derived using NMF and Shannon spectral entropy (\cref{fig:clinical_entropy}). Neither approach yielded significant associations with clinical outcomes after multiple-testing correction (NMF max $|\rho|=0.102$, $q=0.883$; entropy and Gini dispersion max $|\rho|=0.093$, all $q>0.94$). These checks agree with the channel-wise, PLS-based, and fixed-panel analyses, but reuse the same participants and do not provide independent replication (Section~S7.4 of the SI).
+
+
+\subsection{Integrated interpretation} 
+\label{subsec:interpretation}
+
+The main findings concern participant-level inference and spectral differences between cohorts. By treating the participant, rather than individual spectra, as the unit of inference, broad lipid-associated variation and modest case-control differences were detected without artificially inflating the apparent sample size through pseudoreplication. The observed case-control signal was distributed across multiple correlated Raman domains, with directionality varying \textcolor{violet}{between windows}. Because block normalization couples relative band intensities, the data support a correlated participant-level spectral pattern rather than implicating a single molecular pathway or a uniform change in lipid, protein, or carotenoid content\textcolor{red}{, as shown by the pre-normalization sensitivity check in \cref{subsec:band_results} and Section~S10 of the SI}. \textcolor{violet}{Much of this pattern follows one quantity, the strength of biological signal relative to a shared glycerol background. Its difference between cohorts is measurable without normalization or subtraction.}
+
+The observed gap between random forest and the pre-specified primary PLS-DA model in \cref{fig:cvd_classifier_performance} further supports a cautious interpretation. A higher-capacity nonlinear model can more readily exploit combinations of disease signal, residual confounding in an unmatched, sex-imbalanced cohort, and unequal technical-noise variance arising from the six-versus-three mapped-area imbalance; therefore, a larger ROC--AUC does not necessarily indicate a stronger or more specific biological signal.
+
+The lack of predictive power for within-stroke clinical outcomes is similarly informative. A spectral signature that distinguishes unmatched groups does not necessarily reflect variation in cognitive status or recovery among patients. One possible explanation is that circulating EV-enriched fractions represent heterogeneous mixtures of vesicles and co-isolates, potentially diluting minor brain-derived contributions \cite{liu2025}. Additional factors include limited endpoint-specific sample sizes ($n=62$--92 across 1,802 channels), which restrict power for small-to-moderate effects; missing data; biological variability; and residual confounding. The current data do not permit discrimination among these possibilities; therefore, brain origin, systemic response, oxidative stress, platelet activation, and endothelial turnover remain hypotheses rather than established conclusions.
+
+
+\subsection{Limitations} 
+\label{subsec:limitations}
+
+Several limitations should be considered when interpreting the present findings. First, this was a single-cohort observational study without an external validation set; therefore, the observed classification performance cannot establish diagnostic generalizability.
+
+Second, the cohort was not matched, with significant sex imbalance and \textcolor{red}{marked age and comorbidity imbalance: clinical records (47/50 complete control profiles; \cref{tab:cohortA}) showed that controls were younger than stroke participants and carried prevalent cardiometabolic comorbidity while differing in vascular diagnoses and antithrombotic use}. Although the spectral model retained some discrimination within women, a sex-only baseline slightly exceeded the primary model's balanced accuracy\textcolor{red}{, an age-plus-sex baseline exceeded whole-spectrum PLS-DA ROC--AUC on the unmatched age-recorded cohort (\cref{subsec:cvd_ml}),} and residual confounding cannot be ruled out. In addition, acute clinical and pre-analytical factors (including fasting status, acute-phase inflammation, hospitalization, chronic or acute medications such as statins and antithrombotics, and vascular comorbidities) likely differed between acute stroke patients and controls\textcolor{red}{. Although covariate-adjusted and 1:1 age-and-sex-matched sensitivity checks retained separation,} \textcolor{blue}{five stroke participants had discordant spectral versus clinical sex labels.} \textcolor{red}{Hyperlipidemia and unspecified medications were recorded only in controls, and acute clinical, fasting, and collection-window differences remain unadjusted (Section~S13 of the SI).} \textcolor{red}{Finally, }limited control availability prevented consistent cohort and sex balance across Raman measurement sessions (\cref{subsec:acquisition}), leaving session-level instrument drift unmodeled.
+
+Third, SEC isolation and particle counting do not establish EV identity, purity, or cellular origin. Contributions from lipoproteins and other co-isolated particles \textcolor{red}{remain plausible}, and the recovery-purity balance of SEC depends strongly on column resin pore size \cite{bracht2024}. In addition, Raman bands are broad and chemically overlapping, and SNV and area normalization render all window comparisons relative rather than absolute while coupling intensities across windows through variance and area constraints \textcolor{red}{(so several opposite-sign normalized shifts, including 821--1112 and 2937~\si{\per\centi\metre}, depend on block closure; Section~S10 of the SI), while unnormalized dried-droplet counts also vary with deposit thickness and scattering volume and therefore do not yield absolute molar concentrations}. Spectra were acquired from the coffee-ring region of dried droplets, where drying-driven segregation can enrich some components relative to others; ring composition may \textcolor{red}{differ} from that of the bulk fraction, and sample-to-sample differences in drying behavior may contribute to spectral variance.
+
+\textcolor{violet}{Glycerol dominates the measured spectra, and this limits molecular interpretation. We recorded no filter blank, so the ultrafiltration membrane is the probable rather than the proven source \cite{bonnier2014}. The laboratory glycerol and salt references came from a different instrument, and the empirical template was derived from the study participants. The estimated glycerol share depends on the reference spectrum (median 90\% with the empirical template and 102\% with laboratory glycerol), so ``about 90\%'' is approximate. The fitted glycerol scale differed between acquisition groups and, after adjustment for acquisition group, was slightly lower in stroke ($r=-0.198$, $p=0.019$); it is therefore not an internal standard. Because particle counts were not analyzed at cohort level, a lower biological-to-glycerol ratio cannot be attributed to fewer vesicles.} \textcolor{red}{Droplet drying can separate components spatially \cite{zhang2004}. We did not quantify phosphate redistribution during rapid drying.} \textcolor{violet}{Future protocols should rinse filters before use and record matched filtrate, dried-buffer, and glycerol reference spectra on the same substrate and instrument.} Molecular interpretations should therefore be regarded as tentative and require validation using complementary analytical techniques.
+
+Finally, the clinical analyses were limited by endpoint-specific missing data and modest complete-case sample sizes ($n=62$--92), which limit power to detect small-to-moderate associations. Missing baseline MoCA ($25/97$) and $\Delta$MoCA ($26/97$) scores, though not RBANS ($p=0.671$) or 3-month MoCA ($p=0.159$), were disproportionately associated with left-hemisphere lesions (Table~S1), consistent with aphasia preventing administration of verbally based acute cognitive assessments. As a result, the baseline and longitudinal MoCA analyses underrepresent participants with language-dominant injury, potentially obscuring clinically relevant spectral variation.
+
+\textcolor{red}{Two technical-replication limits also affect variance attribution and cohort comparisons. Two-area downsampling supported PC1 stability (Section~S8 of the SI), and matched single-sample checks covered univariate band tests and primary PLS-DA (Section~S12 of the SI). Within-stroke clinical models and secondary nonlinear classifiers were not re-evaluated under single-sample downsampling. Controls contributed only one sample each, so between-sample technical variance cannot be separated from between-participant biological variance in that group.} \textcolor{blue}{Paired stroke samples came from one blood collection. The variance analysis cannot separate variation from any shared preparation steps from between-participant variation.} \textcolor{red}{Future studies should prepare independent technical replicates from separate isolations in both cohorts alongside MISEV2023 reporting \cite{welsh2024}.}
+
+
+\section{Conclusions} 
+\label{sec:conclusions}
+
+Participant-level Raman spectroscopy of circulating \textcolor{red}{extracellular-vesicle (EV)-enriched} fractions detected \textcolor{violet}{spectral differences} between ischemic stroke participants and controls using \textcolor{red}{size-exclusion chromatography (SEC)-derived} EV-enriched fractions and a rapid, label-free measurement approach. These differences were distributed across multiple correlated Raman domains\textcolor{violet}{, and much of the pattern followed the strength of biological signal relative to glycerol}. Lipid-associated regions contributed strongly to the leading components, while \textcolor{violet}{tentatively assigned} protein- and carotenoid-associated features also contributed to the overall spectral profile\textcolor{violet}{, above a dominant glycerol background that accounted for about 90\% of positive fingerprint area. Biological signal was detectable without background subtraction in 129 of 147 participants}. Because group-level differences persisted under sex-stratified permutation testing and female-only modeling, yet remain vulnerable to \textcolor{red}{age, sex, }clinical, and session-level confounding, these results show that participant-level Raman spectroscopy captures systematic spectral variation in SEC-derived fractions while requiring validation in balanced cohorts before attributing disease specificity.
+
+Although the primary \textcolor{red}{partial least-squares discriminant analysis (PLS-DA)} model achieved modest separation between stroke and control participants, cohort imbalance, residual confounding, and the absence of external validation preclude diagnostic interpretation. Within the stroke cohort, no associations between Raman profiles and clinical or cognitive outcomes survived multiple-testing correction, and predictive models did not support cognitive prognosis.
+
+The observed spectral differences\textcolor{violet}{, including a lower biological-to-glycerol ratio and weaker unsubtracted carotenoid, C=C/amide~I, and ester-carbonyl bands in stroke,} nonetheless provide a defined starting point for future work. Rather than establishing biomarkers, this study narrows the set of spectral domains that merit validation by orthogonal molecular approaches.
+
+Future studies should evaluate whether the spectral patterns identified \textcolor{red}{in this study} replicate in age- and sex-balanced cohorts matched for pre-analytical and clinical covariates, and validate them across independent sites and instrument platforms. Establishing biological specificity will require \textcolor{violet}{rinsed filters with matched filtrate and dried-buffer reference spectra, }orthogonal characterization of EV-enriched fractions, molecular profiling, and targeted biochemical validation of the tentative Raman assignments. Once validated in balanced cohorts, label-free Raman spectroscopy may \textcolor{red}{act} as an upstream screening tool to prioritize candidate biochemical domains for targeted molecular assays and to test whether these participant-level profiles carry source-specific or prognostic information beyond that detectable in the present dataset.
+
+\section*{Data Availability}
+
+Processed participant-level matrices, \textcolor{red}{fixed parameter} files, and analysis \textcolor{red}{code} are available from the corresponding author on reasonable request. Raw Raman data and linked clinical data are restricted by local participant data governance.
+
+\section*{Declarations}
+
+\subsection*{Ethics Approval and Consent to Participate}
+The Jagiellonian University Ethical Committee approved the IBioStroke protocol (approval no.\ 1072.6120.118.2020) \textcolor{red}{for both stroke and control participants}. Procedures involving \textcolor{red}{all participants} were conducted in accordance with the Declaration of Helsinki and applicable guidelines and regulations. All \textcolor{red}{stroke and control }participants provided written informed consent.
+
+\section*{Author Contributions}
+
+\noindent
+\textbf{Conceptualization:} Emanuele Nardone, Nikita Belko, and Polina Kuzhir;
+\textbf{Methodology:} Emanuele Nardone, Nikita Belko, and Hanna Maltanava;
+\textbf{Protocol measurement and optimization:} Jacopo Zini and Francesco Piga;
+\textbf{Formal analysis:} Emanuele Nardone and Nikita Belko;
+\textbf{Validation of analysis data:} Tuomas Kilpeläinen;
+\textbf{Data curation:} Emanuele Nardone and Tuomas Kilpeläinen;
+\textbf{Visualization:} Emanuele Nardone and Nikita Belko;
+\textbf{Writing---original draft:} Emanuele Nardone and Nikita Belko;
+\textbf{Writing---review and editing:} Emanuele Nardone, Nikita Belko, Aurel Popa-Wagner, Emma Gribchenko, Pia Damlin, and Polina Kuzhir;
+\textbf{Resources:} Clinical plasma samples were collected at the clinic of Agnieszka Słowik;
+\textbf{Participant recruitment:} Aurel Popa-Wagner;
+\textbf{Sample preparation and experimental support:} Olga Neustroeva, Nikolaus Plesnila, Aurel Popa-Wagner, Saara Zini, Pia Damlin, Emma Gribchenko, and Hanna Maltanava;
+\textbf{Supervision:} Tarja Malm and Polina Kuzhir.
+
+
+\section*{Declaration of Competing Interests}
+
+The authors declare no competing interests.
+
+\section*{Funding}
+
+This work was supported by the Research Council of Finland (PREIN 624 Flagship no. 368653 and GeneCellNano Flagship no. 323669). This research and Nikita Belko were supported by the EU Horizon Europe under the Marie Skłodowska-Curie COFUND grant No. 101081327, YUFE4Postdocs.
+
+
+\FloatBarrier
+\bibliographystyle{elsarticle-num} \bibliography{cas-refs}
+
+\end{document}

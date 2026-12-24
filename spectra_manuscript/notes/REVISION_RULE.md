@@ -5,7 +5,7 @@ These rules govern every change made to the manuscript in response to reviewer c
 ## Files
 
 - `revision_note_R1.tex`: the comments and the reply to each comment.
-- `main_R1_red.tex`: the working manuscript. Mark every change with `\textcolor{red}{...}`.
+- `main_R1_red.tex`: the working manuscript. Mark every change with `\textcolor{green}{...}`.
 - `main_R1_black.tex`: the clean manuscript. Generate it from the red file at the end. Do not edit it by hand.
 - `DECISION_LOG.md`: every decision and every modification, with when, comments, decision, why, where, what was done and how it was verified.
 
@@ -24,10 +24,10 @@ These rules govern every change made to the manuscript in response to reviewer c
 
 ## Markup conventions
 
-- Wrap new or changed text in `\textcolor{red}{...}`.
-- Mark the glycerol/biological-signal revision of 2026-12-22 with `\textcolor{violet}{...}`. Do not nest it inside red. Blue marks open questions for co-authors.
-- Do not put a paragraph break inside `\textcolor{red}{...}`. Use one `\textcolor` per paragraph.
-- For floats, tables and long environments, use `{\color{red} ...}` inside the environment.
+- Wrap new or changed text in `\textcolor{green}{...}`. The preamble defines a dark, readable green.
+- The red, violet, and blue marks used until 2026-12-23 were removed. Colored copies are in `archive/colored_R1_2026-12-23/`.
+- Do not put a paragraph break inside `\textcolor{green}{...}`. Use one `\textcolor` per paragraph.
+- For floats, tables and long environments, use `{\color{green} ...}` inside the environment.
 - Delete removed text. Do not keep it struck through. Report the deletion in the reply.
 - Do not change values, results or claims without evidence from the analysis outputs.
 - Check that the red file compiles after each comment.

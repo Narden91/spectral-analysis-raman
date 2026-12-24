@@ -1,7 +1,7 @@
 """Glycerol background and biological signal in the unnormalized Raman spectra (revision R1).
 
 Reads the preprocessed store and two laboratory reference scans, then writes
-``glycerol_r1_results.json``, the main-text figure, and the SI figure. Every glycerol number in
+``glycerol_r1_results.json`` and two main-text figures. Every glycerol number in
 the R1 manuscript, SI, and reply is taken from that JSON file.
 """
 
@@ -27,8 +27,10 @@ import numpy as np
 import pandas as pd
 from pybaselines import Baseline
 from scipy import stats
-from scipy.optimize import linear_sum_assignment
+from scipy.optimize import linear_sum_assignment, minimize
+from sklearn.cross_decomposition import PLSRegression
 from sklearn.metrics import roc_auc_score
+from sklearn.preprocessing import StandardScaler
 
 from src.analysis import control_vs_disease_ml as ml
 from src.data_preparation import loaders
@@ -51,7 +53,7 @@ DETECTION = {
     1744: (1722, 1768, 1740, 1748),
 }
 EMPTY_CENTERS = (1586, 1595, 1604, 1613, 1700, 1706, 1712, 1772)
-# The 21 curated windows of Table S4; the last three belong to the C-H block.
+# The 21 curated windows of Table S11; the last three belong to the C-H block.
 CURATED_WINDOWS = (
     (773, 796), (812, 832), (836, 874), (900, 938), (965, 995), (1044, 1078), (1082, 1098),
     (1105, 1120), (1145, 1165), (1240, 1280), (1290, 1325), (1430, 1445), (1450, 1475),
@@ -244,7 +246,7 @@ def snv(spectra: np.ndarray) -> np.ndarray:
 
 
 def spatial_coupling(axis: np.ndarray) -> dict[str, float]:
-    """Median within-area Spearman correlation between Table S4 window means."""
+    """Median within-area Spearman correlation between Table S11 window means."""
     data = loaders.load_file_index(None)  # validates the store identity before the pixel read
     del data
     store = ROOT / "data" / "preprocessed"
@@ -261,6 +263,107 @@ def spatial_coupling(axis: np.ndarray) -> dict[str, float]:
             a, b = map(int, key.split("_"))
             out[key].append(stats.spearmanr(means[a][rows], means[b][rows])[0])
     return {**{k: float(np.nanmedian(v)) for k, v in out.items()}, "n_areas": len(out["851_1060"])}
+
+
+def drift_adjusted_ratio(log_ratio: np.ndarray, y: np.ndarray, number: np.ndarray, kernel: str | None) -> dict[str, Any]:
+    """Stroke-to-control ratio from a REML fit with smooth covariance over sample number (none if ``kernel`` is None)."""
+    design = np.column_stack([np.ones(len(y)), y])
+    gap = np.abs(number[:, None] - number[None])
+    correlation = {
+        "exponential": lambda s: np.exp(-gap / s),
+        "matern32": lambda s: (1 + np.sqrt(3) * gap / s) * np.exp(-np.sqrt(3) * gap / s),
+        "squared_exponential": lambda s: np.exp(-0.5 * (gap / s) ** 2),
+    }
+    low, high = np.array([-6, -6, 0.7]), np.array([4, 4, 5.5])  # log noise, log drift variance, log length
+
+    def fit(theta: np.ndarray) -> tuple[float, float, float, float]:
+        theta = np.clip(theta, low, high)
+        cov = np.exp(theta[0]) * np.eye(len(y))
+        if kernel:
+            cov = cov + np.exp(theta[1]) * correlation[kernel](np.exp(theta[2]))
+        root = np.linalg.cholesky(cov)
+        a, b = np.linalg.solve(root, design), np.linalg.solve(root, log_ratio)
+        info = a.T @ a
+        beta = np.linalg.solve(info, a.T @ b)
+        loss = np.log(np.diag(root)).sum() + 0.5 * np.linalg.slogdet(info)[1] + 0.5 * ((b - a @ beta) ** 2).sum()
+        return float(loss), float(beta[1]), float(np.sqrt(np.linalg.inv(info)[1, 1])), float(np.exp(theta[2]))
+
+    start = np.log(log_ratio.var())
+    runs = [minimize(lambda q: fit(q)[0], [start - 0.5, start - 0.5, s], method="Nelder-Mead", options={"maxiter": 2000}) for s in (2, 3.5, 5)]
+    _, beta, se, length = fit(min(runs, key=lambda q: q.fun).x)
+    return {"ratio": float(np.exp(beta)), "ci95": np.exp([beta - 1.96 * se, beta + 1.96 * se]).tolist(), "length": length if kernel else None}
+
+
+def circular_shift_p(value: np.ndarray, y: np.ndarray, number: np.ndarray) -> float:
+    """Share of rotations of the cohort sequence with a rank difference at least as large as observed."""
+    order = np.argsort(number, kind="stable")
+    ranks, labels = stats.rankdata(value[order]), y[order]
+    shift = np.array([abs(ranks[np.roll(labels, k) == 1].mean() - ranks.mean()) for k in range(len(ranks))])
+    return float((shift >= shift[0] - 1e-9).mean())
+
+
+def sample_position(
+    ids: np.ndarray, y: np.ndarray, ratio: np.ndarray, alpha: np.ndarray, height_1657: np.ndarray,
+    curated: list[np.ndarray], spectra: np.ndarray, collected: np.ndarray,
+) -> dict[str, Any]:
+    """Check whether the cohort difference can be separated from the sample number (post hoc)."""
+    meta = pd.read_parquet(ROOT / "data" / "preprocessed" / "measurements.parquet", columns=["subject_id", "slide_number"]).astype(str)
+    meta["number"] = pd.to_numeric(meta["slide_number"].str.extract(r"(\d+)")[0])
+    samples = meta.drop_duplicates(["subject_id", "number"])
+    number = samples.groupby("subject_id")["number"].mean().reindex(ids).to_numpy(dtype=float)
+    numbers = samples.groupby("subject_id")["number"].agg(["min", "max", "size"]).reindex(ids)
+    pairs = numbers[numbers["size"] == 2]
+    block = {
+        "controls_1_43": (y == 0) & (number < 44), "stroke_44_191": (y == 1) & (number < 192),
+        "controls_192_199": (y == 0) & (number >= 192), "stroke_200_250": (y == 1) & (number >= 192),
+    }
+    early, late, stroke = block["controls_1_43"], block["controls_192_199"], y == 1
+    dated = ~np.isnat(collected)
+    same_date = early & dated & np.isin(collected, collected[late & dated])
+    log_ratio, kept = np.log(ratio), ~late
+    ranks = stats.rankdata(ratio[stroke][np.argsort(number[stroke], kind="stable")])
+    observed = float(np.corrcoef(ranks[1:], ranks[:-1])[0, 1])
+    rng = np.random.default_rng(SEED)
+    permuted = np.array([np.corrcoef(q[1:], q[:-1])[0, 1] for q in (rng.permutation(ranks) for _ in range(5000))])
+    train = number < 192
+    scaler = StandardScaler().fit(spectra[train])
+    holdout = {}
+    for k in (2, 3, 5):
+        model = PLSRegression(k, scale=False).fit(scaler.transform(spectra[train]), y[train])
+        holdout[str(k)] = float(roc_auc_score(y[~train], model.predict(scaler.transform(spectra[~train])).ravel()))
+
+    def direction(value: np.ndarray, controls: np.ndarray) -> float:
+        return np.sign(stats.mannwhitneyu(value[stroke], value[controls]).statistic - stroke.sum() * controls.sum() / 2)
+
+    kernels = ("exponential", "matern32", "squared_exponential")
+    return {
+        "blocks": {
+            name: {
+                "n": int(m.sum()), "first": int(numbers["min"][m].min()), "last": int(numbers["max"][m].max()),
+                "ratio_quartiles": np.percentile(ratio[m], [25, 50, 75]).tolist(),
+                "alpha_median": float(np.median(alpha[m])), "height_1657_median": float(np.median(height_1657[m])),
+            }
+            for name, m in block.items()
+        },
+        "consecutive_pairs": [int((pairs["max"] - pairs["min"] == 1).sum()), len(pairs)],
+        "control_number_vs_date": {"rho": float(stats.spearmanr(number[~stroke & dated], collected[~stroke & dated].astype("int64"))[0]), "n": int((~stroke & dated).sum())},
+        "late_vs_same_date_controls": {
+            "n": [int(late.sum()), int(same_date.sum())], "medians": [float(np.median(ratio[late])), float(np.median(ratio[same_date]))],
+            "p": float(stats.mannwhitneyu(ratio[late], ratio[same_date]).pvalue),
+        },
+        "late_vs_early_alpha_p": float(stats.mannwhitneyu(alpha[late], alpha[early]).pvalue),
+        "stroke_lag1": {"r": observed, "p": float((1 + (permuted >= observed).sum()) / (1 + len(permuted)))},
+        "stroke_to_control_ratio": {
+            group: {str(k): drift_adjusted_ratio(log_ratio[m], y[m], number[m], k) for k in (None, *kernels)}
+            for group, m in (("all", np.ones(len(y), dtype=bool)), ("without_controls_192_199", kept))
+        },
+        "circular_shift_p": {
+            "ratio": circular_shift_p(ratio, y, number), "ratio_without_controls_192_199": circular_shift_p(ratio[kept], y[kept], number[kept]),
+            "windows_below_0.05": sum(circular_shift_p(v, y, number) < 0.05 for v in curated),
+        },
+        "windows_reversed_vs_late_controls": sum(bool(direction(v, late) != direction(v, early)) for v in curated),
+        "holdout_from_192": {"n_train": int(train.sum()), "n_test_control": int((~train & ~stroke).sum()), "n_test_stroke": int((~train & stroke).sum()), "roc_auc_by_components": holdout},
+    }
 
 
 def analyze(n_jobs: int) -> tuple[dict[str, Any], dict[str, np.ndarray]]:
@@ -426,6 +529,10 @@ def analyze(n_jobs: int) -> tuple[dict[str, Any], dict[str, np.ndarray]]:
             "residual_2851": contrast(window_mean(residual_ch, wc, 2849, 2853), y),
         },
         "window_plsda": models,
+        "sample_position": sample_position(
+            ids, y, ratio, alpha, heights[1657], curated, np.hstack([normalized, normalized_ch]),
+            pd.to_datetime(clinical["blood_collection_date"], errors="coerce").to_numpy(dtype="datetime64[ns]"),
+        ),
         "spatial_spearman": spatial_coupling(w),
     }
     return results, {"S": S, "w": w, "y": y, "template": template * np.median(alpha), "reference": reference * np.median(alpha_ref), "residual": residual, "residual_ref": residual_ref, "ratio": ratio, "subsets": np.array([np.ones(len(y), bool), subset["women"], pairs]), "hits": hits, "empty": np.array(list(empty.values()))}
