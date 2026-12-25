@@ -2905,7 +2905,6 @@ def test_optimization_vectorization_caching_and_edge_cases(tmp_path: Path) -> No
 
     from manuscript_ml.build_manuscript_artifacts import build_manuscript_artifacts
     from src.analysis.paired_lipid._eigensolvers import (
-        _fast_top1_eigvalsh,
         _fast_top1_eigvalsh_from_gram,
     )
     from src.analysis.paired_lipid._gram_cache import (
@@ -2926,7 +2925,7 @@ def test_optimization_vectorization_caching_and_edge_cases(tmp_path: Path) -> No
         _residualize_and_partial_r,
     )
 
-    # 1. Matrix-free top-1 eigenvalue matches materialized _fast_top1_eigvalsh on CPU (and GPU if available).
+    # 1. Matrix-free top-1 eigenvalue matches exact eigvalsh on CPU (and GPU if available).
     rng = np.random.default_rng(3101)
     n_s, q = 36, 8
     A = rng.normal(size=(n_s, 10))
@@ -2941,7 +2940,7 @@ def test_optimization_vectorization_caching_and_edge_cases(tmp_path: Path) -> No
     G_mat = (K[None, :, :] - (k_mu[:, :, None] + k_mu[:, None, :]) + mu_sq[:, None, None]) * (
         sw[:, :, None] * sw[:, None, :]
     )
-    ev_mat = _fast_top1_eigvalsh(np, G_mat, sw, Q0)
+    ev_mat = np.linalg.eigvalsh(0.5 * (G_mat + np.swapaxes(G_mat, -1, -2)))[:, -1]
     ev_mf = _fast_top1_eigvalsh_from_gram(np, K, k_mu, mu_sq, sw, Q0)
     np.testing.assert_allclose(ev_mf, ev_mat, rtol=1e-12, atol=1e-12)
     if _gpu_available():

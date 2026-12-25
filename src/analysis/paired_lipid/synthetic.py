@@ -242,6 +242,182 @@ def _median_maps(
         np.median(maps, axis=1, out=out)
 
 
+def _wald_wolfowitz_runs_z(flags: np.ndarray) -> float:
+    """Exact Wald-Wolfowitz runs z-statistic on a 1D boolean sequence."""
+    arr = np.asarray(flags, dtype=bool)
+    n = int(arr.size)
+    n1 = int(np.count_nonzero(arr))
+    n0 = n - n1
+    if n < 4 or n1 == 0 or n0 == 0:
+        return 0.0
+    runs = 1 + int(np.count_nonzero(arr[1:] != arr[:-1]))
+    mu = 1.0 + (2.0 * n1 * n0) / float(n)
+    denom = float(n * n * (n - 1))
+    var = (2.0 * n1 * n0 * (2.0 * n1 * n0 - n)) / denom if denom > 0.0 else 0.0
+    if var <= 0.0:
+        return 0.0
+    return float((runs - mu) / math.sqrt(var))
+
+
+def _place_contiguous_runs(n_items: int, fraction: float, n_runs: int) -> np.ndarray:
+    """Deterministically place ``n_runs`` contiguous True runs covering ``round(fraction * n_items)``."""
+    flags = np.zeros(n_items, dtype=bool)
+    if fraction <= 0.0 or n_runs <= 0 or n_items < 2:
+        return flags
+    n_affected = max(1, min(n_items, round(fraction * n_items)))
+    k_runs = max(1, min(int(n_runs), n_affected, max(1, n_items // 2)))
+    base_len, rem = divmod(n_affected, k_runs)
+    # Space runs across [0, n_items) with clean gaps between strata.
+    stratum_edges = np.linspace(0, n_items, k_runs + 1, dtype=int)
+    for r_idx in range(k_runs):
+        s_lo = int(stratum_edges[r_idx])
+        s_hi = int(stratum_edges[r_idx + 1])
+        r_len = min(base_len + (1 if r_idx < rem else 0), max(1, s_hi - s_lo - (1 if r_idx < k_runs - 1 else 0)))
+        offset = max(0, (s_hi - s_lo - r_len) // 2)
+        flags[s_lo + offset : s_lo + offset + r_len] = True
+    return flags
+
+
+@lru_cache(maxsize=8)
+def _cached_pathology_bases(
+    compact_grid: bool,
+) -> tuple[
+    np.ndarray,
+    np.ndarray,
+    np.ndarray,
+    np.ndarray,
+    np.ndarray,
+    np.ndarray,
+    np.ndarray,
+    np.ndarray,
+    np.ndarray,
+    np.ndarray,
+    np.ndarray,
+]:
+    """Memoize fixed glycerol, biological-envelope, 1721-batch, and mode-shift vectors."""
+    step = 10.0 if compact_grid else 1.0
+    wn_1300 = np.arange(734.0, 1788.0 + 0.5 * step, step, dtype=float)
+    wn_2850 = np.arange(2451.0, 3197.0 + 0.5 * step, step, dtype=float)
+
+    g1_raw = (
+        1.00 * np.exp(-0.5 * ((wn_1300 - 851.0) / 14.0) ** 2)
+        + 0.45 * np.exp(-0.5 * ((wn_1300 - 925.0) / 14.0) ** 2)
+        + 0.35 * np.exp(-0.5 * ((wn_1300 - 980.0) / 14.0) ** 2)
+        + 0.70 * np.exp(-0.5 * ((wn_1300 - 1060.0) / 15.0) ** 2)
+        + 0.40 * np.exp(-0.5 * ((wn_1300 - 1112.0) / 10.0) ** 2)
+        + 0.75 * np.exp(-0.5 * ((wn_1300 - 1465.0) / 18.0) ** 2)
+        + 0.15 * np.exp(-0.5 * ((wn_1300 - 1050.0) / 180.0) ** 2)
+    )
+    silent_1300 = ((wn_1300 >= 1142.0) & (wn_1300 <= 1175.0)) | (wn_1300 >= 1515.0)
+    g1_raw[silent_1300] = 0.0
+    g1_raw = np.where((wn_1300 >= 1275.0) & (wn_1300 <= 1435.0), 0.15 * g1_raw, g1_raw)
+    g_1300 = g1_raw / max(float(linalg.norm(g1_raw)), 1e-12)
+
+    g2_raw = (
+        1.00 * np.exp(-0.5 * ((wn_2850 - 2890.0) / 18.0) ** 2)
+        + 0.75 * np.exp(-0.5 * ((wn_2850 - 2937.0) / 16.0) ** 2)
+        + 0.20 * np.exp(-0.5 * ((wn_2850 - 2853.0) / 14.0) ** 2)
+    )
+    g_2850 = g2_raw / max(float(linalg.norm(g2_raw)), 1e-12)
+
+    g_fit_mask_1300 = (
+        ((wn_1300 >= 812.0) & (wn_1300 <= 870.0))
+        | ((wn_1300 >= 905.0) & (wn_1300 <= 938.0))
+        | ((wn_1300 >= 1042.0) & (wn_1300 <= 1075.0))
+        | ((wn_1300 >= 1104.0) & (wn_1300 <= 1122.0))
+    )
+    g_dom_mask_1300 = g1_raw >= (0.18 * float(np.max(g1_raw)))
+    g_dom_mask_2850 = (wn_2850 >= 2870.0) & (wn_2850 <= 2910.0)
+
+    env1_raw = (
+        0.85 * np.exp(-0.5 * ((wn_1300 - 1657.0) / 18.0) ** 2)
+        + 0.70 * np.exp(-0.5 * ((wn_1300 - 1440.0) / 14.0) ** 2)
+        + 0.55 * np.exp(-0.5 * ((wn_1300 - 1301.0) / 16.0) ** 2)
+        + 0.45 * np.exp(-0.5 * ((wn_1300 - 1156.0) / 12.0) ** 2)
+        + 0.40 * np.exp(-0.5 * ((wn_1300 - 1525.0) / 12.0) ** 2)
+    )
+    env1_raw[g_fit_mask_1300] = 0.0
+    env_1300 = env1_raw / max(float(linalg.norm(env1_raw)), 1e-12)
+
+    env2_raw = (
+        0.80 * np.exp(-0.5 * ((wn_2850 - 2853.0) / 14.0) ** 2)
+        + 0.65 * np.exp(-0.5 * ((wn_2850 - 2937.0) / 16.0) ** 2)
+    )
+    env_2850 = env2_raw / max(float(linalg.norm(env2_raw)), 1e-12)
+
+    sigma_1721 = 17.0 / (2.0 * math.sqrt(2.0 * math.log(2.0)))
+    art_raw = np.exp(-0.5 * ((wn_1300 - 1721.0) / sigma_1721) ** 2)
+    art_1721_1300 = art_raw / max(float(linalg.norm(art_raw)), 1e-12)
+    art_1721_mask_1300 = art_raw >= 0.05
+
+    mode_raw1 = np.exp(-0.5 * ((wn_1300 - 1580.0) / 60.0) ** 2) - 0.5 * np.exp(
+        -0.5 * ((wn_1300 - 1250.0) / 50.0) ** 2
+    )
+    mode_raw1[g_fit_mask_1300] = 0.0
+    mode_vec_1300 = mode_raw1 / max(float(linalg.norm(mode_raw1)), 1e-12)
+
+    mode_raw2 = np.exp(-0.5 * ((wn_2850 - 2970.0) / 55.0) ** 2) - 0.4 * np.exp(
+        -0.5 * ((wn_2850 - 2750.0) / 60.0) ** 2
+    )
+    mode_vec_2850 = mode_raw2 / max(float(linalg.norm(mode_raw2)), 1e-12)
+
+    out = (
+        g_1300,
+        g_2850,
+        g_fit_mask_1300,
+        g_dom_mask_1300,
+        g_dom_mask_2850,
+        env_1300,
+        env_2850,
+        art_1721_1300,
+        art_1721_mask_1300,
+        mode_vec_1300,
+        mode_vec_2850,
+    )
+    for arr in out:
+        arr.setflags(write=False)
+    return out
+
+
+@lru_cache(maxsize=8)
+def _cached_glycerol_matrix_modes(compact_grid: bool) -> tuple[np.ndarray, np.ndarray]:
+    """Memoize 12 orthogonal glycerol-band matrix-shape/baseline modes zero outside glycerol channels."""
+    (
+        _g1,
+        _g2,
+        _g_fit,
+        g_dom_1300,
+        g_dom_2850,
+        *_rest,
+    ) = _cached_pathology_bases(compact_grid)
+    step = 10.0 if compact_grid else 1.0
+    wn_1300 = np.arange(734.0, 1788.0 + 0.5 * step, step, dtype=float)
+    wn_2850 = np.arange(2451.0, 3197.0 + 0.5 * step, step, dtype=float)
+    centers_1300 = (842.0, 858.0, 918.0, 932.0, 975.0, 988.0, 1052.0, 1068.0, 1108.0, 1118.0, 1458.0, 1472.0)
+    m1_list: list[np.ndarray] = []
+    m2_list: list[np.ndarray] = []
+    for idx, c1 in enumerate(centers_1300):
+        v1 = np.exp(-0.5 * ((wn_1300 - c1) / 14.0) ** 2) - 0.6 * np.exp(
+            -0.5 * ((wn_1300 - centers_1300[(idx + 3) % len(centers_1300)]) / 16.0) ** 2
+        )
+        v1 = np.where(g_dom_1300, v1, 0.0)
+        n1 = float(linalg.norm(v1))
+        m1_list.append(v1 / max(n1, 1e-12))
+
+        c2 = 2876.0 + 3.0 * idx
+        v2 = np.exp(-0.5 * ((wn_2850 - c2) / 10.0) ** 2) - 0.6 * np.exp(
+            -0.5 * ((wn_2850 - (2905.0 - 2.0 * idx)) / 10.0) ** 2
+        )
+        v2 = np.where(g_dom_2850, v2, 0.0)
+        n2 = float(linalg.norm(v2))
+        m2_list.append(v2 / max(n2, 1e-12))
+    B1 = np.ascontiguousarray(np.vstack(m1_list), dtype=np.float64)
+    B2 = np.ascontiguousarray(np.vstack(m2_list), dtype=np.float64)
+    B1.setflags(write=False)
+    B2.setflags(write=False)
+    return B1, B2
+
+
 @dataclass(slots=True)
 class _SyntheticCohortState:
     rng: np.random.Generator
@@ -275,6 +451,15 @@ class _SyntheticCohortState:
     exclusions: list[dict[str, Any]]
     n_maps_per_sample: np.ndarray | None
     eff_cfg: PairedLipidConfig
+    pathology_active: bool = False
+    apply_pre_snv_closure: bool = False
+    apply_pre_snv_subtraction: bool = False
+    include_mode_covariate: bool = False
+    screen_runs_artifacts: bool = False
+    sample_modes: np.ndarray | None = None
+    mode_offset_scale: float = 0.0
+    run_mask_1300: np.ndarray | None = None
+    compact_grid: bool = False
 
 
 def _prepare_synthetic_cohort_state(
@@ -308,6 +493,16 @@ def _prepare_synthetic_cohort_state(
     map_spatial_scale: float,
     covariate_missing_rate: float,
     qc_sample_dropout_fraction: float,
+    additive_matrix_scale: float = 0.0,
+    apply_pre_snv_closure: bool = False,
+    apply_pre_snv_subtraction: bool = False,
+    bimodal_mode_scale: float = 0.0,
+    include_mode_covariate: bool = False,
+    discrete_block_step: float = 0.0,
+    consecutive_pair_lag1: float = 0.0,
+    batch_artifact_fraction: float = 0.0,
+    batch_artifact_n_runs: int = 0,
+    screen_runs_artifacts: bool = False,
 ) -> _SyntheticCohortState:
     """Validate synthetic DGP arguments and materialize participant/sample state with fixed RNG order."""
     if subset_mode not in SUBSET_MODES:
@@ -322,6 +517,19 @@ def _prepare_synthetic_cohort_state(
         raise ValueError(
             f"qc_sample_dropout_fraction must lie in [0, 1); got {qc_sample_dropout_fraction}."
         )
+    for _pname, _pval in (
+        ("additive_matrix_scale", additive_matrix_scale),
+        ("bimodal_mode_scale", bimodal_mode_scale),
+        ("discrete_block_step", discrete_block_step),
+    ):
+        if not math.isfinite(float(_pval)) or float(_pval) < 0.0:
+            raise ValueError(f"{_pname} must be finite and non-negative; got {_pval}.")
+    if not math.isfinite(float(consecutive_pair_lag1)) or not (0.0 <= float(consecutive_pair_lag1) < 1.0):
+        raise ValueError(f"consecutive_pair_lag1 must lie in [0, 1); got {consecutive_pair_lag1}.")
+    if not math.isfinite(float(batch_artifact_fraction)) or not (0.0 <= float(batch_artifact_fraction) <= 1.0):
+        raise ValueError(f"batch_artifact_fraction must lie in [0, 1]; got {batch_artifact_fraction}.")
+    if batch_artifact_n_runs < 0:
+        raise ValueError(f"batch_artifact_n_runs must be non-negative; got {batch_artifact_n_runs}.")
 
     rng = np.random.default_rng(seed)
     has_nuisance = n_nuisance_modes > 0 and (nuisance_part_scale > 0.0 or nuisance_sample_scale > 0.0)
@@ -573,6 +781,150 @@ def _prepare_synthetic_cohort_state(
         "plt_10e9_l": plt_cnt.astype(float),
     }
     eff_cfg = PairedLipidConfig() if cfg is None else cfg
+
+    pathology_active = (
+        additive_matrix_scale > 0.0
+        or apply_pre_snv_closure
+        or apply_pre_snv_subtraction
+        or bimodal_mode_scale > 0.0
+        or include_mode_covariate
+        or discrete_block_step > 0.0
+        or consecutive_pair_lag1 > 0.0
+        or batch_artifact_fraction > 0.0
+        or batch_artifact_n_runs > 0
+        or screen_runs_artifacts
+    )
+    sample_modes: np.ndarray | None = None
+    mode_offset_scale = 0.0
+    run_mask_1300: np.ndarray | None = None
+
+    if pathology_active:
+        (
+            g_1300,
+            g_2850,
+            _g_fit_mask_1300,
+            _g_dom_mask_1300,
+            _g_dom_mask_2850,
+            env_1300,
+            env_2850,
+            art_1721_1300,
+            art_1721_mask_1300,
+            mode_vec_1300,
+            mode_vec_2850,
+        ) = _cached_pathology_bases(bool(compact_grid))
+        path_rng = np.random.default_rng(np.random.SeedSequence([int(seed), 3018]))
+
+        # Scale baseline bio signal inside the unnormalized 10% biological fraction when closure applies,
+        # while keeping non-LDL biological/technical envelope variance strong enough that 1/alpha closure
+        # dominates T/W unless glycerol is subtracted before SNV.
+        if apply_pre_snv_closure:
+            sample_factors[:, 0] *= 0.25
+            sample_factors[:, 1] *= 0.55
+            sample_factors[:, 2] *= 0.55
+            if sample_factors.shape[1] > 3:
+                sample_factors[:, 3:] *= 0.40
+
+        # AR(1) consecutive-pair drift process (S20) along sample sequence.
+        ar1_s = np.zeros(n_samples, dtype=float)
+        if consecutive_pair_lag1 > 0.0:
+            rho = float(consecutive_pair_lag1)
+            innov_scale = math.sqrt(1.0 - rho * rho)
+            eta = path_rng.normal(0.0, 1.0, size=n_samples)
+            ar1_s[0] = eta[0]
+            for s_idx in range(1, n_samples):
+                ar1_s[s_idx] = rho * ar1_s[s_idx - 1] + innov_scale * eta[s_idx]
+
+        # Bimodal FP/SS acquisition mode (S19 / S19b): p_SS = 0.58, 1 mixed A/B pair when n_paired >= 2.
+        mode_mult_s = np.ones(n_samples, dtype=float)
+        if bimodal_mode_scale > 0.0 or include_mode_covariate:
+            mode_p = (path_rng.random(n_participants) < 0.58).astype(int)
+            sample_modes = mode_p[sample_p_idx].copy()
+            if n_paired >= 2:
+                mix_pos = int(path_rng.integers(0, n_paired))
+                mix_b = int(pair_b_indices[mix_pos])
+                sample_modes[mix_b] = 1 - int(sample_modes[int(pair_a_indices[mix_pos])])
+            if bimodal_mode_scale > 0.0:
+                hi_mult = math.sqrt(float(bimodal_mode_scale))
+                lo_mult = 1.0 / hi_mult
+                mode_mult_s = np.where(sample_modes == 1, hi_mult, lo_mult)
+                mode_offset_scale = 0.65
+                sample_factors = np.column_stack([sample_factors, mode_offset_scale * sample_modes.astype(float)])
+                basis_1300 = np.vstack([basis_1300, mode_vec_1300[None, :]])
+                basis_2850 = np.vstack([basis_2850, mode_vec_2850[None, :]])
+            if include_mode_covariate:
+                cov_df = cov_df.copy()
+                cov_df["acquisition_mode"] = np.where(mode_p == 1, "SS", "FP")
+
+        # Discrete sample block jump (S20): early <= 0.77 * LABEL_RANGE vs late > 0.77 * LABEL_RANGE.
+        block_mult_s = np.ones(n_samples, dtype=float)
+        if discrete_block_step > 0.0:
+            late_s = sample_lbls > (0.77 * LABEL_RANGE)
+            block_mult_s = np.where(late_s, 1.0 + float(discrete_block_step), 1.0)
+            # Non-monotone block baseline shift that linear sample_label_trend cannot absorb.
+            block_shift = np.where(late_s, 0.45 * float(discrete_block_step), 0.0)
+            sample_factors = np.column_stack([sample_factors, block_shift])
+            basis_1300 = np.vstack([basis_1300, mode_vec_1300[None, :]])
+            basis_2850 = np.vstack([basis_2850, mode_vec_2850[None, :]])
+
+        # Additive glycerol matrix + positive biological envelope + glycerol-band matrix shape modes.
+        if additive_matrix_scale > 0.0 or apply_pre_snv_closure:
+            alpha_p = path_rng.normal(0.0, 0.80, size=n_participants)
+            alpha_s_noise = path_rng.normal(0.0, 0.22, size=n_samples)
+            base_scale = float(additive_matrix_scale) if additive_matrix_scale > 0.0 else 1.0
+            alpha_is = (
+                base_scale
+                * mode_mult_s
+                * block_mult_s
+                * np.exp(alpha_p[sample_p_idx] + alpha_s_noise + 0.35 * ar1_s)
+            )
+            env_p = path_rng.normal(0.0, 0.45, size=n_participants)
+            env_s_noise = path_rng.normal(0.0, 0.12, size=n_samples)
+            b_env_is = np.clip(
+                1.0 + env_p[sample_p_idx] + env_s_noise + 0.25 * ar1_s + (0.20 * (block_mult_s - 1.0)),
+                0.25,
+                4.0,
+            )
+            gm_b1, gm_b2 = _cached_glycerol_matrix_modes(bool(compact_grid))
+            n_gm = int(gm_b1.shape[0])
+            gm_decay = 0.92 ** np.arange(n_gm, dtype=float)
+            gm_p = path_rng.normal(0.0, 1.0, size=(n_participants, n_gm)) * (1.20 * gm_decay)[None, :]
+            gm_s = path_rng.normal(0.0, 1.0, size=(n_samples, n_gm)) * (0.25 * gm_decay)[None, :]
+            gm_factors = (gm_p[sample_p_idx] + gm_s) * (alpha_is[:, None] / max(base_scale, 1.0))
+            sample_factors = np.column_stack([sample_factors, alpha_is, b_env_is, gm_factors])
+            basis_1300 = np.vstack([basis_1300, g_1300[None, :], env_1300[None, :], gm_b1])
+            basis_2850 = np.vstack([basis_2850, g_2850[None, :], env_2850[None, :], gm_b2])
+
+        # Intermittent contiguous-run 1721 cm^-1 batch artifact (S21 / S21b).
+        if batch_artifact_fraction > 0.0 and batch_artifact_n_runs > 0:
+            art_part = _place_contiguous_runs(n_participants, float(batch_artifact_fraction), int(batch_artifact_n_runs))
+            art_p_amp = np.where(art_part, np.clip(4.8 + 1.4 * path_rng.normal(0.0, 1.0, size=n_participants), 1.5, 10.0), 0.0)
+            art_s_amp = np.where(
+                art_part[sample_p_idx],
+                np.maximum(0.5, art_p_amp[sample_p_idx] + 0.35 * path_rng.normal(0.0, 1.0, size=n_samples)),
+                0.0,
+            )
+            sample_factors = np.column_stack([sample_factors, art_s_amp])
+            basis_1300 = np.vstack([basis_1300, art_1721_1300[None, :]])
+            basis_2850 = np.vstack([basis_2850, np.zeros_like(wn_2850)[None, :]])
+
+            if screen_runs_artifacts:
+                runs_z = _wald_wolfowitz_runs_z(art_part)
+                art_icc = 0.0
+                if paired_p_indices.size >= 2:
+                    a_vals = art_s_amp[pair_a_indices]
+                    b_vals = art_s_amp[pair_b_indices]
+                    mu_ab = 0.5 * (a_vals + b_vals)
+                    ms_r = float(2.0 * np.var(mu_ab, ddof=1))
+                    ms_e = float(0.5 * np.mean((a_vals - b_vals) ** 2))
+                    denom_icc = ms_r + ms_e
+                    art_icc = (ms_r - ms_e) / denom_icc if denom_icc > 1e-12 else 0.0
+                if runs_z < -3.0 and art_icc > 0.80:
+                    run_mask_1300 = art_1721_mask_1300
+
+        sample_factors = np.ascontiguousarray(sample_factors, dtype=np.float64)
+        basis_1300 = np.ascontiguousarray(basis_1300, dtype=np.float64)
+        basis_2850 = np.ascontiguousarray(basis_2850, dtype=np.float64)
+
     return _SyntheticCohortState(
         rng=rng,
         wn_1300=wn_1300,
@@ -605,7 +957,80 @@ def _prepare_synthetic_cohort_state(
         exclusions=exclusions,
         n_maps_per_sample=n_maps_per_sample,
         eff_cfg=eff_cfg,
+        pathology_active=pathology_active,
+        apply_pre_snv_closure=bool(apply_pre_snv_closure),
+        apply_pre_snv_subtraction=bool(apply_pre_snv_subtraction),
+        include_mode_covariate=bool(include_mode_covariate),
+        screen_runs_artifacts=bool(screen_runs_artifacts),
+        sample_modes=sample_modes,
+        mode_offset_scale=mode_offset_scale,
+        run_mask_1300=run_mask_1300,
+        compact_grid=bool(compact_grid),
     )
+
+
+def _postprocess_pathology_sample_chunk(
+    state: _SyntheticCohortState,
+    chunk_1300: np.ndarray,
+    chunk_2850: np.ndarray,
+    sample_indices: np.ndarray | slice,
+) -> None:
+    """Apply pre-SNV mode centering, glycerol subtraction, runs-masking, and SNV/area closure in place."""
+    if not state.pathology_active:
+        return
+    (
+        g_1300,
+        g_2850,
+        g_fit_mask_1300,
+        g_dom_mask_1300,
+        g_dom_mask_2850,
+        _env_1300,
+        _env_2850,
+        _art_1721_1300,
+        _art_1721_mask_1300,
+        mode_vec_1300,
+        mode_vec_2850,
+    ) = _cached_pathology_bases(state.compact_grid)
+
+    if state.include_mode_covariate and state.sample_modes is not None and state.mode_offset_scale > 0.0:
+        m_sub = state.sample_modes[sample_indices].astype(float)[:, None]
+        chunk_1300 -= (state.mode_offset_scale * m_sub) * mode_vec_1300[None, :]
+        chunk_2850 -= (state.mode_offset_scale * m_sub) * mode_vec_2850[None, :]
+
+    mask_1300 = np.zeros(state.wn_1300.size, dtype=bool)
+    mask_2850 = np.zeros(state.wn_2850.size, dtype=bool)
+
+    if state.apply_pre_snv_subtraction:
+        g1_fit = g_1300[g_fit_mask_1300]
+        denom_g1 = float(g1_fit @ g1_fit)
+        if denom_g1 > 1e-12:
+            alpha_hat = (chunk_1300[:, g_fit_mask_1300] @ g1_fit) / denom_g1
+            chunk_1300 -= alpha_hat[:, None] * g_1300[None, :]
+            chunk_2850 -= alpha_hat[:, None] * g_2850[None, :]
+        mask_1300 |= g_dom_mask_1300
+        mask_2850 |= g_dom_mask_2850
+
+    if state.screen_runs_artifacts and state.run_mask_1300 is not None:
+        mask_1300 |= state.run_mask_1300
+
+    if np.any(mask_1300):
+        chunk_1300[:, mask_1300] = 0.0
+    if np.any(mask_2850):
+        chunk_2850[:, mask_2850] = 0.0
+
+    if state.apply_pre_snv_closure:
+        active_1300 = ~mask_1300
+        sub1 = chunk_1300[:, active_1300]
+        m1 = np.mean(sub1, axis=1, keepdims=True)
+        s1 = np.std(sub1, axis=1, keepdims=True)
+        chunk_1300[:, active_1300] = (sub1 - m1) / np.maximum(s1, 1e-12)
+        if np.any(mask_1300):
+            chunk_1300[:, mask_1300] = 0.0
+
+        area2 = np.trapezoid(np.abs(chunk_2850), x=state.wn_2850, axis=1)[:, None]
+        chunk_2850 /= np.maximum(area2, 1e-12)
+        if np.any(mask_2850):
+            chunk_2850[:, mask_2850] = 0.0
 
 
 def _alloc_chunk_buffers(
@@ -712,6 +1137,16 @@ def generate_synthetic_cohort(
     map_spatial_scale: float = 0.0,
     covariate_missing_rate: float = 0.0,
     qc_sample_dropout_fraction: float = 0.0,
+    additive_matrix_scale: float = 0.0,
+    apply_pre_snv_closure: bool = False,
+    apply_pre_snv_subtraction: bool = False,
+    bimodal_mode_scale: float = 0.0,
+    include_mode_covariate: bool = False,
+    discrete_block_step: float = 0.0,
+    consecutive_pair_lag1: float = 0.0,
+    batch_artifact_fraction: float = 0.0,
+    batch_artifact_n_runs: int = 0,
+    screen_runs_artifacts: bool = False,
 ) -> tuple[CohortDataset, dict[str, Any]]:
     """Generate a synthetic paired Raman cohort with known latent biological and technical factors.
 
@@ -751,6 +1186,16 @@ def generate_synthetic_cohort(
         map_spatial_scale=map_spatial_scale,
         covariate_missing_rate=covariate_missing_rate,
         qc_sample_dropout_fraction=qc_sample_dropout_fraction,
+        additive_matrix_scale=additive_matrix_scale,
+        apply_pre_snv_closure=apply_pre_snv_closure,
+        apply_pre_snv_subtraction=apply_pre_snv_subtraction,
+        bimodal_mode_scale=bimodal_mode_scale,
+        include_mode_covariate=include_mode_covariate,
+        discrete_block_step=discrete_block_step,
+        consecutive_pair_lag1=consecutive_pair_lag1,
+        batch_artifact_fraction=batch_artifact_fraction,
+        batch_artifact_n_runs=batch_artifact_n_runs,
+        screen_runs_artifacts=screen_runs_artifacts,
     )
 
     p1 = int(state.wn_1300.size)
@@ -787,6 +1232,10 @@ def generate_synthetic_cohort(
             sample_1300[s0:s1] += b1_c
             _median_maps(n2_c, sample_2850[s0:s1], drop_local, destructive=True)
             sample_2850[s0:s1] += b2_c
+            if state.pathology_active:
+                _postprocess_pathology_sample_chunk(
+                    state, sample_1300[s0:s1], sample_2850[s0:s1], slice(s0, s1)
+                )
 
         dataset = CohortDataset(
             participant_ids=state.p_ids,
@@ -870,6 +1319,19 @@ def generate_synthetic_cohort(
             cfg=state.eff_cfg,
             subset_mode=subset_mode,
         )
+        if state.pathology_active:
+            orig_s_idx = np.fromiter(
+                (int(str(sid).rsplit("_", 1)[-1]) - 1 for sid in dataset.sample_ids),
+                dtype=int,
+                count=dataset.n_samples,
+            )
+            s1_proc = dataset.sample_1300.copy()
+            s2_proc = dataset.sample_2850.copy()
+            _postprocess_pathology_sample_chunk(state, s1_proc, s2_proc, orig_s_idx)
+            s1_proc.setflags(write=False)
+            s2_proc.setflags(write=False)
+            dataset.sample_1300 = s1_proc
+            dataset.sample_2850 = s2_proc
         # Preserve fixed-range label_scale = LABEL_RANGE / (2 * n_participants) across all subset
         # modes so synthetic label covariates never extrapolate between training and test sizes.
         label_scale = LABEL_RANGE / float(2 * n_participants)
@@ -931,6 +1393,16 @@ def generate_synthetic_external_test_arrays(
     map_spatial_scale: float = 0.0,
     covariate_missing_rate: float = 0.0,
     qc_sample_dropout_fraction: float = 0.0,
+    additive_matrix_scale: float = 0.0,
+    apply_pre_snv_closure: bool = False,
+    apply_pre_snv_subtraction: bool = False,
+    bimodal_mode_scale: float = 0.0,
+    include_mode_covariate: bool = False,
+    discrete_block_step: float = 0.0,
+    consecutive_pair_lag1: float = 0.0,
+    batch_artifact_fraction: float = 0.0,
+    batch_artifact_n_runs: int = 0,
+    screen_runs_artifacts: bool = False,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, pd.DataFrame, np.ndarray, bool]:
     """Stream synthetic external test data directly to participant-level arrays without sample matrices."""
     state = _prepare_synthetic_cohort_state(
@@ -963,6 +1435,16 @@ def generate_synthetic_external_test_arrays(
         map_spatial_scale=map_spatial_scale,
         covariate_missing_rate=covariate_missing_rate,
         qc_sample_dropout_fraction=qc_sample_dropout_fraction,
+        additive_matrix_scale=additive_matrix_scale,
+        apply_pre_snv_closure=apply_pre_snv_closure,
+        apply_pre_snv_subtraction=apply_pre_snv_subtraction,
+        bimodal_mode_scale=bimodal_mode_scale,
+        include_mode_covariate=include_mode_covariate,
+        discrete_block_step=discrete_block_step,
+        consecutive_pair_lag1=consecutive_pair_lag1,
+        batch_artifact_fraction=batch_artifact_fraction,
+        batch_artifact_n_runs=batch_artifact_n_runs,
+        screen_runs_artifacts=screen_runs_artifacts,
     )
 
     if subset_mode == "all_eligible":
@@ -1140,6 +1622,9 @@ def generate_synthetic_external_test_arrays(
         if not np.any(role_c):
             continue
 
+        if state.pathology_active:
+            _postprocess_pathology_sample_chunk(state, chunk_1300, chunk_2850, slice(s0, s1))
+
         for j, (_, block, selector) in enumerate(band_slices):
             source = chunk_1300 if block == "1300" else chunk_2850
             np.mean(source[:, selector], axis=1, out=chunk_band[:, j])
@@ -1226,6 +1711,16 @@ def generate_synthetic_external_test(
     map_spatial_scale: float = 0.0,
     covariate_missing_rate: float = 0.0,
     qc_sample_dropout_fraction: float = 0.0,
+    additive_matrix_scale: float = 0.0,
+    apply_pre_snv_closure: bool = False,
+    apply_pre_snv_subtraction: bool = False,
+    bimodal_mode_scale: float = 0.0,
+    include_mode_covariate: bool = False,
+    discrete_block_step: float = 0.0,
+    consecutive_pair_lag1: float = 0.0,
+    batch_artifact_fraction: float = 0.0,
+    batch_artifact_n_runs: int = 0,
+    screen_runs_artifacts: bool = False,
 ) -> PreparedExternalTest:
     """Build a read-only streaming PreparedExternalTest directly without sample-level spectra."""
     from src.analysis.paired_lipid.nested_cv import PreparedExternalTest
@@ -1263,6 +1758,16 @@ def generate_synthetic_external_test(
             map_spatial_scale=map_spatial_scale,
             covariate_missing_rate=covariate_missing_rate,
             qc_sample_dropout_fraction=qc_sample_dropout_fraction,
+            additive_matrix_scale=additive_matrix_scale,
+            apply_pre_snv_closure=apply_pre_snv_closure,
+            apply_pre_snv_subtraction=apply_pre_snv_subtraction,
+            bimodal_mode_scale=bimodal_mode_scale,
+            include_mode_covariate=include_mode_covariate,
+            discrete_block_step=discrete_block_step,
+            consecutive_pair_lag1=consecutive_pair_lag1,
+            batch_artifact_fraction=batch_artifact_fraction,
+            batch_artifact_n_runs=batch_artifact_n_runs,
+            screen_runs_artifacts=screen_runs_artifacts,
         )
     )
     return PreparedExternalTest.from_arrays(

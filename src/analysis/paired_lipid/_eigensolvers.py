@@ -15,23 +15,6 @@ from src.analysis.paired_lipid._backend import (
 )
 
 
-def _fast_top1_eigvalsh(xp: Any, G_batch: Any, sw: Any, Q0: Any) -> Any:
-    """QR-free 2-step subspace Rayleigh-Ritz for the leading eigenvalue of a PSD batch."""
-    Y = G_batch @ (sw[:, :, None] * Q0[None, :, :])
-    Y = G_batch @ Y
-    YtY = xp.swapaxes(Y, -1, -2) @ Y
-    YtY = 0.5 * (YtY + xp.swapaxes(YtY, -1, -2))
-    d, V = xp.linalg.eigh(YtY)
-    d_max = xp.maximum(d[:, -1:], 1e-24)
-    valid = d > (1e-18 * d_max)
-    inv_s = xp.where(valid, 1.0 / xp.sqrt(xp.maximum(d, 1e-30)), 0.0)
-    Q = Y @ (V * inv_s[:, None, :])
-    GQ = G_batch @ Q
-    H = xp.swapaxes(Q, -1, -2) @ GQ
-    H = 0.5 * (H + xp.swapaxes(H, -1, -2))
-    return xp.linalg.eigvalsh(H)[:, -1]
-
-
 def _fast_top1_eigvalsh_from_gram(
     xp: Any,
     K_div: Any,

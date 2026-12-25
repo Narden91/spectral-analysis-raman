@@ -1,103 +1,57 @@
-# HPC runbook
+# HPC Runbook (CSC Roihu)
 
-Checklist for the manuscript ML campaign on Roihu. Run every command from the
-repository root on `roihu-cpu`. Tick a box only when the expected files exist.
-Background and troubleshooting: [README.md](README.md).
+Run every command from the repository root on `roihu-cpu`. Tick each box only after the stated output exists. Details: [README.md](README.md), [roihu_cheatsheet.md](roihu_cheatsheet.md).
 
-## 1. Setup
+## 1. Stage-2 Confirmatory Simulation (`S18`–`S21b`, `R = 1,000`, `B = 2,000`) — Pending
 
-- [x] Export the scheduler settings (or add them to `~/.bashrc`)
-
+- [ ] Set scheduler account and partition
   ```bash
   export SBATCH_ACCOUNT=project_2019570 SBATCH_PARTITION=small
   ```
-
-- [x] Budget is sufficient: `csc-projects` (CPU BU remaining)
-- [x] Preflight passes
-
+- [ ] Check remaining CPU BU (`csc-projects`)
+- [ ] Verify Stage-2 script inventory
   ```bash
-  bash slurm_jobs/preflight.sh --scope simulation --skip-audit --require-scheduler
+  uv run pytest tests/test_stage2_slurm_inventory.py -q
   ```
-
-## 2. Simulation
-
-- [x] Submit (skips jobs already running or finished; rerun after timeouts)
-
+- [ ] Preview submission (submits nothing)
   ```bash
-  bash slurm_jobs/submit_02_simulation.sh --dry-run
-  bash slurm_jobs/submit_02_simulation.sh          # all; or: ... 05 11  (selected)
+  bash slurm_jobs/submit_05_stage2_simulation.sh --approve --dry-run
   ```
-
-- [x] Monitor: `squeue --me` and `tail -f Results_manuscript_ml/slurm_logs/<name>-<jobid>.out`
-
-Expected files: `validation/<scenario>/simulation_scenarios_summary.csv` and
-`simulation_calibration_report.csv`; for 18,
-`validation/mde_signal_curve/simulation_mde_curve.csv`.
-
-- [x] 01 `linear_biological_signal`
-- [x] 02 `no_association_reference`
-- [x] 03 `nonlinear_proxy_linear_covariates`
-- [x] 04 `nonlinear_proxy_quadratic_covariates`
-- [x] 05 `systematic_ab_shift_and_label_drift`
-- [x] 06 `formula_linked_friedewald_ldl`
-- [x] 07 `anchor_correlation_none`
-- [x] 08 `anchor_correlation_high`
-- [x] 09 `qc_map_dropout`
-- [x] 10 `ablation_no_technical_covariates`
-- [x] 11 `high_dim_technical_nuisance`
-- [x] 12 `strong_shared_preparation`
-- [x] 13 `correlated_ab_sample_errors`
-- [x] 14 `unequal_ab_sample_errors`
-- [x] 15 `nonlinear_spectral_signal`
-- [x] 16 `correlated_within_sample_maps`
-- [x] 17 `covariate_missingness`
-- [x] 18 MDE curve
-
-- [x] After the first jobs finish, check cost and efficiency: `seff <jobid>`
-  (expect ≥80% CPU efficiency, billed on CPU, ~14 BU per scenario;
-  checked 2026-11-28: 93–95% for scenarios 02 and 18, 70% for the 16-core
-  scenario 01 run)
-- [x] Merge reports → `Results_manuscript_ml/validation_merged/`
-
+- [ ] Submit all 7 jobs (or append scenario substrings, e.g. `s18 s21`; rerun after timeout to resume)
   ```bash
-  uv run python slurm_jobs/merge_simulation_reports.py
+  bash slurm_jobs/submit_05_stage2_simulation.sh --approve
   ```
-
-## 3. Cohort
-
-Do not start until outcome analysis is authorized.
-
-- [x] Rebuild and strict-validate the store (done 2026-11-28: 1452 files,
-  147 subjects, strict validation passed). Repeat only if the raw data,
-  clinical metadata or preprocessing code change:
-
+- [ ] Monitor jobs and logs
   ```bash
-  uv run scripts/manage_data_store.py prepare
+  squeue --me
+  tail -f Results_manuscript_ml/slurm_logs/<job-name>-<jobid>.out
   ```
+- [ ] Check CPU efficiency and BU cost after first completion (`seff <jobid>`)
 
-- [x] Cohort preflight reported `ready_for_cohort_evaluation=true` (2026-11-28)
+Tick each scenario when `Results_manuscript_ml/validation_stage2/<scenario>/run_provenance_simulation_calibration.json` exists:
 
+- [ ] `s18_glycerol_closure_pre_snv`
+- [ ] `s18b_glycerol_pre_snv_subtracted`
+- [ ] `s19_bimodal_acquisition_regime_omitted`
+- [ ] `s19b_bimodal_acquisition_regime_modeled`
+- [ ] `s20_nonmonotone_block_drift_consecutive_pairs`
+- [ ] `s21_intermittent_contiguous_batch_artifact`
+- [ ] `s21b_intermittent_batch_artifact_screened`
+
+- [ ] Merge all 7 scenario reports into `Results_manuscript_ml/validation_stage2_merged/`
   ```bash
-  bash slurm_jobs/preflight.sh --scope cohort --audit --require-scheduler
+  uv run python slurm_jobs/merge_stage2_simulation_reports.py
   ```
+- [ ] Confirm merged outputs exist: `simulation_calibration_report.csv`, `simulation_scenarios_summary.csv`, `merge_manifest.json`, `run_provenance_validation_stage2.json`
+- [ ] Sync `Results_manuscript_ml/validation_stage2_merged/` to local workspace, switch `build_figures.py` and `build_results.py` from `validation_stage2_dev/` to `validation_stage2_merged/`, and rebuild manuscript PDFs
 
-- [x] Submit (audit first, outcome jobs run `afterok`)
+## 2. Stage-1 Simulation and Cohort (`01`–`04`) — Completed (2026-11-28)
 
-  ```bash
-  bash slurm_jobs/submit_cohort.sh --approve --dry-run
-  bash slurm_jobs/submit_cohort.sh --approve
-  ```
+Reference commands for locked `config/manuscript_ml.yaml` (`SHA-256 39aef823...`):
 
-  Per stage instead: `submit_01_readiness.sh`, then
-  `submit_03_cohort_primary.sh --approve` and
-  `submit_04_cohort_sensitivity.sh --approve`.
-
-- [x] Readiness audit → `readiness_review/`
-- [x] Primary point estimate → `cohort_primary_point/`
-- [x] Primary bootstrap interval → `cohort_primary_bootstrap/`
-- [x] Sensitivity and secondary endpoints → `cohort_sensitivity/`
-
-Completed 2026-11-28, jobs 3527538–3527541, all `COMPLETED` (exit 0, empty `.err`).
-Bootstrap interval used 2000 draws. Wall times were 6–40 s, so the per-job
-CPU efficiency is low (3–31%) and the requested 128 CPUs / 240 GB are
-oversized for this cohort; reduce them in the `.sbatch` files for any rerun.
+- [x] Simulation preflight: `bash slurm_jobs/preflight.sh --scope simulation --skip-audit --require-scheduler`
+- [x] Stage-1 simulations (`S01`–`S17` + MDE): `bash slurm_jobs/submit_02_simulation.sh`
+- [x] Merge Stage-1 reports: `uv run python slurm_jobs/merge_simulation_reports.py` (`Results_manuscript_ml/validation_merged/`)
+- [x] Data store build: `uv run scripts/manage_data_store.py prepare`
+- [x] Cohort preflight: `bash slurm_jobs/preflight.sh --scope cohort --audit --require-scheduler`
+- [x] Cohort jobs (`01`, `03`, `04`): `bash slurm_jobs/submit_cohort.sh --approve` (`readiness_review/`, `cohort_primary_point/`, `cohort_primary_bootstrap/`, `cohort_sensitivity/`)

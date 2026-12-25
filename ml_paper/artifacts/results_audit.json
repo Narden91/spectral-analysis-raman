@@ -40,9 +40,15 @@
     "Results_manuscript_ml\\cohort_sensitivity\\outer_partition_seed_sensitivity.csv": "efa74dfa169bfa3e206833e00903d377fdc68a69e22ce2d0849d4e06f32c1633",
     "Results_manuscript_ml\\cohort_sensitivity\\run_provenance_sensitivity_and_secondary.json": "bff7bc4b627dd89ddba8c51e95a1ed25216788d55d646abd5ea3a99e40450362",
     "Results_manuscript_ml\\cohort_sensitivity\\secondary_endpoints_summary.csv": "353ba5c13e0d0ba3c8b07c91be5e6f2bd888c70316c7ecc081a2b65fabbfed63",
+    "Results_manuscript_ml\\glycerol_diagnostics\\cohort_preanalytical_summary.json": "86b472f84d359ec2098a6b3019956663a3d4e56a1a5922a304ec885bec388e18",
+    "Results_manuscript_ml\\glycerol_diagnostics\\fold_loading_decomposition.csv": "d3e9d1544ef0e396c4a571bc1478b9914219586019e69f5c09a41e442c9ceea8",
+    "Results_manuscript_ml\\glycerol_diagnostics\\repeatability_rescue_summary.csv": "5eaf5acb4b665f2ab2e51d65d56a421430d15b29520e25760686900f799c2cb9",
+    "Results_manuscript_ml\\glycerol_diagnostics\\retrieval_band_decomposition.csv": "6427a5f9b37aaf58dcc24e00b49aa60fdd832d2c956a5e42c9ce54e966e33184",
     "Results_manuscript_ml\\validation_merged\\simulation_calibration_report.csv": "564275be6457e6e8694970b7ac5fd74f62b8477a32c2dd4cc3d8f9f5bc8e4c39",
     "Results_manuscript_ml\\validation_merged\\simulation_mde_curve.csv": "fd4ad2039b3cb39ed1aa0946bdb0867e2556d997612dc1758dd0b7019e4ac9f4",
-    "Results_manuscript_ml\\validation_merged\\simulation_scenarios_summary.csv": "61204f5d913aa3e762a93368ecbb3e05d1a26ccaf512a31a1ff0407e7c35ebbf"
+    "Results_manuscript_ml\\validation_merged\\simulation_scenarios_summary.csv": "61204f5d913aa3e762a93368ecbb3e05d1a26ccaf512a31a1ff0407e7c35ebbf",
+    "Results_manuscript_ml\\validation_stage2_dev\\simulation_calibration_report.csv": "581e9d64f7deb306805b3bc16420c51a8624027c762af5caec93f1444666b34e",
+    "Results_manuscript_ml\\validation_stage2_dev\\simulation_scenarios_summary.csv": "310cd18ba510c80a542ad19fa6af26522e5be8a4184e75e57abfad5d8dcc4f07"
   },
   "limits": [
     "No patient-level rows exported",
@@ -55,7 +61,30 @@
   "merged_reports_match_scenario_sources": true,
   "n_participants": 92,
   "point_and_bootstrap_csvs_identical": true,
-  "report_builder_sha256": "d60922441f285ce65bfeb5734bdf0f2a115d87c2f3d8f87c416ba4983232108f",
+  "report_builder_sha256": "b47f92f0b87dd52e1ad7f985e18663f18053854e39c3990592d037abe19f0c65",
   "review_date": "2026-11-28",
-  "source": "Saved study outputs; no model refitting"
+  "source": "Saved study outputs; no model refitting",
+  "track1_summary": {
+    "batch_1721_icc_a1_raw": 0.9459024696067612,
+    "batch_1721_participant_runs_p": 3.658220564112481e-06,
+    "batch_1721_sample_runs_p": 2.594428832081182e-22,
+    "glycerol_ch_median_pct": 88.92473875468423,
+    "glycerol_fp_median_pct": 92.65521535209044,
+    "review_date": "2026-12-25",
+    "ss_over_fp_alpha_ratio": 2.09789518950876,
+    "stage2_dev_is_confirmatory": false,
+    "stage2_dev_max_dataset_failure_rate": 0.0,
+    "stage2_dev_n_bootstraps": 250,
+    "stage2_dev_n_repetitions": 256,
+    "stage2_dev_n_scenarios": 7,
+    "store_parity_max_abs_diff": 4.440892098500626e-16,
+    "store_parity_ok": true,
+    "track1_tables_generated": [
+      "tab:glycerol_preanalytical",
+      "tab:fold_decomposition",
+      "tab:retrieval_decomposition",
+      "tab:repeatability_rescue",
+      "tab:s18_s21_dev"
+    ]
+  }
 }

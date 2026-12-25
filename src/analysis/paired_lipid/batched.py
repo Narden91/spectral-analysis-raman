@@ -60,9 +60,6 @@ from src.analysis.paired_lipid._eigensolvers import (
     _exact_top_k_eigh_active as _exact_top_k_eigh_active,
 )
 from src.analysis.paired_lipid._eigensolvers import (
-    _fast_top1_eigvalsh as _fast_top1_eigvalsh,
-)
-from src.analysis.paired_lipid._eigensolvers import (
     _rayleigh_ritz_32 as _rayleigh_ritz_32,
 )
 from src.analysis.paired_lipid._eigensolvers import (

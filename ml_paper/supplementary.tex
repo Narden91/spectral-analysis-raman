@@ -14,7 +14,7 @@
 \usepackage{xcolor}
 \usepackage{xr-hyper}
 \externaldocument{main}[main.pdf]
-\usepackage[pdftitle={Supplementary Material: Paired technical-repeat Raman representations of plasma extracellular-vesicle-enriched fractions for circulating lipid prediction in ischemic stroke}]{hyperref}
+\usepackage[pdfauthor={Emanuele Nardone, Nikita Belko, Hanna Maltanava, Olga Neustroeva, Agnieszka Słowik, Tarja Malm, Polina Kuzhir},pdftitle={Supplementary Material: Why Technical Repeatability Fails to Predict Circulating Lipids in Biofluid Raman Machine Learning: Glycerol Background, Batch-Driven Agreement, and Calibrated Nested Validation}]{hyperref}
 \usepackage{cleveref}
 
 \graphicspath{{figures/}}
@@ -30,8 +30,8 @@
 \setcounter{totalnumber}{4}
 
 \title{Supplementary Material\\[0.4em]
-\large Paired technical-repeat Raman representations of plasma extracellular-vesicle-enriched fractions for circulating lipid prediction in ischemic stroke}
-\author{Emanuele Nardone, Nikita Belko, Olga Neustroeva,\\
+\large Why Technical Repeatability Fails to Predict Circulating Lipids in Biofluid Raman Machine Learning: Glycerol Background, Batch-Driven Agreement, and Calibrated Nested Validation}
+\author{Emanuele Nardone, Nikita Belko, Hanna Maltanava, Olga Neustroeva,\\
 {\fontencoding{T1}\selectfont Agnieszka Słowik,} Tarja Malm, Polina Kuzhir}
 \date{}
 
@@ -55,7 +55,7 @@ Bridgeford discriminability for the paired representation ranged from 0.675 to 0
 \end{figure}
 
 \subsection{Effective spectral coefficients}
-The paired LDL-C model had its largest fold-averaged coefficients in the 1657, 851, 1721, and 980~\si{\per\centi\metre} windows of the fingerprint block and in the 2890~\si{\per\centi\metre} window of the C--H block (\Cref{fig:weights}). The 851, 980, and 2890~\si{\per\centi\metre} windows also overlap phosphate or possible glycerol residue (\Cref{tab:raman_bands}). The coefficients act on normalized spectra, so they describe relative spectral shape, not lipid amounts. The coefficients varied widely across folds, as did the paired subspaces across training sets (\Cref{tab:angles}).
+The paired LDL-C model had its largest fold-averaged fingerprint coefficients in the 851, 980, 1657, and 1721~\si{\per\centi\metre} windows and in the 2890~\si{\per\centi\metre} window of the C--H block (\Cref{fig:weights}). Among these, 851 and 2890~\si{\per\centi\metre} are major glycerol peaks, 980~\si{\per\centi\metre} overlaps glycerol and $\mathrm{HPO}_4^{2-}$ phosphate, and 1721~\si{\per\centi\metre} is the intermittent contiguous-run batch artifact (\Cref{tab:raman_bands}). Because the fingerprint block uses SNV normalization and the C--H block uses trapezoidal area normalization, raw C--H coefficients peaked at $+1.742 \pm 3.666$ at 2873~\si{\per\centi\metre}, roughly 500--1,000$\times$ larger in magnitude than the peak fingerprint weights ($-0.0036$ to $+0.0032$ at 846--853 and 981~\si{\per\centi\metre}). The coefficients act on normalized spectra, so they describe relative spectral shape distorted by glycerol dilution, and varied widely across folds alongside the paired subspaces (\Cref{tab:angles}).
 
 \begin{figure}[!htb]
 \centering
@@ -71,7 +71,7 @@ The paired LDL-C model had its largest fold-averaged coefficients in the 1657, 8
 \caption{C--H stretching block}
 \label{fig:weights_ch}
 \end{subfigure}
-\caption{Mean effective spectral coefficients for the paired LDL-C model, with $\pm1$ standard deviation across the five outer folds. Shading marks the windows in \Cref{tab:raman_bands}. Compare coefficient magnitudes within each spectral block.}
+\caption{Mean effective spectral coefficients for the paired LDL-C model, with $\pm1$ standard deviation across the five outer folds. Shading marks the 21 windows colored by matrix or artifact status as in \Cref{tab:raman_bands}. Compare coefficient magnitudes within each spectral block (raw C--H peak $+1.742\pm3.666$ at 2873~\si{\per\centi\metre}).}
 \label{fig:weights}
 \end{figure}
 
@@ -90,7 +90,7 @@ Across the primary analysis, four alternative covariate settings, and three alte
 A simulation target averages the difference in prediction error across models fitted to repeated training sets and evaluated on an independent test cohort.
 
 \subsection{Simulation validation}
-Across 17 simulation scenarios (\Cref{tab:scenario_key}), coverage ranged from 0.935 to 0.998 for the primary contrast and from 0.960 to 0.996 for the comparator contrast. Every dataset yielded an interval (\Cref{tab:simulation_calibration,tab:calibration_diagnostics,tab:comparator_diagnostics}). \Cref{tab:target_se_primary,tab:target_se_comparator} distinguish uncertainty due to training from uncertainty due to the test cohort. \Cref{tab:synthetic_scenarios} reports performance by sample size. On a separate five-level signal grid, detection rose from 0.000 at strength 0 to 0.997 at strength 0.5 (\Cref{tab:mde}).
+Across the 17 primary simulation scenarios (\Cref{tab:scenario_key}), which generate linear combinations directly on the normalized spectral scale without pre-normalization glycerol background or contiguous batch runs, coverage ranged from 0.935 to 0.998 for the primary contrast and from 0.960 to 0.996 for the comparator contrast. Every dataset yielded an interval (\Cref{tab:simulation_calibration,tab:calibration_diagnostics,tab:comparator_diagnostics}). \Cref{tab:target_se_primary,tab:target_se_comparator} distinguish uncertainty due to training from uncertainty due to the test cohort. \Cref{tab:synthetic_scenarios} reports performance by sample size. On a separate five-level signal grid, detection rose from 0.000 at strength 0 to 0.997 at strength 0.5 (\Cref{tab:mde}). Pre-analytical artifact scenarios (\texttt{S18}--\texttt{S21b}) appear in \Cref{sec:track1_diagnostics}.
 
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
 \begingroup\small
@@ -185,7 +185,7 @@ S17 & 0.711 & 0.008 & $-0.018$ & 0.802 & 0.987 & 1.000 \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}lrrrrrr@{}}
-\caption{Comparator contrast targets and interval diagnostics. Positive targets favor the paired model.}\label{tab:comparator_diagnostics}\\
+\caption{Comparator targets and interval diagnostics; positive targets favor the paired model.}\label{tab:comparator_diagnostics}\\
 \toprule
 ID & Target & SE & Bias & Width & Min. coverage & Detect \\
 \midrule\endfirsthead
@@ -215,7 +215,7 @@ S17 & 0.080 & 0.001 & $-0.003$ & 0.264 & 0.983 & 0.253 \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}lrrrrr@{}}
-\caption{Target standard errors and tail noncoverage rates for the primary contrast. The training standard error conditions on the shared test cohort. The total standard error uses the crossed variance estimator.}\label{tab:target_se_primary}\\
+\caption{Separated target standard errors and tail noncoverage rates for the primary contrast. Training SE is conditional on the shared test cohort; total SE uses the crossed variance estimator.}\label{tab:target_se_primary}\\
 \toprule
 ID & Training SE & Test SE & Total SE & Lower miss & Upper miss \\
 \midrule\endfirsthead
@@ -245,7 +245,7 @@ S17 & 0.001 & 0.008 & 0.008 & 0.007 & 0.003 \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}lrrrrr@{}}
-\caption{Target standard errors and tail noncoverage rates for the comparator contrast. The training standard error conditions on the shared test cohort. The total standard error uses the crossed variance estimator.}\label{tab:target_se_comparator}\\
+\caption{Separated target standard errors and tail noncoverage rates for the comparator contrast. Training SE is conditional on the shared test cohort; total SE uses the crossed variance estimator.}\label{tab:target_se_comparator}\\
 \toprule
 ID & Training SE & Test SE & Total SE & Lower miss & Upper miss \\
 \midrule\endfirsthead
@@ -355,7 +355,7 @@ Signal & Target P & Detect P & Cover P & Target C & Detect C \\
 \end{longtable}\endgroup
 
 \subsection{Technical-repeat agreement and representation}
-The paired spectral contribution had ICCs of 0.509 to 0.861 across outer test folds. Full-prediction ICCs ranged from 0.888 to 0.973 (\Cref{tab:repeatability_plan}). \Cref{tab:agreement_anova} gives the underlying mean squares. Global top-1 retrieval was 0.167--0.444, with chance rates of 0.056--0.059 (\Cref{tab:retrieval}). The paired subspaces in folds 2 and 4 had a maximum principal angle of $3.11^\circ$ (\Cref{tab:angles}). \Cref{tab:settings} lists the paired settings selected in each fold.
+The paired spectral contribution had ICCs of 0.509 to 0.861 across outer test folds. Full-prediction ICCs ranged from 0.888 to 0.973 (\Cref{tab:repeatability_plan}). Fixed-band spectral contribution SDs shrank to $3.2\times10^{-4}$--$1.7\times10^{-3}$ in folds 0, 2, 3, and 4 under joint ridge penalty $\alpha=1000$. \Cref{tab:agreement_anova} gives the underlying mean squares. Global top-1 retrieval was 0.167--0.444, with chance rates of 0.056--0.059; the local $\pm 5$ label-rank window in \Cref{tab:retrieval} spans 9.24--9.33 test participants within 84/88 consecutive pairs. The paired subspaces in folds 2 and 4 had a maximum principal angle of $3.11^\circ$ (\Cref{tab:angles}). \Cref{tab:settings} lists the paired settings selected in each fold.
 
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
 \begingroup\small
@@ -461,7 +461,7 @@ Fold & Model & Part & Mean diff. & MS participant & MS position & MS error \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}lrrrrrr@{}}
-\caption{Discriminability and bidirectional retrieval by outer test fold. The global search used 17 or 18 candidates. The local search covered up to five sample-label ranks on either side.}\label{tab:retrieval}\\
+\caption{Discriminability and bidirectional retrieval per test fold (17 or 18 global candidates; local window of five label ranks).}\label{tab:retrieval}\\
 \toprule
 Fold & Model & Discrim. & Top-1 & Chance & Local & Local chance \\
 \midrule\endfirsthead
@@ -494,7 +494,7 @@ Fold & Model & Discrim. & Top-1 & Chance & Local & Local chance \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}lrrrrrr@{}}
-\caption{Principal angles between fold subspaces, in degrees. The maximum uses all shared dimensions.}\label{tab:angles}\\
+\caption{Principal angles (degrees) between fold subspaces; the maximum covers all shared dimensions.}\label{tab:angles}\\
 \toprule
 Model & Folds & Dims & $\theta_1$ & $\theta_2$ & $\theta_3$ & Maximum \\
 \midrule\endfirsthead
@@ -527,7 +527,7 @@ PCA & 3/4 & 10/15 & 0.454 & 0.723 & 4.444 & 51.682 \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<195pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}lrrrrrr@{}}
-\caption{Paired model settings selected in each fold and measures of technical disagreement.}\label{tab:settings}\\
+\caption{Selected paired settings and disagreement diagnostics per fold.}\label{tab:settings}\\
 \toprule
 Fold & $k$ & $\lambda$ & $r$ & $\alpha$ & $\mathrm{tr}W/\mathrm{tr}T$ & Shift share \\
 \midrule\endfirsthead
@@ -543,7 +543,7 @@ Fold & $k$ & $\lambda$ & $r$ & $\alpha$ & $\mathrm{tr}W/\mathrm{tr}T$ & Shift sh
 \end{longtable}\endgroup
 
 \subsection{Model selection, sensitivity analyses, and secondary outcomes}
-Inner validation selected PCA in four folds and PLS in one (\Cref{tab:inner_selection}). \Cref{tab:sensitivity_plan,tab:sensitivity_errors,tab:seeds} report the MSE differences and model errors for alternate covariates, sample subsets, and participant partitions. Adding paired scores to covariates reduced MSE by 3.93\% for HDL-C and 4.86\% for triglycerides (\Cref{tab:secondary}). The LDL-C-trained spectral contribution was associated with HDL-C after adjustment (partial $r=-0.184$, \Cref{tab:anchors}).
+Inner validation selected PCA in four folds and PLS in one, while fixed bands won zero of five inner selections (\Cref{tab:inner_selection}). \Cref{tab:sensitivity_plan,tab:sensitivity_errors,tab:seeds} report the MSE differences and model errors for alternate covariates, sample subsets, and participant partitions, showing fixed-band MSE rising to 1.027 under the paired-only restriction. Adding paired scores to covariates reduced MSE by 3.93\% for HDL-C and 4.86\% for triglycerides (\Cref{tab:secondary}). The LDL-C-trained spectral contribution correlated negatively with HDL-C after linear covariate adjustment (partial $r=-0.184$, \Cref{tab:anchors}). Both secondary reductions and the exploratory HDL-C correlation do not adjust for \texttt{FP}/\texttt{SS} acquisition-mode shifts, discrete block $200\text{--}250$ sex skew ($r=-0.521$), 1721~$\si{\per\centi\metre}$ batch runs, or nonlinear covariate proxies.
 
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<195pt\newpage\fi
 \begingroup\small
@@ -566,7 +566,7 @@ Fold & Selected & Cov. & Bands & PCA & PLS & Paired \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}p{0.36\textwidth}rrrrr@{}}
-\caption{MSE differences for alternate covariate settings and sample subsets. P compares covariates alone with the paired model. C compares the selected comparator with the paired model. Both subtract the paired model MSE. Intervals use the studentized bootstrap.}\label{tab:sensitivity_plan}\\
+\caption{Covariate and subset sensitivities. P, covariates minus paired; C, selected comparator minus paired; ranges, studentized bootstrap.}\label{tab:sensitivity_plan}\\
 \toprule
 Setting & $N$ & $\Delta_P$ & P low & P high & $\Delta_C$ \\
 \midrule\endfirsthead
@@ -610,7 +610,7 @@ Three-map-complete samples & 0.916 & 0.933 & 0.925 & 0.918 & 0.946 \\
 \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<182pt\newpage\fi
 \begingroup\small
 \begin{longtable}{@{}lrrrr@{}}
-\caption{Held-out LDL-C results by participant partition. Partition 42 is primary.}\label{tab:seeds}\\
+\caption{Participant-partition results; partition 42 is primary.}\label{tab:seeds}\\
 \toprule
 Partition & MSE cov. & MSE paired & $\Delta_P$ & $\Delta_C$ \\
 \midrule\endfirsthead
@@ -656,5 +656,135 @@ Triglycerides & 0.061 & 0.049 & $-0.116$ & 0.249 & 0.763 & $-0.306$ & 0.332 \\
 Platelets & $-0.154$ & $-0.036$ & $-0.388$ & 0.102 & 0.865 & $-0.501$ & 0.199 \\
 \bottomrule
 \end{longtable}\endgroup
+
+
+\section{Pre-analytical spectral diagnostics and artifact simulations}
+\label{sec:track1_diagnostics}
+
+This section compiles the pre-analytical decomposition for the $N=92$ cohort (\Cref{tab:glycerol_preanalytical}), the five-fold physical decomposition of paired loadings (\Cref{tab:fold_decomposition}), the band-subset retrieval decomposition (\Cref{tab:retrieval_decomposition}), repeatability across pre-SNV glycerol subtraction, acquisition modes, and $5\times 5$ pixel hotspot weighting (\Cref{tab:repeatability_rescue}), and the pre-analytical artifact simulations (\texttt{S18}--\texttt{S21b}, $N=92$, $R=256$ repetitions, $B=250$ bootstrap draws; \Cref{tab:s18_s21_dev}).
+
+% TRACK1_GENERATED_TABLES
+\begingroup
+\setlength{\tabcolsep}{1.4pt}
+\renewcommand{\small}{\scriptsize}
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
+\begingroup\small
+\begin{longtable}{@{}p{0.20\textwidth}p{0.44\textwidth}r@{}}
+\caption{Pre-analytical summary for the $N=92$ cohort (88 paired, 4 single-sample, 180 samples, 17,725 retained fingerprint pixels).}\label{tab:glycerol_preanalytical}\\
+\toprule
+Domain & Measure & Value \\
+\midrule\endfirsthead
+\toprule
+Domain & Measure & Value \\
+\midrule\endhead
+Store parity & Max abs. diff. vs. spectral summaries (FP / C--H) & $4.4\times10^{-16}$ / $1.0\times10^{-16}$ \\
+Cohort counts & Participants (paired / single-sample); samples & 92 (88 / 4); 180 \\
+Cohort counts & Retained 1300-block pixels (all / stroke eligible) & 17,725 / 13,174 \\
+Glycerol dominance & Empirical FP glycerol area, median (IQR) & 92.66\% (84.43--97.39\%) \\
+Glycerol dominance & Lab-QE FP glycerol area, median; $r(\alpha_{\mathrm{emp}}, \alpha_{\mathrm{lab}})$ & 104.87\%; 1.00000 \\
+Glycerol dominance & Empirical C--H glycerol area, median (IQR) & 88.92\% (79.94--94.26\%) \\
+Glycerol dominance & Samples with $851 > 1657$ / $851 \ge 50$ counts & 180/180 / 178/180 \\
+Dilution distortion & FP PC1 variance / $|\rho|$ vs.\ bio/glycerol & 68.7\% / 0.979 \\
+Dilution distortion & MFA PC1 variance / $|\rho|$ bio/glyc / $|\rho|$ $\alpha$ & 57.6\% / 0.851 / 0.489 \\
+Dilution distortion & Negative 21-window pairs (raw to SNV) & 17.6\% $\to$ 53.3\% \\
+Acquisition modes & Samples (FP / SS) and median $\alpha$ (SS/FP) & 73 / 107; 0.584 / 1.226 (2.10x) \\
+Acquisition modes & Median 1657 intensity (FP / SS) & 7.39 / 20.13 \\
+Acquisition modes & Pairs (SS$\to$SS / FP$\to$FP / mixed) & 52 / 35 / 1 \\
+Acquisition modes & Map or block mixing (within-sample / cross-block) & 0 / 0 \\
+Sample blocks & Consecutive pairs; lag-1 bio/glycerol $r$ ($p$) & 84/88; 0.482 ($1.3\times10^{-6}$) \\
+Sample blocks & Block 200--250 samples (\% SS); female-sex $r$ ($p$) & 41 (85.4\%); $-0.521$ ($1.0\times10^{-7}$) \\
+1721 batch runs & $\mathrm{SNR} > 5$ counts (samples / participants); FWHM & 42/180 / 23/92; 17.0~\si{\per\centi\metre} \\
+1721 batch runs & Agreement ICC(A,1) (raw / residualized) & 0.946 / 0.954 \\
+1721 batch runs & Runs test $z$ ($p$): participant / sample & $-4.630$ ($3.7\times10^{-6}$) / $-9.715$ ($2.6\times10^{-22}$) \\
+1721 batch runs & Within-map spatial CV; $\rho$ vs.\ 851 / 1658 & 0.298; 0.002 / $-0.035$ \\
+1721 batch runs & Contiguous sample-number run intervals & 60--69, 118--120, 155--159, 173--179, 236--247 \\
+\bottomrule
+\end{longtable}\endgroup
+
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<195pt\newpage\fi
+\begingroup\small
+\begin{longtable}{@{}lrrrrrrrrr@{}}
+\caption{Outer-fold physical decomposition of paired loadings against the 1721~\si{\per\centi\metre} batch artifact and glycerol dilution mode.}\label{tab:fold_decomposition}\\
+\toprule
+Fold & $\lambda$ & FP peak & $|\cos_{1721}|$ & $|\cos_{\mathrm{glyc}}|$ & FP $R^2$ & C--H peak & $|\cos_{\mathrm{CH}}|$ & C--H $R^2$ & C--H/FP \\
+\midrule\endfirsthead
+\toprule
+Fold & $\lambda$ & FP peak & $|\cos_{1721}|$ & $|\cos_{\mathrm{glyc}}|$ & FP $R^2$ & C--H peak & $|\cos_{\mathrm{CH}}|$ & C--H $R^2$ & C--H/FP \\
+\midrule\endhead
+0 & 0.001 & 1721 & 0.742 & 0.075 & 0.557 & 2944 & 0.002 & 0.136 & 254.728 \\
+1 & 0.001 & 1721 & 0.908 & 0.045 & 0.879 & 2852 & 0.426 & 0.705 & 93.794 \\
+2 & 10.000 & 1439 & 0.184 & 0.991 & 0.982 & 2852 & 0.877 & 0.996 & 568.813 \\
+3 & 0.100 & 1722 & 0.765 & 0.099 & 0.588 & 2897 & 0.478 & 0.353 & 311.942 \\
+4 & 1.000 & 1440 & 0.315 & 0.927 & 0.876 & 2852 & 0.968 & 0.996 & 481.669 \\
+\bottomrule
+\end{longtable}\endgroup
+
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<195pt\newpage\fi
+\begingroup\small
+\begin{longtable}{@{}lrrrrr@{}}
+\caption{Band-subset discriminability and bidirectional top-1 retrieval across 88 paired participants (chance 0.011).}\label{tab:retrieval_decomposition}\\
+\toprule
+Window subset & Windows & Discrim. & Top-1 & Chance & Top-1 / chance \\
+\midrule\endfirsthead
+\toprule
+Window subset & Windows & Discrim. & Top-1 & Chance & Top-1 / chance \\
+\midrule\endhead
+All 21 windows & 21 & 0.790 & 0.148 & 0.011 & 13.000 \\
+10 glycerol/phosphate + 1721~\si{\per\centi\metre} & 11 & 0.785 & 0.153 & 0.011 & 13.500 \\
+10 glycerol/phosphate windows & 10 & 0.768 & 0.142 & 0.011 & 12.500 \\
+1721~\si{\per\centi\metre} window (1D) & 1 & 0.754 & 0.097 & 0.011 & 8.500 \\
+6 glycerol-silent windows & 6 & 0.747 & 0.114 & 0.011 & 10.000 \\
+\bottomrule
+\end{longtable}\endgroup
+
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
+\begingroup\small
+\begin{longtable}{@{}p{0.23\textwidth}lrrrrrrrr@{}}
+\caption{Repeatability across pre-SNV glycerol subtraction, acquisition-mode strata, and 5$\times$5 pixel hotspot weighting (88 paired participants).}\label{tab:repeatability_rescue}\\
+\toprule
+Representation & Stratum & $n_P$ & Ch. & Discrim. & $\mathrm{tr}W/\mathrm{tr}T$ & PC1 ICC & PC1 \si{\per\centi\metre} & 1658 $>5$ & 1299/1658 ICC \\
+\midrule\endfirsthead
+\toprule
+Representation & Stratum & $n_P$ & Ch. & Discrim. & $\mathrm{tr}W/\mathrm{tr}T$ & PC1 ICC & PC1 \si{\per\centi\metre} & 1658 $>5$ & 1299/1658 ICC \\
+\midrule\endhead
+Normalized (1,802) & All pairs & 88 & 1802 & 0.768 & 0.795 & 0.628 & 2845 & -- & -- \\
+Map $R_{\mathrm{lab,QE}}$ (358) & All pairs & 88 & 358 & 0.824 & 0.573 & 0.684 & 1302 & 69.4\% & 0.489 \\
+Hotspot wt.\ $R_{\mathrm{lab,QE}}$ & All pairs & 88 & 358 & 0.811 & 0.637 & 0.672 & 1303 & 89.4\% & -- \\
+Spatial diff. (358) & All pairs & 88 & 358 & 0.550 & 1.694 & 0.543 & 1437 & 87.2\% & -- \\
+Normalized (1,802) & FP$\to$FP & 35 & 1802 & 0.774 & 0.803 & 0.772 & 3021 & -- & -- \\
+Map $R_{\mathrm{lab,QE}}$ (358) & FP$\to$FP & 35 & 358 & 0.854 & 0.525 & 0.861 & 1349 & 57.1\% & $-0.152$ \\
+Hotspot wt.\ $R_{\mathrm{lab,QE}}$ & FP$\to$FP & 35 & 358 & 0.843 & 0.602 & 0.861 & 1349 & 88.6\% & -- \\
+Spatial diff. (358) & FP$\to$FP & 35 & 358 & 0.512 & 1.625 & 0.770 & 1442 & 88.6\% & -- \\
+Normalized (1,802) & SS$\to$SS & 52 & 1802 & 0.700 & 1.070 & 0.327 & 1297 & -- & -- \\
+Map $R_{\mathrm{lab,QE}}$ (358) & SS$\to$SS & 52 & 358 & 0.754 & 0.722 & 0.538 & 1309 & 78.8\% & 0.544 \\
+Hotspot wt.\ $R_{\mathrm{lab,QE}}$ & SS$\to$SS & 52 & 358 & 0.744 & 0.768 & 0.506 & 1311 & 90.4\% & -- \\
+Spatial diff. (358) & SS$\to$SS & 52 & 358 & 0.563 & 1.779 & 0.267 & 1297 & 86.5\% & -- \\
+Map $R_{\mathrm{lab,QE}}$, no 1721 & All pairs & 88 & 319 & 0.814 & 0.599 & 0.673 & 1303 & 69.4\% & 0.489 \\
+Map $R_{\mathrm{lab,QE}}$, no 1721 & Clean (no 1721) & 66 & 319 & 0.782 & 0.701 & 0.687 & 1439 & 72.7\% & 0.494 \\
+Map $R_{\mathrm{lab,QE}}$, no 1721 & Hi-Bio clean & 28 & 319 & 0.757 & 0.601 & 0.698 & 1310 & 100.0\% & 0.685 \\
+Map $R_{\mathrm{lab,QE}}$, no 1721 & Hi-Bio resid. & 38 & 319 & 0.764 & 0.727 & 0.618 & 1297 & 100.0\% & 0.597 \\
+\bottomrule
+\end{longtable}\endgroup
+
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<220pt\newpage\fi
+\begingroup\small
+\begin{longtable}{@{}lp{0.24\textwidth}rrrrrrrr@{}}
+\caption{Pre-analytical artifact simulation scenarios S18--S21 ($N=92$, $R=256$ repetitions, $B=250$ studentized bootstrap draws, compact spectral grid). Target P, simulation target $\Delta_P$; P cover, primary interval coverage; P L, Wilson 95\% lower bound; Detect P, primary detection rate; $\Delta_P$, mean dataset-level MSE difference (covariates minus paired); Fail, dataset failure rate.}\label{tab:s18_s21_dev}\\
+\toprule
+ID & Scenario & Target P & P cover & P L & Detect P & $\Delta_P$ & Spec.\ ICC & Recovery $R^2$ & Fail \\
+\midrule\endfirsthead
+\toprule
+ID & Scenario & Target P & P cover & P L & Detect P & $\Delta_P$ & Spec.\ ICC & Recovery $R^2$ & Fail \\
+\midrule\endhead
+S18 & Glycerol background (pre-SNV) & 0.009 & 0.945 & 0.910 & 0.023 & 0.011 & 0.940 & 0.169 & 0.000 \\
+S18b & Glycerol pre-SNV subtracted & 0.480 & 0.965 & 0.935 & 0.938 & 0.481 & 0.915 & 0.711 & 0.000 \\
+S19 & Bimodal mode omitted & 0.004 & 0.977 & 0.950 & 0.000 & 0.006 & 0.945 & 0.159 & 0.000 \\
+S19b & Bimodal mode adjusted & 0.470 & 0.988 & 0.966 & 0.957 & 0.458 & 0.914 & 0.704 & 0.000 \\
+S20 & Block jump and lag-1 pairs & $-0.002$ & 0.973 & 0.945 & 0.004 & 0.001 & 0.938 & 0.140 & 0.000 \\
+S21 & Contiguous batch runs (1721-like) & $-0.003$ & 0.977 & 0.950 & 0.000 & $-0.004$ & 0.959 & 0.142 & 0.000 \\
+S21b & Batch runs screened & 0.484 & 0.965 & 0.935 & 0.957 & 0.479 & 0.918 & 0.710 & 0.000 \\
+\bottomrule
+\end{longtable}\endgroup
+\endgroup
 
 \end{document}

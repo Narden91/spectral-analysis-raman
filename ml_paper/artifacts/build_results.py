@@ -18,7 +18,13 @@ RESULTS = ROOT / "Results_manuscript_ml"
 PRIMARY = RESULTS / "cohort_primary_bootstrap"
 SENS = RESULTS / "cohort_sensitivity"
 CAL = RESULTS / "validation_merged"
+GLYCEROL_DIAG = RESULTS / "glycerol_diagnostics"
+STAGE2_DEV = RESULTS / "validation_stage2_dev"
 INPUTS = {}
+
+
+class RawTex(str):
+    """Preformatted LaTeX fragment passed through table cells without escaping."""
 
 
 def read_csv(path):
@@ -26,11 +32,18 @@ def read_csv(path):
     return pd.read_csv(path)
 
 
+def read_json(path):
+    INPUTS[str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def esc(value):
     return "".join({"_": r"\_", "&": r"\&", "%": r"\%", "#": r"\#"}.get(c, c) for c in str(value))
 
 
 def fmt(value):
+    if isinstance(value, RawTex):
+        return str(value)
     if isinstance(value, (float, np.floating)):
         if not np.isfinite(value):
             return "--"
@@ -105,10 +118,11 @@ def longtable(title, label, headers, rows, widths=None):
 def replace_inline_table(tex_source, label, replacement):
     esc_label = re.escape(label)
     patterns = [
-        rf"\\par\\ifdim[^\n]*\n\\begingroup[^\n]*\n\\begin\{{longtable\}}.*?"
-        rf"\\label\{{{esc_label}\}}.*?\\end\{{longtable\}}\\endgroup",
+        rf"\\par\\ifdim[^\n]*\n\\begingroup[^\n]*\n\\begin\{{longtable\}}"
+        rf"(?:(?!\\begin\{{longtable\}}).)*?\\label\{{{esc_label}\}}"
+        rf"(?:(?!\\end\{{longtable\}}).)*?\\end\{{longtable\}}\\endgroup",
         rf"\\begin\{{table\}}\[!htb\](?:(?!\\begin\{{table\}}).)*?"
-        rf"\\label\{{{esc_label}\}}.*?\\end\{{table\}}",
+        rf"\\label\{{{esc_label}\}}(?:(?!\\end\{{table\}}).)*?\\end\{{table\}}",
     ]
     for pat in patterns:
         updated, count = re.subn(pat, lambda _m: replacement, tex_source, count=1, flags=re.DOTALL)
@@ -117,9 +131,377 @@ def replace_inline_table(tex_source, label, replacement):
     raise ValueError(f"Could not find inline table {label!r} to update")
 
 
+def build_track1_tables():
+    """Build Track-1 aggregate tables from saved outcome-free diagnostics and dev runs."""
+    diag = read_json(GLYCEROL_DIAG / "cohort_preanalytical_summary.json")
+    fold_dec = read_csv(GLYCEROL_DIAG / "fold_loading_decomposition.csv")
+    ret_dec = read_csv(GLYCEROL_DIAG / "retrieval_band_decomposition.csv")
+    rep_res = read_csv(GLYCEROL_DIAG / "repeatability_rescue_summary.csv")
+    dev_cal = read_csv(STAGE2_DEV / "simulation_calibration_report.csv")
+    dev_scen = read_csv(STAGE2_DEV / "simulation_scenarios_summary.csv")
+
+    assert diag["store_parity"]["parity_ok"] is True
+    assert diag["cohort_counts"]["n_participants"] == 92
+    assert len(fold_dec) == 5 and len(ret_dec) == 5 and len(rep_res) == 16
+    assert len(dev_cal) == 7 and len(dev_scen) == 7
+    assert not dev_cal.scenario.duplicated().any()
+    assert (dev_cal.n_repetitions == 256).all() and (dev_cal.n_bootstraps == 250).all()
+    assert (dev_cal.seed_set == "development").all() and not dev_cal.gate_is_confirmatory.any()
+    assert (dev_cal.dataset_failure_rate == 0.0).all()
+
+    cc = diag["cohort_counts"]
+    sp = diag["store_parity"]
+    gd = diag["glycerol_dominance"]
+    cl = diag["closure_collapse"]
+    am = diag["acquisition_modes"]
+    sb = diag["sample_blocks"]
+    br = diag["batch_1721_runs"]
+
+    track1_tables = []
+    track1_tables.append(
+        longtable(
+            "Pre-analytical summary for the $N=92$ cohort (88 paired, 4 single-sample, 180 samples, 17,725 retained fingerprint pixels).",
+            "tab:glycerol_preanalytical",
+            ["Domain", "Measure", "Value"],
+            [
+                (
+                    "Store parity",
+                    "Max abs. diff. vs. spectral summaries (FP / C--H)",
+                    RawTex(f"{fmt(sp['max_abs_diff_fp_mean'])} / {fmt(sp['max_abs_diff_ch_mean'])}"),
+                ),
+                (
+                    "Cohort counts",
+                    "Participants (paired / single-sample); samples",
+                    f"{cc['n_participants']} ({cc['n_paired']} / {cc['n_single_sample']}); {cc['n_samples']}",
+                ),
+                (
+                    "Cohort counts",
+                    "Retained 1300-block pixels (all / stroke eligible)",
+                    f"{cc['n_retained_pixels_1300']:,} / {cc['n_retained_pixels_1300_stroke_eligible']:,}",
+                ),
+                (
+                    "Glycerol dominance",
+                    "Empirical FP glycerol area, median (IQR)",
+                    f"{gd['fp_empirical_median_pct']:.2f}% ({gd['fp_empirical_iqr_pct'][0]:.2f}--{gd['fp_empirical_iqr_pct'][1]:.2f}%)",
+                ),
+                (
+                    "Glycerol dominance",
+                    RawTex(r"Lab-QE FP glycerol area, median; $r(\alpha_{\mathrm{emp}}, \alpha_{\mathrm{lab}})$"),
+                    f"{gd['fp_lab_qe_median_pct']:.2f}%; {gd['r_alpha_emp_vs_lab']:.5f}",
+                ),
+                (
+                    "Glycerol dominance",
+                    "Empirical C--H glycerol area, median (IQR)",
+                    f"{gd['ch_empirical_median_pct']:.2f}% ({gd['ch_empirical_iqr_pct'][0]:.2f}--{gd['ch_empirical_iqr_pct'][1]:.2f}%)",
+                ),
+                (
+                    "Glycerol dominance",
+                    RawTex(r"Samples with $851 > 1657$ / $851 \ge 50$ counts"),
+                    f"{gd['n_samples_851_gt_1657']}/{cc['n_samples']} / {gd['n_samples_851_ge_50']}/{cc['n_samples']}",
+                ),
+                (
+                    "Dilution distortion",
+                    RawTex(r"FP PC1 variance / $|\rho|$ vs.\ bio/glycerol"),
+                    f"{cl['fp_pc1_var_pct']:.1f}% / {cl['fp_pc1_abs_rho_bio_over_glyc']:.3f}",
+                ),
+                (
+                    "Dilution distortion",
+                    RawTex(r"MFA PC1 variance / $|\rho|$ bio/glyc / $|\rho|$ $\alpha$"),
+                    f"{cl['mfa_pc1_var_pct']:.1f}% / {cl['mfa_pc1_abs_rho_bio_over_glyc']:.3f} / {cl['mfa_pc1_abs_rho_alpha']:.3f}",
+                ),
+                (
+                    "Dilution distortion",
+                    "Negative 21-window pairs (raw to SNV)",
+                    RawTex(rf"{cl['neg_pairs_raw_pct']:.1f}\% $\to$ {cl['neg_pairs_snv_pct']:.1f}\%"),
+                ),
+                (
+                    "Acquisition modes",
+                    RawTex(r"Samples (FP / SS) and median $\alpha$ (SS/FP)"),
+                    f"{am['n_fp_samples']} / {am['n_ss_samples']}; {am['fp_median_alpha']:.3f} / {am['ss_median_alpha']:.3f} ({am['ss_over_fp_alpha_ratio']:.2f}x)",
+                ),
+                (
+                    "Acquisition modes",
+                    "Median 1657 intensity (FP / SS)",
+                    f"{am['fp_median_i1657']:.2f} / {am['ss_median_i1657']:.2f}",
+                ),
+                (
+                    "Acquisition modes",
+                    RawTex(r"Pairs (SS$\to$SS / FP$\to$FP / mixed)"),
+                    f"{am['n_ss_to_ss_pairs']} / {am['n_fp_to_fp_pairs']} / {am['n_mixed_pairs']}",
+                ),
+                (
+                    "Acquisition modes",
+                    "Map or block mixing (within-sample / cross-block)",
+                    f"{am['within_sample_map_mixing']} / {am['cross_block_mixing']}",
+                ),
+                (
+                    "Sample blocks",
+                    RawTex(r"Consecutive pairs; lag-1 bio/glycerol $r$ ($p$)"),
+                    RawTex(
+                        f"{sb['n_consecutive_pairs']}/{sb['n_total_pairs']}; "
+                        f"{fmt(sb['lag1_bio_over_glyc_r'])} ({fmt(sb['lag1_bio_over_glyc_p'])})"
+                    ),
+                ),
+                (
+                    "Sample blocks",
+                    RawTex(r"Block 200--250 samples (\% SS); female-sex $r$ ($p$)"),
+                    RawTex(
+                        rf"{sb['block_200_250_n_samples']} ({sb['block_200_250_ss_pct']:.1f}\%); "
+                        f"{fmt(sb['block_200_250_sex_female_r'])} ({fmt(sb['block_200_250_sex_female_p'])})"
+                    ),
+                ),
+                (
+                    "1721 batch runs",
+                    RawTex(r"$\mathrm{SNR} > 5$ counts (samples / participants); FWHM"),
+                    RawTex(
+                        f"{br['n_samples_snr_gt_5']}/{cc['n_samples']} / "
+                        f"{br['n_participants_snr_gt_5']}/{cc['n_participants']}; "
+                        rf"{br['fwhm_cm1']:.1f}~\si{{\per\centi\metre}}"
+                    ),
+                ),
+                (
+                    "1721 batch runs",
+                    "Agreement ICC(A,1) (raw / residualized)",
+                    f"{br['icc_a1_raw']:.3f} / {br['icc_a1_residualized']:.3f}",
+                ),
+                (
+                    "1721 batch runs",
+                    RawTex(r"Runs test $z$ ($p$): participant / sample"),
+                    RawTex(
+                        f"{fmt(br['participant_runs_z'])} ({fmt(br['participant_runs_p'])}) / "
+                        f"{fmt(br['sample_runs_z'])} ({fmt(br['sample_runs_p'])})"
+                    ),
+                ),
+                (
+                    "1721 batch runs",
+                    RawTex(r"Within-map spatial CV; $\rho$ vs.\ 851 / 1658"),
+                    RawTex(
+                        f"{fmt(br['spatial_cv'])}; {fmt(br['spatial_rho_vs_851'])} / {fmt(br['spatial_rho_vs_1658'])}"
+                    ),
+                ),
+                (
+                    "1721 batch runs",
+                    "Contiguous sample-number run intervals",
+                    ", ".join(f"{a}--{b}" for a, b in br["run_sid_intervals"]),
+                ),
+            ],
+            "p{0.20\\textwidth}p{0.44\\textwidth}r",
+        )
+    )
+
+    track1_tables.append(
+        longtable(
+            "Outer-fold physical decomposition of paired loadings against the 1721~\\si{\\per\\centi\\metre} batch artifact and glycerol dilution mode.",
+            "tab:fold_decomposition",
+            [
+                "Fold",
+                "$\\lambda$",
+                "FP peak",
+                "$|\\cos_{1721}|$",
+                "$|\\cos_{\\mathrm{glyc}}|$",
+                "FP $R^2$",
+                "C--H peak",
+                "$|\\cos_{\\mathrm{CH}}|$",
+                "C--H $R^2$",
+                "C--H/FP",
+            ],
+            [
+                (
+                    int(r["outer_fold"]),
+                    r["lambda"],
+                    int(round(r["fp_peak_cm1"])),
+                    r["fp_abs_cos_1721"],
+                    r["fp_abs_cos_closure"],
+                    r["fp_r2_joint"],
+                    int(round(r["ch_peak_cm1"])),
+                    r["ch_abs_cos_closure"],
+                    r["ch_r2_4mode"],
+                    r["ch_to_fp_loading_ratio"],
+                )
+                for _, r in fold_dec.iterrows()
+            ],
+        )
+    )
+
+    subset_labels = {
+        "all_21_bands": "All 21 windows",
+        "10_gly_po4_plus_1721": RawTex(r"10 glycerol/phosphate + 1721~\si{\per\centi\metre}"),
+        "10_gly_po4_only": "10 glycerol/phosphate windows",
+        "1721_1d_only": RawTex(r"1721~\si{\per\centi\metre} window (1D)"),
+        "6_bio_clean": "6 glycerol-silent windows",
+    }
+    track1_tables.append(
+        longtable(
+            "Band-subset discriminability and bidirectional top-1 retrieval across 88 paired participants (chance 0.011).",
+            "tab:retrieval_decomposition",
+            ["Window subset", "Windows", "Discrim.", "Top-1", "Chance", "Top-1 / chance"],
+            [
+                (
+                    subset_labels[r.feature_subset],
+                    int(r.n_features),
+                    r.discriminability,
+                    r.top1_retrieval,
+                    r.chance_top1,
+                    r.top1_over_chance,
+                )
+                for r in ret_dec.itertuples()
+            ],
+        )
+    )
+
+    rep_labels = {
+        "locked_norm_1802": "Normalized (1,802)",
+        "map_r_lab_qe_358": RawTex(r"Map $R_{\mathrm{lab,QE}}$ (358)"),
+        "hotspot_weighted_r_lab_qe_358": RawTex(r"Hotspot wt.\ $R_{\mathrm{lab,QE}}$"),
+        "spatial_diff_rejected_358": "Spatial diff. (358)",
+        "map_r_lab_qe_no_1721_319": RawTex(r"Map $R_{\mathrm{lab,QE}}$, no 1721"),
+    }
+    stratum_labels = {
+        "all_88": "All pairs",
+        "fp_to_fp_35": RawTex(r"FP$\to$FP"),
+        "ss_to_ss_52": RawTex(r"SS$\to$SS"),
+        "clean_66": "Clean (no 1721)",
+        "hibio_clean_28": "Hi-Bio clean",
+        "hibio_residualized_38": "Hi-Bio resid.",
+    }
+    track1_tables.append(
+        longtable(
+            "Repeatability across pre-SNV glycerol subtraction, acquisition-mode strata, and 5$\\times$5 pixel hotspot weighting (88 paired participants).",
+            "tab:repeatability_rescue",
+            [
+                "Representation",
+                "Stratum",
+                "$n_P$",
+                "Ch.",
+                "Discrim.",
+                "$\\mathrm{tr}W/\\mathrm{tr}T$",
+                "PC1 ICC",
+                "PC1 \\si{\\per\\centi\\metre}",
+                "1658 $>5$",
+                "1299/1658 ICC",
+            ],
+            [
+                (
+                    rep_labels[r.representation],
+                    stratum_labels[r.stratum],
+                    int(r.n_pairs),
+                    int(r.n_channels),
+                    r.discriminability,
+                    r.trW_over_trT,
+                    r.pc1_icc_a1,
+                    int(round(r.pc1_top_wn_cm1)),
+                    f"{r.snr1658_gt5_pct:.1f}%" if np.isfinite(r.snr1658_gt5_pct) else "--",
+                    r.ratio_1299_1658_icc,
+                )
+                for r in rep_res.itertuples()
+            ],
+            "p{0.23\\textwidth}lrrrrrrrr",
+        )
+    )
+
+    dev_merged = dev_cal.merge(
+        dev_scen,
+        on=["scenario", "covariate_preset"],
+        how="inner",
+        validate="one_to_one",
+    )
+    assert len(dev_merged) == 7
+    dev_meta = {
+        "s18_glycerol_closure_pre_snv": ("S18", "Glycerol background (pre-SNV)"),
+        "s18b_glycerol_pre_snv_subtracted": ("S18b", "Glycerol pre-SNV subtracted"),
+        "s19_bimodal_acquisition_regime_omitted": ("S19", "Bimodal mode omitted"),
+        "s19b_bimodal_acquisition_regime_modeled": ("S19b", "Bimodal mode adjusted"),
+        "s20_nonmonotone_block_drift_consecutive_pairs": ("S20", "Block jump and lag-1 pairs"),
+        "s21_intermittent_contiguous_batch_artifact": ("S21", "Contiguous batch runs (1721-like)"),
+        "s21b_intermittent_batch_artifact_screened": ("S21b", "Batch runs screened"),
+    }
+    track1_tables.append(
+        longtable(
+            "Pre-analytical artifact simulation scenarios S18--S21 ($N=92$, $R=256$ repetitions, $B=250$ studentized bootstrap draws, compact spectral grid). Target P, simulation target $\\Delta_P$; P cover, primary interval coverage; P L, Wilson 95\\% lower bound; Detect P, primary detection rate; $\\Delta_P$, mean dataset-level MSE difference (covariates minus paired); Fail, dataset failure rate.",
+            "tab:s18_s21_dev",
+            [
+                "ID",
+                "Scenario",
+                "Target P",
+                "P cover",
+                "P L",
+                "Detect P",
+                "$\\Delta_P$",
+                "Spec.\\ ICC",
+                "Recovery $R^2$",
+                "Fail",
+            ],
+            [
+                (
+                    dev_meta[r.scenario][0],
+                    dev_meta[r.scenario][1],
+                    r.target_delta_mse,
+                    r.unconditional_coverage,
+                    r.wilson_95_lower,
+                    r.detection_rate,
+                    r.mean_delta_mse_paired,
+                    r.mean_spectral_icc_a1,
+                    r.mean_recovery_r2_ldl_factor,
+                    r.dataset_failure_rate,
+                )
+                for r in dev_merged.itertuples()
+            ],
+            "lp{0.24\\textwidth}rrrrrrrr",
+        )
+    )
+
+    track1_summary = {
+        "review_date": "2026-12-25",
+        "store_parity_ok": bool(sp["parity_ok"]),
+        "store_parity_max_abs_diff": float(max(sp["max_abs_diff_fp_mean"], sp["max_abs_diff_ch_mean"])),
+        "glycerol_fp_median_pct": float(gd["fp_empirical_median_pct"]),
+        "glycerol_ch_median_pct": float(gd["ch_empirical_median_pct"]),
+        "ss_over_fp_alpha_ratio": float(am["ss_over_fp_alpha_ratio"]),
+        "batch_1721_participant_runs_p": float(br["participant_runs_p"]),
+        "batch_1721_sample_runs_p": float(br["sample_runs_p"]),
+        "batch_1721_icc_a1_raw": float(br["icc_a1_raw"]),
+        "stage2_dev_n_scenarios": int(len(dev_merged)),
+        "stage2_dev_n_repetitions": 256,
+        "stage2_dev_n_bootstraps": 250,
+        "stage2_dev_is_confirmatory": bool(dev_cal.gate_is_confirmatory.any()),
+        "stage2_dev_max_dataset_failure_rate": float(dev_cal.dataset_failure_rate.max()),
+        "track1_tables_generated": [
+            "tab:glycerol_preanalytical",
+            "tab:fold_decomposition",
+            "tab:retrieval_decomposition",
+            "tab:repeatability_rescue",
+            "tab:s18_s21_dev",
+        ],
+    }
+    return track1_tables, track1_summary
+
+
+def upsert_track1_tables(supp_tex, track1_tables):
+    """Update existing Track-1 tables in place or insert missing ones once before \\end{document}."""
+    missing = []
+    for table in track1_tables:
+        label = "tab:" + re.search(r"\\label\{tab:([^}]+)\}", table).group(1)
+        if re.search(rf"\\label\{{{re.escape(label)}\}}", supp_tex):
+            supp_tex = replace_inline_table(supp_tex, label, table)
+        else:
+            missing.append(table)
+    if missing:
+        marker = "% TRACK1_GENERATED_TABLES"
+        block = "\n\n".join(missing)
+        if marker in supp_tex:
+            supp_tex = supp_tex.replace(marker, f"{marker}\n{block}", 1)
+        elif r"\end{document}" in supp_tex:
+            supp_tex = supp_tex.replace(r"\end{document}", f"\n{marker}\n{block}\n\n\\end{{document}}", 1)
+        else:
+            raise ValueError("Could not find \\end{document} in supplementary.tex")
+    return supp_tex
+
+
 def main():
     from ml_paper.artifacts.build_figures import main as build_figures
     from src.analysis.io_utils import write_json_atomic, write_text_atomic
+
+    INPUTS.clear()
 
     cal = read_csv(CAL / "simulation_calibration_report.csv")
     scen = read_csv(CAL / "simulation_scenarios_summary.csv")
@@ -580,12 +962,14 @@ def main():
             "p{0.36\\textwidth}rrrrr",
         )
     )
+    track1_tables, track1_summary = build_track1_tables()
     supp_tex_path = PAPER / "supplementary.tex"
     if supp_tex_path.is_file():
         supp_tex = supp_tex_path.read_text(encoding="utf-8")
         for table in tables:
             label = "tab:" + re.search(r"\\label\{tab:([^}]+)\}", table).group(1)
             supp_tex = replace_inline_table(supp_tex, label, table)
+        supp_tex = upsert_track1_tables(supp_tex, track1_tables)
         write_text_atomic(supp_tex_path, supp_tex)
     audit = {
         "review_date": "2026-11-28",
@@ -600,6 +984,7 @@ def main():
         "failed_primary_gate_scenarios": cal.loc[~cal.passes_provisional_gate, "scenario"].tolist(),
         "all_comparator_gates_pass": bool(cal.passes_provisional_gate_vs_comparator.all()),
         "input_sha256": INPUTS,
+        "track1_summary": track1_summary,
         "limits": [
             "No patient-level rows exported",
             "Run worktrees were dirty; saved provenance identifies commit and diff hash, not a reconstructed source checkout",

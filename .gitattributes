@@ -1,0 +1,3 @@
+# Keep shell and Slurm job scripts on Unix LF endings for CSC Roihu and POSIX bash.
+*.sh text eol=lf
+*.sbatch text eol=lf

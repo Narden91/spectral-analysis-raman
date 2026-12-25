@@ -46,7 +46,7 @@ def block_frame(block: str, wn: np.ndarray, sample: np.ndarray, part: np.ndarray
 
 def main() -> None:
     from manuscript_ml import load_manuscript_config
-    from src.analysis.io_utils import write_json_atomic
+    from src.analysis.io_utils import write_csv_atomic, write_json_atomic
     from src.analysis.paired_lipid.cohort import load_paired_cohort_from_store
     from src.analysis.paired_lipid.nested_cv import evaluate_nested_cohort
 
@@ -90,8 +90,8 @@ def main() -> None:
         n_dirs.append(int(basis.shape[1]))
 
     OUT.mkdir(parents=True, exist_ok=True)
-    summary.to_csv(OUT / "cohort_spectral_summary.csv", index=False)
-    loadings.to_csv(OUT / "paired_direction_loadings.csv", index=False)
+    write_csv_atomic(OUT / "cohort_spectral_summary.csv", summary, index=False)
+    write_csv_atomic(OUT / "paired_direction_loadings.csv", loadings, index=False)
     write_json_atomic(OUT / "spectral_summary_manifest.json", {
         "description": "Aggregate cohort spectral summaries and fold-wise first paired direction; no participant rows",
         "n_participants": int(ds.n_participants),

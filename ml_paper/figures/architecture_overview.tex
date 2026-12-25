@@ -1,0 +1,312 @@
+% Unified single approach figure for ml_paper/main.tex (spectroscopy-audience wording)
+% Palette D (House style): #0F4D92 (blue), #42949E (teal), #B64342 (red), #C9922E (gold), #7A4E9A (purple)
+% Paired with solid vs. densely dashed vs. double borders, hatching, and circles vs. squares for greyscale/CVD safety.
+% Target width: 170 mm (1:1 print scale), fonts 6.2--8.5 pt.
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,calc,positioning,patterns}
+
+\definecolor{palBlue}{HTML}{0F4D92}
+\definecolor{palBlueBg}{HTML}{EEF4FA}
+\definecolor{palTeal}{HTML}{42949E}
+\definecolor{palTealDark}{HTML}{27646C}
+\definecolor{palTealBg}{HTML}{EDF6F7}
+\definecolor{palRed}{HTML}{B64342}
+\definecolor{palRedBg}{HTML}{FBEFEF}
+\definecolor{palGold}{HTML}{C9922E}
+\definecolor{palGoldBg}{HTML}{FCF6EA}
+\definecolor{palPurple}{HTML}{7A4E9A}
+\definecolor{inkDark}{HTML}{1F2933}
+\definecolor{inkMuted}{HTML}{52606D}
+\definecolor{lineGray}{HTML}{9AA5B1}
+\definecolor{panelBg}{HTML}{FAFBFD}
+
+% Stacked 3D-offset slabs: #1=cx, #2=cy, #3=w, #4=h, #5=count, #6=fill, #7=draw
+\newcommand{\drawFeatureStack}[7]{%
+  \foreach \k in {1,...,#5} {%
+    \pgfmathsetmacro{\dx}{(\k - (#5+1)/2)*0.06}%
+    \pgfmathsetmacro{\dy}{-((\k - (#5+1)/2)*0.05)}%
+    \filldraw[fill=#6, draw=#7, line width=0.55pt, rounded corners=0.7pt]
+      ({#1 - #3/2 + \dx}, {#2 - #4/2 + \dy}) rectangle ({#1 + #3/2 + \dx}, {#2 + #4/2 + \dy});%
+  }%
+}
+
+% Segmented vertical vector bar: #1=cx, #2=cy, #3=w, #4=h, #5=cells, #6=fill, #7=draw, #8=style
+\newcommand{\drawVectorBar}[8]{%
+  \filldraw[fill=#6, draw=#7, line width=0.6pt, rounded corners=0.8pt, #8]
+    ({#1 - #3/2}, {#2 - #4/2}) rectangle ({#1 + #3/2}, {#2 + #4/2});%
+  \pgfmathtruncatemacro{\nlines}{#5 - 1}%
+  \foreach \i in {1,...,\nlines} {%
+    \pgfmathsetmacro{\yy}{#2 - #4/2 + \i*(#4/#5)}%
+    \draw[white, line width=0.45pt] ({#1 - #3/2 + 0.015}, \yy) -- ({#1 + #3/2 - 0.015}, \yy);%
+  }%
+}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  >=Stealth,
+  flow/.style={-{Stealth[length=1.6mm,width=1.15mm]}, line width=0.8pt, draw=inkDark},
+  interf/.style={-{Stealth[length=1.5mm,width=1.1mm]}, line width=0.8pt, draw=palRed, densely dashed},
+  spanarrow/.style={{Stealth[length=1.4mm,width=1.0mm]}-{Stealth[length=1.4mm,width=1.0mm]}, line width=0.6pt, draw=inkMuted}
+]
+
+% ==========================================================================
+% PANEL A: PRIMARY EVALUATION ON UNSUBTRACTED SPECTRA (y = 4.78 .. 9.36)
+% ==========================================================================
+\filldraw[fill=panelBg, draw=lineGray!65, line width=0.55pt, rounded corners=3pt]
+  (0.0, 4.78) rectangle (17.0, 9.36);
+
+% Header row
+\node[anchor=west, font=\fontsize{8.5}{9.5}\selectfont\bfseries, text=inkDark]
+  at (0.24, 9.08) {a};
+\node[anchor=west, font=\fontsize{7.8}{8.8}\selectfont\bfseries, text=palRed]
+  at (0.60, 9.08) {Primary Evaluation: Paired Nested Cross-Validation};
+
+% --- Three interference arcs above Panel a boxes ---
+\draw[interf] (7.75, 8.10) .. controls (6.85, 8.66) and (6.00, 8.66) .. (5.12, 8.04);
+\node[font=\fontsize{6.2}{7.0}\selectfont\bfseries, text=palRed, fill=panelBg, inner sep=1.2pt]
+  at (6.43, 8.68) {Mode shift};
+
+\draw[interf] (11.15, 8.10) .. controls (10.25, 8.66) and (9.40, 8.66) .. (8.50, 8.10);
+\node[font=\fontsize{6.2}{7.0}\selectfont\bfseries, text=palRed, fill=panelBg, inner sep=1.2pt]
+  at (9.83, 8.68) {1721 runs};
+
+\draw[interf] (14.55, 8.10) .. controls (13.65, 8.66) and (12.80, 8.66) .. (11.90, 8.10);
+\node[font=\fontsize{6.2}{7.0}\selectfont\bfseries, text=palRed, fill=panelBg, inner sep=1.2pt]
+  at (13.23, 8.68) {Shared penalty};
+
+% Subtle nested-CV dotted box framing Cols 3--5
+\draw[draw=inkMuted!80, densely dotted, line width=0.75pt, rounded corners=3pt]
+  (6.85, 5.44) rectangle (16.86, 8.08);
+
+% --- Col 1a: Paired Maps (x = 0.25 .. 3.21, cx = 1.73) ---
+\filldraw[fill=white, draw=palBlue, line width=0.8pt, rounded corners=2.5pt]
+  (0.25, 5.58) rectangle (3.21, 8.00);
+\node[font=\fontsize{7.1}{8.0}\selectfont\bfseries, text=palBlue] at (1.73, 7.73) {Paired Maps};
+
+\filldraw[fill=palBlueBg, draw=lineGray!65, line width=0.4pt, rounded corners=1.2pt]
+  (0.42, 6.20) rectangle (3.04, 7.45);
+\foreach \gx in {0,1,2} {
+  \foreach \gy in {0,1,2} {
+    \filldraw[fill=palBlue!25, draw=palBlue!80, line width=0.35pt]
+      ({0.52 + \gx*0.18}, {6.56 + \gy*0.18}) rectangle ++(0.16, 0.16);
+  }
+}
+\node[font=\fontsize{5.8}{6.5}\selectfont, text=inkMuted] at (0.78, 6.38) {$5\times 5$};
+\draw[-{Stealth[length=1.1mm,width=0.8mm]}, line width=0.55pt, draw=inkMuted] (1.10, 6.82) -- (1.30, 6.82);
+\draw[lineGray, line width=0.35pt] (1.36, 6.34) -- (2.94, 6.34);
+\draw[palBlue, line width=0.85pt]
+  (1.38, 6.36) -- (1.58, 6.39) -- (1.70, 7.12) -- (1.82, 6.41) -- (2.06, 6.40)
+  -- (2.20, 6.60) -- (2.34, 6.39) -- (2.56, 6.40) -- (2.66, 6.52) -- (2.74, 6.38) -- (2.92, 6.37);
+\draw[palRed, line width=0.85pt, densely dashed] (2.74, 6.38) -- (2.81, 6.96) -- (2.88, 6.38);
+\node[font=\fontsize{6.0}{6.8}\selectfont\bfseries, text=palGold!85!black] at (1.73, 7.29) {851};
+\node[font=\fontsize{6.0}{6.8}\selectfont\bfseries, text=palRed] at (2.71, 7.14) {1721};
+\node[font=\fontsize{6.4}{7.2}\selectfont, text=inkDark] at (1.73, 5.86) {$N=92$ ($A, B$)};
+
+% --- Col 2a: Unsubtracted Norm (x = 3.635 .. 6.595, cx = 5.115) ---
+\filldraw[fill=palRedBg, draw=palRed, densely dashed, line width=0.8pt, rounded corners=2.5pt]
+  (3.635, 5.58) rectangle (6.595, 8.00);
+\node[font=\fontsize{7.1}{8.0}\selectfont\bfseries, text=palRed] at (5.115, 7.73) {Unsubtracted Norm};
+
+\filldraw[fill=white, draw=palRed!55, line width=0.45pt, rounded corners=1.2pt]
+  (3.81, 6.20) rectangle (6.42, 7.45);
+\draw[palGold, line width=1.0pt] (4.08, 7.28) -- (6.15, 6.72);
+\draw[palBlue, line width=1.0pt] (4.08, 6.72) -- (6.15, 7.28);
+\node[font=\fontsize{6.0}{6.8}\selectfont\bfseries, text=palRed, fill=white, inner sep=1pt]
+  at (5.115, 7.00) {Dilution};
+\filldraw[fill=palBlueBg, draw=palBlue!70, line width=0.45pt, rounded corners=1.2pt]
+  (4.06, 6.30) rectangle (5.00, 6.58);
+\node[font=\fontsize{6.0}{6.8}\selectfont\bfseries, text=palBlue] at (4.53, 6.44) {FP};
+\filldraw[fill=palGoldBg, draw=palGold!85!black, line width=0.45pt, rounded corners=1.2pt]
+  (5.23, 6.30) rectangle (6.17, 6.58);
+\node[font=\fontsize{6.0}{6.8}\selectfont\bfseries, text=palGold!80!black] at (5.70, 6.44) {SS};
+\node[font=\fontsize{6.4}{7.2}\selectfont, text=inkDark] at (5.115, 5.86) {SNV / area (pooled)};
+
+% --- Col 3a: Weighted MFA-PCA (x = 7.02 .. 9.98, cx = 8.50) ---
+\filldraw[fill=palGoldBg, draw=palGold, line width=0.8pt, rounded corners=2.5pt]
+  (7.02, 5.58) rectangle (9.98, 8.00);
+\node[font=\fontsize{7.1}{8.0}\selectfont\bfseries, text=palGold!80!black] at (8.50, 7.73) {Weighted MFA-PCA};
+
+\filldraw[fill=white, draw=palGold!65, line width=0.45pt, rounded corners=1.2pt]
+  (7.20, 6.20) rectangle (9.80, 7.45);
+\drawFeatureStack{7.95}{6.84}{0.82}{0.78}{3}{palGold!35}{palGold!85!black}
+\node[font=\fontsize{5.9}{6.6}\selectfont\bfseries, text=inkDark] at (7.95, 6.84) {FP+CH};
+\draw[-{Stealth[length=1.2mm,width=0.9mm]}, line width=0.65pt, draw=inkDark] (8.52, 6.84) -- (8.88, 6.84);
+\drawVectorBar{9.24}{6.84}{0.28}{0.96}{5}{palGold}{palGold!85!black}{}
+\node[font=\fontsize{6.4}{7.2}\selectfont, text=inkDark] at (8.50, 5.86) {$k \in \{5, 10, 15\}$};
+
+% --- Col 4a: Paired T/W (x = 10.405 .. 13.365, cx = 11.885) ---
+\filldraw[fill=white, draw=palRed, densely dashed, line width=0.8pt, rounded corners=2.5pt]
+  (10.405, 5.58) rectangle (13.365, 8.00);
+\node[font=\fontsize{7.1}{8.0}\selectfont\bfseries, text=palRed] at (11.885, 7.73) {Paired $T/W$};
+
+% Split micro-card 1: 1721 runs
+\filldraw[fill=palRedBg, draw=palRed, densely dashed, line width=0.55pt, rounded corners=1.5pt]
+  (10.56, 6.20) rectangle (11.80, 7.45);
+\draw[lineGray, line width=0.35pt] (10.68, 6.66) -- (11.68, 6.66);
+\draw[palRed, line width=0.9pt] (10.72, 6.68) -- (11.02, 6.68) -- (11.18, 7.26) -- (11.34, 6.68) -- (11.64, 6.68);
+\node[font=\fontsize{6.1}{6.9}\selectfont\bfseries, text=palRed] at (11.18, 6.42) {1721 runs};
+
+% Split micro-card 2: Glycerol dilution (hatched for greyscale cue)
+\fill[pattern=north east lines, pattern color=palGold!55, rounded corners=1.5pt]
+  (11.96, 6.20) rectangle (13.21, 7.45);
+\draw[draw=palGold!85!black, line width=0.55pt, rounded corners=1.5pt]
+  (11.96, 6.20) rectangle (13.21, 7.45);
+\fill[white, fill opacity=0.88] (12.04, 6.28) rectangle (13.13, 7.37);
+\draw[palGold!90!black, line width=0.9pt] (12.14, 7.18) -- (13.03, 6.72);
+\draw[palBlue, line width=0.9pt] (12.14, 6.72) -- (13.03, 7.18);
+\node[font=\fontsize{6.1}{6.9}\selectfont\bfseries, text=palGold!80!black] at (12.585, 6.42) {Glycerol};
+
+\node[font=\fontsize{6.2}{7.0}\selectfont, text=inkDark] at (11.885, 5.86) {$T v = \rho(W+\lambda\tau I)v$};
+
+% --- Col 5a: Joint-alpha Ridge & Test (x = 13.79 .. 16.75, cx = 15.27) ---
+\filldraw[fill=palRedBg, draw=palRed, line width=0.9pt, rounded corners=2.5pt]
+  (13.79, 5.58) rectangle (16.75, 8.00);
+\node[font=\fontsize{7.1}{8.0}\selectfont\bfseries, text=palRed] at (15.27, 7.73) {Joint-$\alpha$ Ridge};
+
+\filldraw[fill=white, draw=palRed!60, line width=0.45pt, rounded corners=1.2pt]
+  (13.97, 6.20) rectangle (16.57, 7.45);
+\foreach \sx/\sy in {14.24/6.82, 14.58/7.06, 14.96/6.78, 15.42/7.08, 15.86/6.80, 16.26/7.04} {
+  \fill[lineGray!85] (\sx, \sy) circle (0.042);
+}
+\draw[palPurple, line width=1.1pt] (14.16, 6.93) -- (16.38, 6.93);
+\node[font=\fontsize{5.9}{6.6}\selectfont, text=inkMuted] at (15.27, 7.28) {$\alpha(\|\beta_C\|^2+\|\beta_Z\|^2)$};
+\node[font=\fontsize{6.9}{7.7}\selectfont\bfseries, text=palRed] at (15.27, 6.44) {MSE $+8.35\%$};
+\node[font=\fontsize{6.4}{7.2}\selectfont, text=inkDark] at (15.27, 5.86) {Held-out LDL-C};
+
+% Arrows Panel a
+\draw[flow] (3.21, 6.82) -- (3.635, 6.82);
+\draw[flow] (6.595, 6.82) -- (7.02, 6.82);
+\draw[flow] (9.98, 6.82) -- (10.405, 6.82);
+\draw[flow] (13.365, 6.82) -- (13.79, 6.82);
+
+% Bottom annotations Panel a
+\draw[spanarrow] (0.25, 5.20) -- (6.595, 5.20)
+  node[midway, below=1.5pt, font=\fontsize{6.2}{7.0}\selectfont\bfseries, text=inkMuted]
+  {4-Level Hierarchy \& Unsubtracted Normalization};
+\node[font=\fontsize{6.2}{7.0}\selectfont\itshape, text=inkMuted]
+  at (11.86, 5.08) {Nested $5\times 3$ participant folds (samples $A, B$ grouped; held-out test)};
+
+
+% ==========================================================================
+% PANEL B: PRE-ANALYTICAL CONTROL AND SEPARATE-PENALTY DESIGN (y = 0.00 .. 4.46)
+% ==========================================================================
+\filldraw[fill=panelBg, draw=lineGray!65, line width=0.55pt, rounded corners=3pt]
+  (0.0, 0.0) rectangle (17.0, 4.46);
+
+% Header row
+\node[anchor=west, font=\fontsize{8.5}{9.5}\selectfont\bfseries, text=inkDark]
+  at (0.24, 4.18) {b};
+\node[anchor=west, font=\fontsize{7.8}{8.8}\selectfont\bfseries, text=palBlue]
+  at (0.60, 4.18) {Pre-Analytical Control and Separate-Penalty Design};
+
+% --- Col 1b: Glycerol Subtraction (x = 0.25 .. 3.21, cx = 1.73) ---
+\filldraw[fill=white, draw=palTealDark, line width=0.85pt, rounded corners=2.5pt]
+  (0.25, 0.92) rectangle (3.21, 3.74);
+\node[font=\fontsize{7.1}{8.0}\selectfont\bfseries, text=palTealDark] at (1.73, 3.46) {Glycerol Subtraction};
+
+\filldraw[fill=palTealBg, draw=palTeal!65, line width=0.45pt, rounded corners=1.2pt]
+  (0.42, 1.62) rectangle (3.04, 3.10);
+\draw[lineGray, line width=0.35pt] (0.54, 1.78) -- (2.92, 1.78);
+\draw[palGold!80!black, densely dotted, line width=0.65pt] (0.76, 1.78) -- (0.90, 2.12) -- (1.04, 1.78);
+\draw[palTealDark, line width=0.95pt]
+  (0.56, 1.80) -- (1.16, 1.82) -- (1.36, 2.16) -- (1.50, 1.86) -- (1.68, 2.50)
+  -- (1.84, 1.88) -- (2.08, 2.04) -- (2.26, 2.72) -- (2.44, 1.86) -- (2.88, 1.81);
+\node[font=\fontsize{6.0}{6.8}\selectfont\bfseries, text=palTealDark] at (1.66, 2.70) {1299};
+\node[font=\fontsize{6.0}{6.8}\selectfont\bfseries, text=palBlue] at (2.28, 2.92) {1658};
+\node[font=\fontsize{6.4}{7.2}\selectfont, text=inkDark] at (1.73, 1.26) {$S - \hat{\alpha} G_{\text{ref}}$};
+
+% --- Col 2b: Upstream Screening (x = 3.635 .. 6.595, cx = 5.115) ---
+\filldraw[fill=white, draw=palBlue, line width=0.85pt, rounded corners=2.5pt]
+  (3.635, 0.92) rectangle (6.595, 3.74);
+\node[font=\fontsize{7.1}{8.0}\selectfont\bfseries, text=palBlue] at (5.115, 3.46) {Upstream Screening};
+
+\filldraw[fill=palBlueBg, draw=palBlue!70, line width=0.45pt, rounded corners=1.2pt]
+  (3.84, 2.68) rectangle (6.39, 3.08);
+\node[font=\fontsize{6.3}{7.1}\selectfont\bfseries, text=palBlue] at (5.115, 2.88) {Mode: FP / SS};
+
+\filldraw[fill=palBlueBg, draw=palBlue!70, line width=0.45pt, rounded corners=1.2pt]
+  (3.84, 2.16) rectangle (6.39, 2.56);
+\node[font=\fontsize{6.3}{7.1}\selectfont\bfseries, text=palBlue] at (5.115, 2.36) {Block 200--250};
+
+\filldraw[fill=palBlueBg, draw=palBlue!70, line width=0.45pt, rounded corners=1.2pt]
+  (3.84, 1.64) rectangle (6.39, 2.04);
+\node[font=\fontsize{6.3}{7.1}\selectfont\bfseries, text=palBlue] at (5.115, 1.84) {Runs test (1721)};
+
+\node[font=\fontsize{6.4}{7.2}\selectfont, text=inkDark] at (5.115, 1.26) {Masks artifacts};
+
+% --- Col 3b: Clean T/W (x = 7.02 .. 9.98, cx = 8.50) ---
+\filldraw[fill=palTealBg, draw=palTealDark, line width=0.85pt, rounded corners=2.5pt]
+  (7.02, 0.92) rectangle (9.98, 3.74);
+\node[font=\fontsize{7.1}{8.0}\selectfont\bfseries, text=palTealDark] at (8.50, 3.46) {Clean $T/W$};
+
+\filldraw[fill=white, draw=palTeal!65, line width=0.45pt, rounded corners=1.2pt]
+  (7.20, 1.62) rectangle (9.80, 3.10);
+\drawVectorBar{7.68}{2.44}{0.28}{1.04}{6}{palTeal}{palTealDark}{}
+\node[font=\fontsize{6.0}{6.8}\selectfont\bfseries, text=inkDark] at (7.68, 1.76) {319 ch};
+\draw[-{Stealth[length=1.2mm,width=0.9mm]}, line width=0.65pt, draw=inkDark] (7.94, 2.44) -- (8.26, 2.44);
+\filldraw[fill=palTealBg, draw=palTeal, line width=0.55pt, rounded corners=1.5pt]
+  (8.34, 1.98) rectangle (9.66, 2.90);
+\node[font=\fontsize{6.4}{7.2}\selectfont\bfseries, text=palBlue] at (9.00, 2.58) {6-Band};
+\node[font=\fontsize{6.1}{6.9}\selectfont, text=inkDark] at (9.00, 2.24) {Bio clean};
+
+\node[font=\fontsize{6.4}{7.2}\selectfont, text=inkDark] at (8.50, 1.26) {Mode-adjusted};
+
+% --- Col 4b: Separate Ridge (x = 10.405 .. 13.365, cx = 11.885) ---
+\filldraw[fill=white, draw=palBlue, line width=0.85pt, rounded corners=2.5pt]
+  (10.405, 0.92) rectangle (13.365, 3.74);
+\node[font=\fontsize{7.1}{8.0}\selectfont\bfseries, text=palBlue] at (11.885, 3.46) {Separate Ridge};
+
+\filldraw[fill=palBlueBg, draw=palBlue!60, line width=0.45pt, rounded corners=1.2pt]
+  (10.58, 1.62) rectangle (13.19, 3.10);
+\draw[lineGray, line width=0.35pt] (10.78, 1.84) -- (12.98, 1.84);
+\draw[palBlue, line width=0.95pt] (10.84, 1.92) -- (12.92, 2.66);
+\foreach \px/\py in {11.08/2.08, 11.50/2.18, 12.22/2.48, 12.68/2.62} {
+  \filldraw[fill=palTeal, draw=inkDark, line width=0.35pt] (\px, \py) circle (0.06);
+}
+\foreach \qx/\qy in {11.30/1.98, 11.88/2.26, 12.46/2.38} {
+  \filldraw[fill=palGold, draw=inkDark, line width=0.35pt] (\qx-0.055, \qy-0.055) rectangle ++(0.11, 0.11);
+}
+\node[font=\fontsize{6.2}{7.0}\selectfont\bfseries, text=palBlue] at (11.885, 2.88) {$\alpha_C \|\beta_C\|^2 + \alpha_Z \|\beta_Z\|^2$};
+\node[font=\fontsize{6.4}{7.2}\selectfont, text=inkDark] at (11.885, 1.26) {Separate $\alpha_C, \alpha_Z$};
+
+% --- Col 5b: Calibration (x = 13.79 .. 16.75, cx = 15.27) ---
+\filldraw[fill=palTealBg, draw=palBlue, double, double distance=1.2pt, line width=0.7pt, rounded corners=2.5pt]
+  (13.79, 0.92) rectangle (16.75, 3.74);
+\node[font=\fontsize{7.1}{8.0}\selectfont\bfseries, text=palBlue] at (15.27, 3.46) {Calibration};
+
+\filldraw[fill=white, draw=palBlue!60, line width=0.45pt, rounded corners=1.2pt]
+  (13.97, 1.62) rectangle (16.57, 3.10);
+\draw[lineGray, densely dashed, line width=0.55pt] (14.12, 2.40) -- (16.42, 2.40);
+\foreach \cx/\lo/\hi in {14.32/2.08/2.72, 14.70/2.15/2.68, 15.08/2.12/2.74, 15.46/2.18/2.70, 15.84/2.10/2.68, 16.22/2.16/2.72} {
+  \draw[palBlue, line width=0.8pt] (\cx, \lo) -- (\cx, \hi);
+  \fill[palTeal] (\cx, {(\lo+\hi)/2}) circle (0.055);
+}
+\node[font=\fontsize{6.1}{6.9}\selectfont\bfseries, text=inkDark] at (15.27, 2.92) {Studentized-$t$};
+\node[font=\fontsize{6.4}{7.2}\selectfont, text=inkDark] at (15.27, 1.26) {S01--S21 suite};
+
+% Arrows Panel b
+\draw[flow] (3.21, 2.36) -- (3.635, 2.36);
+\draw[flow] (6.595, 2.36) -- (7.02, 2.36);
+\draw[flow] (9.98, 2.36) -- (10.405, 2.36);
+\draw[flow] (13.365, 2.36) -- (13.79, 2.36);
+
+% Group span brackets beneath Panel b
+\draw[spanarrow] (0.25, 0.50) -- (6.595, 0.50)
+  node[midway, below=1.5pt, font=\fontsize{6.2}{7.0}\selectfont\bfseries, text=palTealDark]
+  {Background Removal \& Screening};
+\draw[spanarrow] (7.02, 0.50) -- (13.365, 0.50)
+  node[midway, below=1.5pt, font=\fontsize{6.2}{7.0}\selectfont\bfseries, text=palBlue]
+  {Clean Channels \& Separate Penalties};
+\draw[spanarrow] (13.79, 0.50) -- (16.75, 0.50)
+  node[midway, below=1.5pt, font=\fontsize{6.2}{7.0}\selectfont\bfseries, text=inkMuted]
+  {Validation};
+
+\end{tikzpicture}
+\end{document}
